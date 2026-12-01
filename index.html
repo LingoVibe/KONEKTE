@@ -1,0 +1,123 @@
+
+<!DOCTYPE html>
+<html lang="ht">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#081510">
+<title>KONEKTE – Vwa Mond lan</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#081510;color:#fff;padding-bottom:85px}
+header{padding:22px 18px;background:#10251c;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:25px;font-weight:900;color:#50e2b1}
+.logo small{display:block;font-size:10px;color:#b5d6c9;letter-spacing:2px}
+button{cursor:pointer;border:0;border-radius:12px;padding:12px;background:#43d6a6;color:#071810;font-weight:bold}
+.container{padding:18px}
+h2{font-size:21px;margin-bottom:12px}
+.card{background:#142a20;padding:17px;border-radius:17px;margin-bottom:17px;border:1px solid #254638}
+.muted{color:#a6c5b8;font-size:13px}
+.live{background:linear-gradient(135deg,#173c30,#10251c);border:1px solid #43d6a6}
+.livebtn{width:100%;margin-top:15px;font-size:16px}
+.pill{color:#ff7777;font-weight:bold;font-size:12px}
+.question{font-size:19px;font-weight:bold;margin:12px 0}
+.choice{display:block;width:100%;margin:8px 0;background:#203d30;color:white;text-align:left}
+nav{position:fixed;bottom:0;left:0;width:100%;background:#10251c;display:flex;justify-content:space-around;padding:12px 3px;border-top:1px solid #294b3b}
+nav button{background:transparent;color:#d0e8dd;padding:8px 4px;font-size:11px}
+nav button.active{color:#50e2b1}
+input{width:100%;padding:13px;border:1px solid #426452;border-radius:10px;background:#0c1d15;color:white;margin:8px 0}
+.hidden{display:none}
+.post{padding:15px;background:#1a3428;border-radius:14px;margin:10px 0}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">KONEKTE<small>VWA MOND LAN 🌍</small></div>
+<div>🔔</div>
+</header>
+
+<main class="container">
+<section id="home">
+<h2>Byenveni sou KONEKTE 👋</h2>
+<p class="muted">Kote tout vwa rankontre.</p>
+
+<div class="card live">
+<div class="pill">🔴 LIVE PIBLIK</div>
+<h2>Ann konekte an dirèk!</h2>
+<p class="muted">Pale, pataje lide ou epi rankontre lòt moun.</p>
+<button class="livebtn" onclick="show('live')">🎥 Dekouvri LIVE</button>
+</div>
+
+<div class="card">
+<h2>💭 K kestyon jounen an</h2>
+<div class="question">Èske rezo sosyal yo fè mond lan pi pwòch?</div>
+<button class="choice" onclick="vote('Wi')">👍 Wi</button>
+<button class="choice" onclick="vote('Non')">👎 Non</button>
+<p id="voteResult" class="muted"></p>
+</div>
+
+<div class="card">
+<h2>🔥 Defi jounen an</h2>
+<p>Rakonte yon bèl eksperyans ki chanje lavi ou.</p>
+<button onclick="alert('Defi a ap disponib lè kominote a aktive!')">Patisipe</button>
+</div>
+</section>
+
+<section id="live" class="hidden">
+<h2>🔴 KONEKTE LIVE</h2>
+<div class="card">
+<p class="muted">Dekouvri emisyon piblik yo.</p>
+<p>Pa gen LIVE k ap difize kounye a.</p>
+<button class="livebtn" onclick="alert('Fonksyon LIVE reyèl la ap konekte nan pwochen etap la.')">🎥 Kòmanse LIVE</button>
+<button class="livebtn" onclick="alert('Fonksyon LIVE ak vwa ap vini.')">🎙️ LIVE ak vwa</button>
+</div>
+</section>
+
+<section id="community" class="hidden">
+<h2>🌍 Kominote</h2>
+<div class="card">
+<h2>Pataje sa w ap panse</h2>
+<textarea id="postText" placeholder="Ekri yon mesaj..." style="width:100%;height:90px;padding:12px;border-radius:10px;background:#0c1d15;color:white"></textarea>
+<button onclick="publish()">Pibliye</button>
+</div>
+<div id="posts"></div>
+</section>
+
+<section id="profile" class="hidden">
+<h2>👤 Pwofil mwen</h2>
+<div class="card">
+<h2>Byenveni sou KONEKTE</h2>
+<p class="muted">Pwofil ou ap disponib lè enskripsyon an aktive.</p>
+</div>
+</section>
+</main>
+
+<nav>
+<button class="active" onclick="show('home',this)">🏠<br>Akèy</button>
+<button onclick="show('live',this)">🔴<br>LIVE</button>
+<button onclick="show('community',this)">🌍<br>Kominote</button>
+<button onclick="show('profile',this)">👤<br>Pwofil</button>
+</nav>
+
+<script>
+function show(id,btn){
+document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
+document.getElementById(id).classList.remove('hidden');
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+if(btn)btn.classList.add('active');
+}
+function vote(answer){
+document.getElementById('voteResult').textContent='Mèsi! Ou vote: '+answer;
+}
+function publish(){
+const input=document.getElementById('postText');
+if(!input.value.trim())return alert('Ekri yon mesaj avan.');
+const post=document.createElement('div');
+post.className='post';
+post.textContent=input.value;
+document.getElementById('posts').prepend(post);
+input.value='';
+}
+</script>
+</body>
+</html>
