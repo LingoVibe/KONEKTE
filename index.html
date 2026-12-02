@@ -132,16 +132,54 @@ input,textarea{width:100%;padding:13px;border:1px solid #426452;border-radius:10
 </div>
 </div>
 
+
 <div id="loggedIn" class="hidden">
-<div class="card">
-<h2>Byenveni nan KONEKTE! 🌍</h2>
-<div class="profile-name" id="profileName"></div>
-<p class="muted" id="profileEmail"></p>
-<p class="muted" style="margin-top:12px">Ou konekte avèk siksè.</p>
-<button class="auth-button secondary" onclick="signOut()">Dekonekte</button>
-<p id="profileMessage" class="message"></p>
+  <div class="card">
+    <h2>Byenveni nan KONEKTE! 🌍</h2>
+
+    <div style="margin:15px 0;">
+      <img id="coverPreview"
+        src=""
+        alt="Foto kouvèti"
+        style="width:100%;height:140px;object-fit:cover;border-radius:12px;background:#26334d;">
+
+      <label>Chwazi foto kouvèti</label>
+      <input type="file" id="coverFile" accept="image/*">
+    </div>
+
+    <div style="text-align:center;margin:15px 0;">
+      <img id="avatarPreview"
+        src=""
+        alt="Foto pwofil"
+        style="width:100px;height:100px;object-fit:cover;border-radius:50%;background:#26334d;">
+
+      <p><label>Chwazi foto pwofil</label></p>
+      <input type="file" id="avatarFile" accept="image/*">
+    </div>
+
+    <label>Non konplè</label>
+    <input id="editFullName" type="text" placeholder="Non ou">
+
+    <label>Non itilizatè (@username)</label>
+    <input id="editUsername" type="text" placeholder="@nonitilizatè">
+
+    <label>Biyografi</label>
+    <textarea id="editBio" placeholder="Pale nou yon ti kras de ou..."></textarea>
+
+    <p class="muted" id="profileEmail"></p>
+
+    <button class="auth-button" onclick="saveProfile()">
+      Sove modifikasyon yo
+    </button>
+
+    <p id="profileMessage" class="message"></p>
+
+    <button class="auth-button secondary" onclick="signOut()">
+      Dekonekte
+    </button>
+  </div>
 </div>
-</div>
+
 
 </section>
 </main>
