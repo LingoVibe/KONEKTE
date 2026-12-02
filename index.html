@@ -131,9 +131,24 @@ textarea{min-height:95px;resize:vertical}
       <input id="email" type="email" placeholder="egzanp@email.com" autocomplete="email">
 
       <label class="muted" for="password">Modpas</label>
-      <input id="password" type="password" placeholder="Omwen 6 karaktè" autocomplete="current-password">
+ <input id="password" type="password" placeholder="Omwen 6 karaktè" autocomplete="current-password">
 
-      <button id="submitAuth" class="auth-button" onclick="handleAuth()">📝 Kreye kont mwen</button>
+<button
+  id="forgotPasswordButton"
+  class="auth-button secondary hidden"
+  onclick="sendPasswordReset()">
+  🔑 Mot de passe oublié ?
+</button>
+
+<div id="newPasswordArea" class="hidden">
+  <label class="muted" for="newPassword">Nouvo modpas</label>
+  <input id="newPassword" type="password" placeholder="Nouvo modpas (6 karaktè minimòm)">
+  <button class="auth-button" onclick="updateRecoveredPassword()">
+    Sove nouvo modpas la
+  </button>
+</div>
+
+<button id="submitAuth" class="auth-button" onclick="handleAuth()">📝 Kreye kont mwen</button>
       <p id="authMessage" class="message"></p>
     </div>
   </div>
@@ -264,7 +279,8 @@ function setMessage(id, message, type) {
 function setAuthMode(mode) {
   authMode = mode;
   const register = mode === "register";
-
+  document.getElementById("forgotPasswordButton")
+    .classList.toggle("hidden", register);
   document.getElementById("nameField").classList.toggle("hidden", !register);
   document.getElementById("authTitle").textContent =
     register ? "Kreye kont KONEKTE" : "Byenveni ankò!";
@@ -355,11 +371,81 @@ async function handleAuth() {
       authMode === "register" ? "📝 Kreye kont mwen" : "🔐 Konekte";
   }
 }
+  // METE NOUVO MODPAS LA
+async function updateRecoveredPassword() {
+  const password = document.getElementById("newPassword").value;
 
+  if (password.length < 6) {
+    setMessage("authMessage", "Nouvo modpas la dwe gen omwen 6 karaktè.", "error");
+    return;
+  }
+
+  try {
+    const { error } = await db.auth.updateUser({
+      password: password
+    });
+
+    if (error) throw error;
+
+    document.getElementById("newPassword").value = "";
+    document.getElementById("newPasswordArea").classList.add("hidden");
+
+    setMessage("authMessage", "Nouvo modpas ou anrejistre avèk siksè! 🎉", "success");
+
+    window.history.replaceState({}, document.title, window.location.pathname);
+
+    await signOut();
+    show("profile");
+
+  } catch (error) {
+    setMessage("authMessage", "Erè: " + error.message, "error");
+  }
+}
+// VOYE LYEN POU REKIPERE MODPAS
+async function sendPasswordReset() {
+  const email = document.getElementById("email").value.trim();
+
+  if (!email) {
+    setMessage("authMessage", "Tanpri antre adrès Gmail ou an premye.", "error");
+    return;
+  }
+
+  try {
+    const { error } = await db.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin + window.location.pathname + "?reset=1"
+    });
+
+    if (error) throw error;
+
+    setMessage(
+      "authMessage",
+      "Nou voye yon lyen rekiperasyon sou Gmail ou. Tcheke bwat resepsyon ou ak Spam.",
+      "success"
+    );
+  } catch (error) {
+    setMessage("authMessage", "Erè: " + error.message, "error");
+  }
+}
 // CHANJE ETA KONEKSYON
 async function showUser(user) {
   currentUser = user || null;
 
+  const params = new URLSearchParams(window.location.search);
+  const isPasswordReset = params.get("reset") === "1";
+
+  if (isPasswordReset) {
+    document.getElementById("loggedOut").classList.remove("hidden");
+    document.getElementById("loggedIn").classList.add("hidden");
+    document.getElementById("newPasswordArea").classList.remove("hidden");
+    document.getElementById("forgotPasswordButton").classList.add("hidden");
+    document.getElementById("authTitle").textContent = "Kreye nouvo modpas";
+    document.getElementById("authDescription").textContent =
+      "Antre nouvo modpas ou anba a.";
+    document.getElementById("submitAuth").classList.add("hidden");
+    return;
+  }
+
+  document.getElementById("submitAuth").classList.remove("hidden");
   document.getElementById("loggedOut").classList.toggle("hidden", !!user);
   document.getElementById("loggedIn").classList.toggle("hidden", !user);
 
@@ -587,7 +673,15 @@ async function initializeAuth() {
     );
     return;
   }
+const params = new URLSearchParams(window.location.search);
 
+if (params.get("reset") === "1") {
+  document.getElementById("newPasswordArea").classList.remove("hidden");
+  document.getElementById("forgotPasswordButton").classList.add("hidden");
+  document.getElementById("authTitle").textContent = "Kreye nouvo modpas";
+  document.getElementById("authDescription").textContent =
+    "Antre nouvo modpas ou anba a.";
+  }
   const { data, error } = await db.auth.getSession();
 
   if (error) {
