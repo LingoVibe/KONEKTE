@@ -287,11 +287,10 @@ function showUser(user) {
   document.getElementById("loggedIn").classList.toggle("hidden", !user);
 
   if (user) {
-    document.getElementById("profileName").textContent =
-      user.user_metadata?.full_name || "Manm KONEKTE";
-
     document.getElementById("profileEmail").textContent =
       user.email || "";
+
+    loadProfile(user);
   }
 }
 
