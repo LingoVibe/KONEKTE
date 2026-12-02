@@ -11,6 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="KONEKTE">
 
 <title>KONEKTE – Vwa Mond lan</title>
+
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Arial,sans-serif;background:#081510;color:#fff;padding-bottom:85px}
@@ -18,6 +19,7 @@ header{padding:22px 18px;background:#10251c;display:flex;justify-content:space-b
 .logo{font-size:25px;font-weight:900;color:#50e2b1}
 .logo small{display:block;font-size:10px;color:#b5d6c9;letter-spacing:2px}
 button{cursor:pointer;border:0;border-radius:12px;padding:12px;background:#43d6a6;color:#071810;font-weight:bold}
+button:disabled{opacity:.5;cursor:not-allowed}
 .container{padding:18px}
 h2{font-size:21px;margin-bottom:12px}
 .card{background:#142a20;padding:17px;border-radius:17px;margin-bottom:17px;border:1px solid #254638}
@@ -27,21 +29,33 @@ h2{font-size:21px;margin-bottom:12px}
 .pill{color:#ff7777;font-weight:bold;font-size:12px}
 .question{font-size:19px;font-weight:bold;margin:12px 0}
 .choice{display:block;width:100%;margin:8px 0;background:#203d30;color:white;text-align:left}
-nav{position:fixed;bottom:0;left:0;width:100%;background:#10251c;display:flex;justify-content:space-around;padding:12px 3px;border-top:1px solid #294b3b}
+nav{position:fixed;bottom:0;left:0;width:100%;background:#10251c;display:flex;justify-content:space-around;padding:12px 3px;border-top:1px solid #294b3b;z-index:10}
 nav button{background:transparent;color:#d0e8dd;padding:8px 4px;font-size:11px}
 nav button.active{color:#50e2b1}
-input{width:100%;padding:13px;border:1px solid #426452;border-radius:10px;background:#0c1d15;color:white;margin:8px 0}
-.hidden{display:none}
-.post{padding:15px;background:#1a3428;border-radius:14px;margin:10px 0}
+input,textarea{width:100%;padding:13px;border:1px solid #426452;border-radius:10px;background:#0c1d15;color:white;margin:8px 0;font-family:Arial}
+.hidden{display:none!important}
+.post{padding:15px;background:#1a3428;border-radius:14px;margin:10px 0;overflow-wrap:anywhere}
+.auth-button{width:100%;margin-top:10px}
+.secondary{background:#294b3b;color:white}
+.profile-name{font-size:20px;color:#50e2b1;margin:12px 0}
+.message{font-size:13px;margin-top:12px;line-height:1.5;overflow-wrap:anywhere}
+.success{color:#50e2b1}
+.error{color:#ff8888}
+.auth-tabs{display:flex;gap:8px;margin:15px 0}
+.auth-tabs button{flex:1}
+.auth-tabs .selected{background:#50e2b1}
 </style>
 </head>
+
 <body>
+
 <header>
 <div class="logo">KONEKTE<small>VWA MOND LAN 🌍</small></div>
 <div>🔔</div>
 </header>
 
 <main class="container">
+
 <section id="home">
 <h2>Byenveni sou KONEKTE 👋</h2>
 <p class="muted">Kote tout vwa rankontre.</p>
@@ -54,7 +68,7 @@ input{width:100%;padding:13px;border:1px solid #426452;border-radius:10px;backgr
 </div>
 
 <div class="card">
-<h2>💭 K kestyon jounen an</h2>
+<h2>💭 Kesyon jounen an</h2>
 <div class="question">Èske rezo sosyal yo fè mond lan pi pwòch?</div>
 <button class="choice" onclick="vote('Wi')">👍 Wi</button>
 <button class="choice" onclick="vote('Non')">👎 Non</button>
@@ -73,8 +87,8 @@ input{width:100%;padding:13px;border:1px solid #426452;border-radius:10px;backgr
 <div class="card">
 <p class="muted">Dekouvri emisyon piblik yo.</p>
 <p>Pa gen LIVE k ap difize kounye a.</p>
-<button class="livebtn" onclick="alert('Fonksyon LIVE reyèl la ap konekte nan pwochen etap la.')">🎥 Kòmanse LIVE</button>
-<button class="livebtn" onclick="alert('Fonksyon LIVE ak vwa ap vini.')">🎙️ LIVE ak vwa</button>
+<button class="livebtn" onclick="alert('LIVE ak kamera ap vini nan pwochen etap la.')">🎥 Kòmanse LIVE</button>
+<button class="livebtn" onclick="alert('LIVE ak vwa ap vini nan pwochen etap la.')">🎙️ LIVE ak vwa</button>
 </div>
 </section>
 
@@ -82,7 +96,7 @@ input{width:100%;padding:13px;border:1px solid #426452;border-radius:10px;backgr
 <h2>🌍 Kominote</h2>
 <div class="card">
 <h2>Pataje sa w ap panse</h2>
-<textarea id="postText" placeholder="Ekri yon mesaj..." style="width:100%;height:90px;padding:12px;border-radius:10px;background:#0c1d15;color:white"></textarea>
+<textarea id="postText" placeholder="Ekri yon mesaj..." style="height:90px"></textarea>
 <button onclick="publish()">Pibliye</button>
 </div>
 <div id="posts"></div>
@@ -90,10 +104,45 @@ input{width:100%;padding:13px;border:1px solid #426452;border-radius:10px;backgr
 
 <section id="profile" class="hidden">
 <h2>👤 Pwofil mwen</h2>
+
+<div id="loggedOut">
 <div class="card">
-<h2>Byenveni sou KONEKTE</h2>
-<p class="muted">Pwofil ou ap disponib lè enskripsyon an aktive.</p>
+<h2 id="authTitle">Kreye kont KONEKTE</h2>
+<p class="muted" id="authDescription">Vin yon manm kominote KONEKTE a.</p>
+
+<div class="auth-tabs">
+<button id="registerTab" class="selected" onclick="setAuthMode('register')">Enskri</button>
+<button id="loginTab" class="secondary" onclick="setAuthMode('login')">Konekte</button>
 </div>
+
+<div id="nameField">
+<label class="muted" for="fullName">Non konplè</label>
+<input id="fullName" type="text" placeholder="Ekri non ou" autocomplete="name">
+</div>
+
+<label class="muted" for="email">Adrès imèl</label>
+<input id="email" type="email" placeholder="egzanp@email.com" autocomplete="email">
+
+<label class="muted" for="password">Modpas</label>
+<input id="password" type="password" placeholder="Omwen 6 karaktè" autocomplete="current-password">
+
+<button id="submitAuth" class="auth-button" onclick="handleAuth()">📝 Kreye kont mwen</button>
+
+<p id="authMessage" class="message"></p>
+</div>
+</div>
+
+<div id="loggedIn" class="hidden">
+<div class="card">
+<h2>Byenveni nan KONEKTE! 🌍</h2>
+<div class="profile-name" id="profileName"></div>
+<p class="muted" id="profileEmail"></p>
+<p class="muted" style="margin-top:12px">Ou konekte avèk siksè.</p>
+<button class="auth-button secondary" onclick="signOut()">Dekonekte</button>
+<p id="profileMessage" class="message"></p>
+</div>
+</div>
+
 </section>
 </main>
 
@@ -104,25 +153,227 @@ input{width:100%;padding:13px;border:1px solid #426452;border-radius:10px;backgr
 <button onclick="show('profile',this)">👤<br>Pwofil</button>
 </nav>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
-function show(id,btn){
-document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
-document.getElementById(id).classList.remove('hidden');
-document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
-if(btn)btn.classList.add('active');
+// KONFIGIRASYON SUPABASE KONEKTE
+const SUPABASE_URL = "https://xkbinssfdlbszngdcnay.supabase.co";
+
+// Mete kle piblik ou te kopye nan Supabase la isit la.
+const SUPABASE_KEY = "const SUPABASE_KEY = "sb_publishable_KLE_PA_W";";
+
+let db = null;
+let authMode = "register";
+
+if (window.supabase) {
+  db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
 }
-function vote(answer){
-document.getElementById('voteResult').textContent='Mèsi! Ou vote: '+answer;
+
+function show(id, btn) {
+  document.querySelectorAll("main section").forEach(section => {
+    section.classList.add("hidden");
+  });
+
+  document.getElementById(id).classList.remove("hidden");
+
+  document.querySelectorAll("nav button").forEach(button => {
+    button.classList.remove("active");
+  });
+
+  if (btn) btn.classList.add("active");
+  else {
+    const navButtons = document.querySelectorAll("nav button");
+    navButtons.forEach(button => {
+      if (button.textContent.includes("Akèy") && id === "home") {
+        button.classList.add("active");
+      }
+    });
+  }
 }
-function publish(){
-const input=document.getElementById('postText');
-if(!input.value.trim())return alert('Ekri yon mesaj avan.');
-const post=document.createElement('div');
-post.className='post';
-post.textContent=input.value;
-document.getElementById('posts').prepend(post);
-input.value='';
+
+function vote(answer) {
+  document.getElementById("voteResult").textContent =
+    "Mèsi! Ou vote: " + answer;
 }
+
+function publish() {
+  const input = document.getElementById("postText");
+
+  if (!input.value.trim()) {
+    alert("Ekri yon mesaj avan.");
+    return;
+  }
+
+  const post = document.createElement("div");
+  post.className = "post";
+  post.textContent = input.value;
+
+  document.getElementById("posts").prepend(post);
+  input.value = "";
+}
+
+function setMessage(id, message, type) {
+  const element = document.getElementById(id);
+  element.textContent = message;
+  element.className = "message " + type;
+}
+
+function setAuthMode(mode) {
+  authMode = mode;
+
+  const register = mode === "register";
+
+  document.getElementById("nameField").classList.toggle("hidden", !register);
+  document.getElementById("authTitle").textContent =
+    register ? "Kreye kont KONEKTE" : "Byenveni ankò!";
+  document.getElementById("authDescription").textContent =
+    register
+      ? "Vin yon manm kominote KONEKTE a."
+      : "Antre imèl ak modpas ou pou konekte.";
+  document.getElementById("submitAuth").textContent =
+    register ? "📝 Kreye kont mwen" : "🔐 Konekte";
+  document.getElementById("registerTab").classList.toggle("selected", register);
+  document.getElementById("loginTab").classList.toggle("selected", !register);
+
+  document.getElementById("registerTab").classList.toggle("secondary", !register);
+  document.getElementById("loginTab").classList.toggle("secondary", register);
+
+  setMessage("authMessage", "", "");
+}
+
+function showUser(user) {
+  document.getElementById("loggedOut").classList.toggle("hidden", !!user);
+  document.getElementById("loggedIn").classList.toggle("hidden", !user);
+
+  if (user) {
+    document.getElementById("profileName").textContent =
+      user.user_metadata?.full_name || "Manm KONEKTE";
+
+    document.getElementById("profileEmail").textContent =
+      user.email || "";
+  }
+}
+
+async function handleAuth() {
+  if (!db) {
+    setMessage("authMessage", "Supabase pa chaje. Verifye entènèt ou.", "error");
+    return;
+  }
+
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const name = document.getElementById("fullName").value.trim();
+  const button = document.getElementById("submitAuth");
+
+  if (!email || !password) {
+    setMessage("authMessage", "Tanpri antre imèl ak modpas ou.", "error");
+    return;
+  }
+
+  if (password.length < 6) {
+    setMessage("authMessage", "Modpas la dwe gen omwen 6 karaktè.", "error");
+    return;
+  }
+
+  if (authMode === "register" && !name) {
+    setMessage("authMessage", "Tanpri antre non ou.", "error");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Tanpri tann...";
+
+  try {
+    if (authMode === "register") {
+      const { data, error } = await db.auth.signUp({
+        email,
+        password,
+        options: {
+          data: {
+            full_name: name
+          }
+        }
+      });
+
+      if (error) throw error;
+
+      if (data.session) {
+        showUser(data.user);
+        setMessage("authMessage", "Kont ou kreye avèk siksè! Byenveni sou KONEKTE.", "success");
+      } else {
+        setMessage(
+          "authMessage",
+          "Kont ou kreye! Verifye imèl ou pou konfime kont lan, apre sa konekte.",
+          "success"
+        );
+      }
+
+    } else {
+      const { data, error } = await db.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      if (error) throw error;
+
+      showUser(data.user);
+      setMessage("authMessage", "Ou konekte avèk siksè!", "success");
+    }
+
+  } catch (error) {
+    setMessage("authMessage", "Erè: " + error.message, "error");
+  } finally {
+    button.disabled = false;
+    button.textContent =
+      authMode === "register" ? "📝 Kreye kont mwen" : "🔐 Konekte";
+  }
+}
+
+async function signOut() {
+  if (!db) return;
+
+  try {
+    const { error } = await db.auth.signOut();
+
+    if (error) throw error;
+
+    showUser(null);
+    setMessage("profileMessage", "Ou dekonekte avèk siksè.", "success");
+
+  } catch (error) {
+    setMessage("profileMessage", "Erè: " + error.message, "error");
+  }
+}
+
+async function initializeAuth() {
+  if (!db) {
+    setMessage(
+      "authMessage",
+      "Verifye kle piblik Supabase la ak koneksyon entènèt ou.",
+      "error"
+    );
+    return;
+  }
+
+  const { data, error } = await db.auth.getSession();
+
+  if (error) {
+    setMessage("authMessage", error.message, "error");
+    return;
+  }
+
+  showUser(data.session?.user || null);
+
+  db.auth.onAuthStateChange((event, session) => {
+    showUser(session?.user || null);
+  });
+}
+
+initializeAuth();
 </script>
+
 </body>
 </html>
