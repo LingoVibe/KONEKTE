@@ -227,7 +227,7 @@ textarea{min-height:95px;resize:vertical}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL = "https://xkbinssfdlbszngdcnay.supabase.co";
-const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJIUzI1NiIsInJlZiI6InhrYmluc3NmZGxic3puZ2d jY25heSIsInJvbGUiOiJhbm9uIiwiaWF0IjoxNzk2MTcxNzY1LCJleHAiOjIxMTE3NDc3NjV9.kZLMHbDm0jxRfa3NrZPpU5NZJnciY9hDdkoxhkBktYQ";
+const SUPABASE_KEY = "sb_publishable_YORv8MzQpeUJIEDA-Cwx3g_98hWKQZJ";
 
 let db = null;
 let authMode = "register";
@@ -235,7 +235,6 @@ let currentUser = null;
 let currentProfile = null;
 let currentFollowListType = null;
 let notificationRefreshTimer = null;
-
 if (window.supabase) {
   db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 }
