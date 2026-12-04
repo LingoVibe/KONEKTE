@@ -829,7 +829,15 @@ initializeAuth();async function loadPosts() {
       });
 
       card.appendChild(likeButton);
+const shareButton = document.createElement("button");
+shareButton.textContent = "🔗 Pataje";
+shareButton.style.cssText = "margin:8px 0 15px 8px;background:#294b3b;color:white;";
 
+shareButton.addEventListener("click", () => {
+  sharePost(post);
+});
+
+card.appendChild(shareButton);
       const commentTitle = document.createElement("strong");
       commentTitle.textContent = "Kòmantè";
       card.appendChild(commentTitle);
@@ -874,7 +882,33 @@ initializeAuth();async function loadPosts() {
       "Pwoblèm pou chaje piblikasyon yo: " + error.message;
   }
 }
-// SISTÈM LIKE KONEKTE
+// SISTÈM PATAJ KONEKTE
+async function sharePost(post) {
+  const appUrl = window.location.origin + window.location.pathname;
+
+  const shareData = {
+    title: "KONEKTE – Vwa Mond lan 🌍",
+    text: post.content + "\n\nPataje sou KONEKTE 🌍",
+    url: appUrl
+  };
+
+  try {
+    if (navigator.share) {
+      await navigator.share(shareData);
+    } else if (navigator.clipboard) {
+      await navigator.clipboard.writeText(
+        shareData.text + "\n" + shareData.url
+      );
+      alert("Mesaj la ak lyen KONEKTE a kopye! 🎉");
+    } else {
+      prompt("Kopye mesaj sa a:", shareData.text + "\n" + appUrl);
+    }
+  } catch (error) {
+    if (error.name !== "AbortError") {
+      alert("Pataj la pa reyisi. Eseye ankò.");
+    }
+  }
+} LIKE KONEKTE
 async function toggleLike(postId, button) {
   if (!db || !currentUser) {
     alert("Tanpri konekte pou ou ka renmen piblikasyon an.");
