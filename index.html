@@ -9,1189 +9,745 @@
 <link rel="icon" href="./icon-192.png" type="image/png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="KONEKTE">
-<title>KONEKTE – Vwa Mond lan</title>
-
+<title>KONEKTE – Vwa Mond lan 🌍</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Arial,sans-serif;background:#081510;color:#fff;padding-bottom:85px}
-header{padding:22px 18px;background:#10251c;display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:25px;font-weight:900;color:#50e2b1}
-.logo small{display:block;font-size:10px;color:#b5d6c9;letter-spacing:2px}
-button{cursor:pointer;border:0;border-radius:12px;padding:12px;background:#43d6a6;color:#071810;font-weight:bold}
-button:disabled{opacity:.5;cursor:not-allowed}
-.container{padding:18px}
-h2{font-size:21px;margin-bottom:12px}
-.card{background:#142a20;padding:17px;border-radius:17px;margin-bottom:17px;border:1px solid #254638}
-.muted{color:#a6c5b8;font-size:13px}
-.live{background:linear-gradient(135deg,#173c30,#10251c);border:1px solid #43d6a6}
-.livebtn{width:100%;margin-top:15px;font-size:16px}
-.pill{color:#ff7777;font-weight:bold;font-size:12px}
-.question{font-size:19px;font-weight:bold;margin:12px 0}
-.choice{display:block;width:100%;margin:8px 0;background:#203d30;color:white;text-align:left}
-nav{position:fixed;bottom:0;left:0;width:100%;background:#10251c;display:flex;justify-content:space-around;padding:12px 3px;border-top:1px solid #294b3b;z-index:10}
-nav button{background:transparent;color:#d0e8dd;padding:8px 4px;font-size:11px}
-nav button.active{color:#50e2b1}
-input,textarea{width:100%;padding:13px;border:1px solid #426452;border-radius:10px;background:#0c1d15;color:white;margin:8px 0;font-family:Arial}
-input[type=file]{font-size:12px}
-textarea{min-height:95px;resize:vertical}
+:root{--bg:#081510;--panel:#10251c;--panel2:#173328;--green:#43d6a6;--green2:#50e2b1;--text:#f2fff9;--muted:#a9c5b8;--danger:#ff7777}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+header{position:sticky;top:0;z-index:10;background:#0b1d15;padding:13px 16px;border-bottom:1px solid #254738;display:flex;align-items:center;justify-content:space-between}
+.logo{font-weight:900;color:var(--green2);font-size:20px}
+.logo small{display:block;color:var(--muted);font-size:11px;font-weight:normal}
+button{border:0;border-radius:10px;background:var(--green);color:#062016;padding:11px 14px;font-weight:bold;cursor:pointer}
+button.secondary{background:var(--panel2);color:var(--text);border:1px solid #315443}
+button.danger{background:#572626;color:white}
+button:disabled{opacity:.5}
+main{max-width:760px;margin:auto;padding:16px 14px 90px}
+section{display:none}
+section.active{display:block}
+.card{background:var(--panel);border:1px solid #254738;border-radius:15px;padding:15px;margin-bottom:14px}
+h2,h3{margin-top:0}
+p{line-height:1.5}
+.muted{color:var(--muted);font-size:13px}
+input,textarea{width:100%;padding:12px;margin:7px 0;background:#07130e;color:white;border:1px solid #315443;border-radius:10px;font:inherit}
+textarea{resize:vertical;min-height:90px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1}
+nav{position:fixed;bottom:0;left:0;right:0;background:#0b1d15;border-top:1px solid #254738;display:flex;justify-content:space-around;padding:9px 4px;z-index:20}
+nav button{background:transparent;color:var(--muted);padding:9px 7px;font-size:12px}
+nav button.active{color:var(--green2);background:#173328}
 .hidden{display:none!important}
-.post{padding:15px;background:#1a3428;border-radius:14px;margin:10px 0;overflow-wrap:anywhere}
-.auth-button{width:100%;margin-top:10px}
-.secondary{background:#294b3b;color:white}
-.profile-name{font-size:20px;color:#50e2b1;margin:12px 0}
-.message{font-size:13px;margin-top:12px;line-height:1.5;overflow-wrap:anywhere}
-.success{color:#50e2b1}
-.error{color:#ff8888}
-.auth-tabs{display:flex;gap:8px;margin:15px 0}
-.auth-tabs button{flex:1}
-.auth-tabs .selected{background:#50e2b1}
-.profile-cover{width:100%;height:150px;object-fit:cover;border-radius:12px;background:#263d32}
-.profile-avatar{width:110px;height:110px;object-fit:cover;border-radius:50%;background:#263d32;border:3px solid #50e2b1}
-.profile-photo-area{text-align:center;margin-top:-10px}
-.profile-label{display:block;margin-top:12px;color:#a6c5b8;font-size:13px}
-.username-preview{color:#50e2b1;font-size:14px;margin:5px 0 15px}
-.member-card{display:flex;align-items:center;gap:12px;padding:12px;background:#1a3428;border-radius:12px;margin:10px 0;border:1px solid #294b3b}
-.member-avatar{width:48px;height:48px;min-width:48px;border-radius:50%;object-fit:cover;background:#294b3b}
-.member-avatar-placeholder{display:flex;align-items:center;justify-content:center;color:#50e2b1;font-weight:bold;font-size:18px}
-.member-info{flex:1;min-width:0;overflow-wrap:anywhere}
-.member-info strong{display:block}
-.member-info p{font-size:12px;color:#a6c5b8;margin-top:5px;line-height:1.4}
-.follow-button{padding:9px;font-size:12px;min-width:92px}
-.follow-button.following{background:#294b3b;color:white}
-.member-list-message{color:#a6c5b8;font-size:13px;padding:10px 0}
-.stats-row{display:flex;gap:9px;margin:15px 0}
-.stats-button{flex:1;background:#203d30;color:white;padding:13px 5px;font-size:13px}
-.stats-button strong{display:block;color:#50e2b1;font-size:19px;margin-bottom:4px}
-.profile-action{width:100%;margin-top:8px}
-.detail-cover{width:100%;height:130px;object-fit:cover;border-radius:12px;background:#263d32}
-.detail-avatar{width:90px;height:90px;border-radius:50%;object-fit:cover;border:3px solid #50e2b1;background:#263d32}
-.detail-photo{text-align:center;margin-top:-42px}
-.notification-button{position:relative;background:#203d30;color:white;font-size:20px;padding:9px 14px}
-.notification-count{position:absolute;top:-5px;right:-5px;background:#ff5555;color:white;border-radius:50%;font-size:11px;padding:3px 6px;min-width:19px;text-align:center}
-.notification-item{display:flex;align-items:center;gap:10px;padding:12px;background:#1a3428;border:1px solid #294b3b;border-radius:12px;margin:9px 0;cursor:pointer}
-.notification-item.unread{border:1px solid #50e2b1;background:#203d30}
-.notification-item .member-info{flex:1}
-.notification-item .new-label{font-size:11px;color:#50e2b1}
-.notification-empty{padding:15px;color:#a6c5b8;font-size:13px}
+.avatar{width:48px;height:48px;border-radius:50%;object-fit:cover;background:#254738}
+.cover{width:100%;height:130px;object-fit:cover;border-radius:12px;background:#254738}
+.member,.post-head,.notification{display:flex;align-items:center;gap:10px}
+.member-info{flex:1;min-width:0}
+.member-info strong,.member-info small{display:block}
+.member-info small{color:var(--muted);margin-top:4px}
+.post{background:#10251c;border:1px solid #254738;border-radius:14px;padding:14px;margin:12px 0}
+.post-content{white-space:pre-wrap;overflow-wrap:anywhere}
+.post-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.post-actions button{padding:8px 10px;font-size:12px}
+.comment{padding:8px 10px;margin-top:7px;background:#173328;border-radius:9px;font-size:13px}
+.comment-input{display:flex;gap:6px;margin-top:9px}
+.comment-input input{margin:0}
+.badge{background:#254738;color:var(--green2);padding:3px 7px;border-radius:20px;font-size:11px}
+.stats{display:flex;gap:10px;margin:12px 0}
+.stats div{flex:1;background:#173328;padding:10px;border-radius:10px;text-align:center}
+.stats strong{display:block;font-size:20px}
+.chat-panel{background:var(--panel);border:1px solid #315443;border-radius:14px;overflow:hidden;margin-top:12px}
+.chat-header{display:flex;justify-content:space-between;align-items:center;padding:12px;background:#173328}
+.chat-messages{height:320px;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.chat-bubble{max-width:82%;padding:10px 12px;border-radius:13px;background:#254738;overflow-wrap:anywhere}
+.chat-mine{align-self:flex-end;background:#1c7658}
+.chat-theirs{align-self:flex-start}
+.chat-time{display:block;font-size:10px;color:#c5ded2;margin-top:5px}
+.chat-send-row{display:flex;gap:7px;padding:10px;border-top:1px solid #315443}
+.chat-send-row input{margin:0}
+#notificationPanel{position:fixed;z-index:30;right:10px;top:65px;width:min(360px,calc(100% - 20px));max-height:70vh;overflow:auto;background:#10251c;border:1px solid #315443;border-radius:14px;padding:12px;box-shadow:0 8px 30px #0009}
+.notification{padding:10px;border-bottom:1px solid #254738;cursor:pointer}
+.notification.unread{background:#173328}
+small{color:var(--muted)}
+hr{border:0;border-top:1px solid #315443;margin:14px 0}
 </style>
 </head>
-
 <body>
+
 <header>
-  <div class="logo">KONEKTE<small>VWA MOND LAN 🌍</small></div>
-  <button id="notificationButton" class="notification-button" onclick="toggleNotifications()">🔔
-    <span id="notificationCount" class="notification-count hidden">0</span>
-  </button>
+  <div class="logo">KONEKTE 🌍<small>VWA MOND LAN</small></div>
+  <button class="secondary" onclick="toggleNotifications()">🔔 <span id="notificationCount">0</span></button>
 </header>
 
-<main class="container">
-
-<div id="notificationPanel" class="card hidden">
-  <h2>🔔 Notifikasyon mwen</h2>
-  <div id="notificationList" class="member-list-message">Notifikasyon ou yo ap parèt isit la.</div>
-  <button class="secondary" onclick="toggleNotifications(false)">Fèmen</button>
+<div id="notificationPanel" class="hidden">
+  <div class="row"><strong>Notifikasyon</strong><button class="secondary" onclick="loadNotifications()">Actualiser</button></div>
+  <div id="notificationList" class="muted">Pa gen notifikasyon.</div>
 </div>
 
-<section id="home">
-  <h2>Byenveni sou KONEKTE 👋</h2>
-  <p class="muted">Kote tout vwa rankontre.</p>
-  <div class="card live">
-    <div class="pill">🔴 LIVE PIBLIK</div>
-    <h2>Ann konekte an dirèk!</h2>
-    <p class="muted">Pale, pataje lide ou epi rankontre lòt moun.</p>
-    <button class="livebtn" onclick="show('live')">🎥 Dekouvri LIVE</button>
+<main>
+<section id="home" class="active">
+  <div class="card">
+    <h2>Byenveni sou KONEKTE 🌍</h2>
+    <p>Kote vwa moun rankontre, pataje epi konekte ak lemonn.</p>
+    <p id="welcomeUser" class="muted">Konekte ak kominote a.</p>
+    <button onclick="show('community')">Dekouvri kominote a</button>
   </div>
   <div class="card">
-    <h2>💭 Kesyon jounen an</h2>
-    <div class="question">Èske rezo sosyal yo fè mond lan pi pwòch?</div>
-    <button class="choice" onclick="vote('Wi')">👍 Wi</button>
-    <button class="choice" onclick="vote('Non')">👎 Non</button>
+    <h3>🔴 LIVE PIBLIK</h3>
+    <p>Espas LIVE piblik la ap prepare.</p>
+    <button onclick="show('live')">Dekouvri LIVE</button>
+  </div>
+  <div class="card">
+    <h3>🗳️ Kesyon jounen an</h3>
+    <p>Èske rezo sosyal yo fè mond lan pi pwòch?</p>
+    <div class="row">
+      <button onclick="vote('Wi')">Wi</button>
+      <button class="secondary" onclick="vote('Non')">Non</button>
+    </div>
     <p id="voteResult" class="muted"></p>
   </div>
   <div class="card">
-    <h2>🔥 Defi jounen an</h2>
+    <h3>🌟 Defi jounen an</h3>
     <p>Rakonte yon bèl eksperyans ki chanje lavi ou.</p>
-    <button onclick="alert('Defi a ap disponib lè kominote a aktive!')">Patisipe</button>
+    <button onclick="show('community')">Pataje eksperyans mwen</button>
   </div>
 </section>
 
-<section id="live" class="hidden">
-  <h2>🔴 KONEKTE LIVE</h2>
+<section id="live">
   <div class="card">
-    <p class="muted">Dekouvri emisyon piblik yo.</p>
-    <p>Pa gen LIVE k ap difize kounye a.</p>
-    <button class="livebtn" onclick="alert('LIVE ak kamera ap vini nan pwochen etap la.')">🎥 Kòmanse LIVE</button>
-    <button class="livebtn" onclick="alert('LIVE ak vwa ap vini nan pwochen etap la.')">🎙️ LIVE ak vwa</button>
+    <h2>🔴 LIVE PIBLIK</h2>
+    <p>Fonksyon LIVE ak kamera ak vwa poko konekte ak yon sèvis difizyon. Bouton sa yo pa lanse yon emisyon reyèl pou kounye a.</p>
+    <button onclick="alert('Fonksyon LIVE ak kamera ap bezwen entegrasyon difizyon anvan li disponib.')">Kòmanse LIVE ak kamera</button>
+    <button class="secondary" onclick="alert('Fonksyon LIVE ak vwa ap bezwen entegrasyon difizyon anvan li disponib.')">LIVE ak vwa</button>
   </div>
 </section>
 
-<section id="community" class="hidden">
-  <h2>🌍 Kominote</h2>
+<section id="community">
   <div class="card">
-    <h2>Pataje sa w ap panse</h2>
-    <textarea id="postText" placeholder="Ekri yon mesaj..."></textarea>
+    <h2>✍️ Pibliye yon mesaj</h2>
+    <textarea id="postInput" maxlength="5000" placeholder="Kisa ou ta renmen pataje ak lemonn?"></textarea>
     <button onclick="publish()">Pibliye</button>
   </div>
 
   <div class="card">
     <h2>🌍 Dekouvri manm yo</h2>
-    <p class="muted">Rankontre lòt moun sou KONEKTE, swiv yo epi konekte avèk yo.</p>
-    <div id="membersList" class="member-list-message">Ap chèche manm yo...</div>
+    <button class="secondary" onclick="loadMembers()">Actualiser manm yo</button>
+    <div id="membersList"><p class="muted">Chèche manm yo...</p></div>
   </div>
 
   <div id="memberProfileView" class="card hidden"></div>
-  <div id="posts"></div>
+
+  <div id="privateChatPanel" class="chat-panel hidden">
+    <div class="chat-header">
+      <strong id="chatTitle">Mesaj prive</strong>
+      <button class="secondary" onclick="closePrivateChat()">Fèmen</button>
+    </div>
+    <div id="chatMessages" class="chat-messages">
+      <p class="muted">Chaje mesaj yo...</p>
+    </div>
+    <div class="chat-send-row">
+      <input id="chatInput" maxlength="5000" placeholder="Ekri mesaj ou...">
+      <button id="sendChatButton" onclick="sendPrivateMessage()">Voye</button>
+    </div>
+    <p id="chatStatus" class="muted" style="padding:0 12px"></p>
+  </div>
+
+  <h2>📰 Piblikasyon kominote a</h2>
+  <div id="posts"><p class="muted">Chaje piblikasyon yo...</p></div>
 </section>
 
-<section id="profile" class="hidden">
-  <h2>👤 Pwofil mwen</h2>
-  <div id="loggedOut">
-    <div class="card">
-      <h2 id="authTitle">Kreye kont KONEKTE</h2>
-      <p class="muted" id="authDescription">Vin yon manm kominote KONEKTE a.</p>
-      <div class="auth-tabs">
-        <button id="registerTab" class="selected" onclick="setAuthMode('register')">Enskri</button>
-        <button id="loginTab" class="secondary" onclick="setAuthMode('login')">Konekte</button>
-      </div>
-      <div id="nameField">
-        <label class="muted" for="fullName">Non konplè</label>
-        <input id="fullName" type="text" placeholder="Ekri non ou" autocomplete="name">
-      </div>
-      <label class="muted" for="email">Adrès imèl</label>
-      <input id="email" type="email" placeholder="egzanp@email.com" autocomplete="email">
-      <label class="muted" for="password">Modpas</label>
-      <input id="password" type="password" placeholder="Omwen 6 karaktè" autocomplete="current-password">
-      <button id="forgotPasswordButton" class="auth-button secondary hidden" onclick="sendPasswordReset()">🔑 Mot de passe oublié ?</button>
-      <div id="newPasswordArea" class="hidden">
-        <label class="muted" for="newPassword">Nouvo modpas</label>
-        <input id="newPassword" type="password" placeholder="Nouvo modpas (6 karaktè minimòm)">
-        <button class="auth-button" onclick="updateRecoveredPassword()">Sove nouvo modpas la</button>
-      </div>
-      <button id="submitAuth" class="auth-button" onclick="handleAuth()">📝 Kreye kont mwen</button>
-      <p id="authMessage" class="message"></p>
+<section id="profile">
+  <div id="authBox" class="card">
+    <h2 id="authTitle">Kreye kont ou</h2>
+    <div id="registerFields">
+      <input id="authName" placeholder="Non konplè">
+    </div>
+    <input id="authEmail" type="email" placeholder="Adrès imel">
+    <input id="authPassword" type="password" placeholder="Modpas">
+    <div class="row">
+      <button id="authSubmit" onclick="handleAuth()">Kreye kont</button>
+      <button class="secondary" onclick="setAuthMode()">Mwen deja gen kont</button>
+    </div>
+    <button class="secondary" onclick="sendPasswordReset()">Mot de passe oublié ?</button>
+    <div id="authMessage" class="muted"></div>
+
+    <div id="resetBox" class="hidden">
+      <hr>
+      <h3>Chwazi nouvo modpas</h3>
+      <input id="newPassword" type="password" placeholder="Nouvo modpas">
+      <button onclick="updateRecoveredPassword()">Sove nouvo modpas</button>
     </div>
   </div>
 
-  <div id="loggedIn" class="hidden">
+  <div id="profileBox" class="hidden">
     <div class="card">
-      <h2>🌍 Pwofil KONEKTE mwen</h2>
-      <img id="coverPreview" class="profile-cover" alt="Foto kouvèti">
-      <label class="profile-label" for="coverFile">📷 Chanje foto kouvèti</label>
-      <input type="file" id="coverFile" accept="image/*">
-      <div class="profile-photo-area">
-        <img id="avatarPreview" class="profile-avatar" alt="Foto pwofil">
-        <label class="profile-label" for="avatarFile">📷 Chanje foto pwofil</label>
-        <input type="file" id="avatarFile" accept="image/*">
+      <img id="profileCover" class="cover" alt="Foto kouvèti">
+      <img id="profileAvatar" class="avatar" style="width:85px;height:85px;margin-top:-35px;border:3px solid #10251c" alt="Foto pwofil">
+      <h2 id="profileHeading">Pwofil mwen</h2>
+      <div class="stats">
+        <div><strong id="followerCount">0</strong><small>Abòne</small><br><button class="secondary" onclick="loadFollowList('followers')">Gade</button></div>
+        <div><strong id="followingCount">0</strong><small>Ap swiv</small><br><button class="secondary" onclick="loadFollowList('following')">Gade</button></div>
       </div>
-      <p id="profileDisplayName" class="profile-name"></p>
-      <p id="profileDisplayUsername" class="username-preview"></p>
-
-      <div class="stats-row">
-        <button class="stats-button" onclick="loadFollowList('followers')">
-          <strong id="myFollowersCount">0</strong>Abònen mwen
-        </button>
-        <button class="stats-button" onclick="loadFollowList('following')">
-          <strong id="myFollowingCount">0</strong>M ap swiv
-        </button>
-      </div>
-      <div id="followList" class="hidden">
-        <h2 id="followListTitle">Lis manm yo</h2>
-        <div id="followListContent" class="member-list-message"></div>
-        <button class="secondary profile-action" onclick="closeFollowList()">Fèmen lis la</button>
-      </div>
-
-      <hr style="border-color:#294b3b;margin:18px 0">
-      <label class="profile-label" for="editFullName">Non konplè</label>
-      <input id="editFullName" type="text" placeholder="Non ou">
-      <label class="profile-label" for="editUsername">Non itilizatè (@username)</label>
-      <input id="editUsername" type="text" placeholder="egzanp: danny">
-      <p class="muted">Sèvi ak lèt, chif, pwen oswa siy souliye. San espas.</p>
-      <label class="profile-label" for="editBio">Biyografi</label>
-      <textarea id="editBio" maxlength="300" placeholder="Pale nou yon ti kras de ou..."></textarea>
+      <div id="followList" class="hidden"></div>
+      <hr>
+      <label>Foto pwofil</label>
+      <input id="avatarFile" type="file" accept="image/*">
+      <label>Foto kouvèti</label>
+      <input id="coverFile" type="file" accept="image/*">
+      <input id="profileName" placeholder="Non konplè">
+      <input id="profileUsername" placeholder="Non itilizatè (username)">
+      <textarea id="profileBio" maxlength="300" placeholder="Pale de tèt ou..."></textarea>
       <p id="profileEmail" class="muted"></p>
-      <button id="saveProfileButton" class="auth-button" onclick="saveProfile()">💾 Sove modifikasyon yo</button>
-      <p id="profileMessage" class="message"></p>
-      <button class="auth-button secondary" onclick="signOut()">Dekonekte</button>
+      <button onclick="saveProfile()">Sove modifikasyon yo</button>
+      <button class="danger" onclick="signOut()">Dekonekte</button>
+      <p id="profileMessage" class="muted"></p>
     </div>
   </div>
 </section>
 </main>
 
 <nav>
-  <button class="active" onclick="show('home',this)">🏠<br>Akèy</button>
-  <button onclick="show('live',this)">🔴<br>LIVE</button>
-  <button onclick="show('community',this)">🌍<br>Kominote</button>
-  <button onclick="show('profile',this)">👤<br>Pwofil</button>
+  <button class="active" data-section="home" onclick="show('home')">🏠 Akèy</button>
+  <button data-section="live" onclick="show('live')">🔴 LIVE</button>
+  <button data-section="community" onclick="show('community')">🌍 Kominote</button>
+  <button data-section="profile" onclick="show('profile')">👤 Pwofil</button>
 </nav>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL = "https://xkbinssfdlbszngdcnay.supabase.co";
 const SUPABASE_KEY = "sb_publishable_YORv8MzQpeUJIEDA-Cwx3g_98hWKQZJ";
 
 let db = null;
-let authMode = "register";
 let currentUser = null;
 let currentProfile = null;
-let currentFollowListType = null;
+let authMode = "register";
+let currentChatUser = null;
+let chatRefreshTimer = null;
 let notificationRefreshTimer = null;
+let chatLoading = false;
+
 if (window.supabase) {
   db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 }
 
-// NAVIGASYON
-function show(id, btn) {
-  document.querySelectorAll("main section").forEach(section => section.classList.add("hidden"));
-  document.getElementById(id).classList.remove("hidden");
-  document.querySelectorAll("nav button").forEach(button => button.classList.remove("active"));
+function el(id){return document.getElementById(id)}
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function avatarURL(url){
+  return url || "https://placehold.co/100x100/173328/50e2b1?text=K";
+}
+function setMessage(id,message){if(el(id))el(id).textContent=message}
 
-  if (btn) btn.classList.add("active");
-  else {
-    const index = ["home","live","community","profile"].indexOf(id);
-    const buttons = document.querySelectorAll("nav button");
-    if (index >= 0 && buttons[index]) buttons[index].classList.add("active");
-  }
-
-  if (id === "community") {
+function show(section){
+  document.querySelectorAll("main section").forEach(s=>s.classList.remove("active"));
+  el(section)?.classList.add("active");
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.section===section));
+  if(section==="community"){
     loadPosts();
     loadMembers();
   }
-  if (id === "profile" && currentUser) loadFollowStats();
+  if(section==="profile" && currentUser)loadFollowStats();
 }
 
-function vote(answer) {
-  document.getElementById("voteResult").textContent =
-    "Ou chwazi: " + answer + ". Mèsi paske ou patisipe! 🌍";
+function vote(answer){
+  setMessage("voteResult","Mèsi paske ou patisipe! Repons ou: "+answer);
 }
 
-function setMessage(id, message, type) {
-  const element = document.getElementById(id);
-  if (!element) return;
-  element.textContent = message;
-  element.className = "message " + (type || "");
+function setAuthMode(){
+  authMode=authMode==="register"?"login":"register";
+  el("authTitle").textContent=authMode==="register"?"Kreye kont ou":"Konekte sou kont ou";
+  el("authSubmit").textContent=authMode==="register"?"Kreye kont":"Konekte";
+  el("registerFields").classList.toggle("hidden",authMode==="login");
+  setMessage("authMessage","");
 }
 
-// ENSKRIPSYON / KONEKSYON
-function setAuthMode(mode) {
-  authMode = mode;
-  const register = mode === "register";
-  document.getElementById("forgotPasswordButton").classList.toggle("hidden", register);
-  document.getElementById("nameField").classList.toggle("hidden", !register);
-  document.getElementById("authTitle").textContent = register ? "Kreye kont KONEKTE" : "Byenveni ankò!";
-  document.getElementById("authDescription").textContent = register
-    ? "Vin yon manm kominote KONEKTE a."
-    : "Antre imèl ak modpas ou pou konekte.";
-  document.getElementById("submitAuth").textContent = register ? "📝 Kreye kont mwen" : "🔐 Konekte";
-  document.getElementById("registerTab").classList.toggle("selected", register);
-  document.getElementById("loginTab").classList.toggle("selected", !register);
-  document.getElementById("registerTab").classList.toggle("secondary", !register);
-  document.getElementById("loginTab").classList.toggle("secondary", register);
-  setMessage("authMessage", "", "");
-}
-
-async function handleAuth() {
-  if (!db) return setMessage("authMessage", "Supabase pa chaje. Verifye entènèt ou.", "error");
-
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-  const name = document.getElementById("fullName").value.trim();
-  const button = document.getElementById("submitAuth");
-
-  if (!email || !password) return setMessage("authMessage", "Tanpri antre imèl ak modpas ou.", "error");
-  if (password.length < 6) return setMessage("authMessage", "Modpas la dwe gen omwen 6 karaktè.", "error");
-  if (authMode === "register" && !name) return setMessage("authMessage", "Tanpri antre non ou.", "error");
-
-  button.disabled = true;
-  button.textContent = "Tanpri tann...";
-  try {
-    if (authMode === "register") {
-      const { data, error } = await db.auth.signUp({
-        email, password, options: { data: { full_name: name } }
-      });
-      if (error) throw error;
-      if (data.session && data.user) {
-        await showUser(data.user);
-        setMessage("authMessage", "Kont ou kreye avèk siksè! Byenveni sou KONEKTE.", "success");
-      } else {
-        setMessage("authMessage", "Kont ou kreye! Verifye imèl ou pou konfime kont lan, apre sa konekte.", "success");
-      }
-    } else {
-      const { data, error } = await db.auth.signInWithPassword({ email, password });
-      if (error) throw error;
-      await showUser(data.user);
-      setMessage("authMessage", "Ou konekte avèk siksè!", "success");
-    }
-  } catch (error) {
-    setMessage("authMessage", "Erè: " + error.message, "error");
-  } finally {
-    button.disabled = false;
-    button.textContent = authMode === "register" ? "📝 Kreye kont mwen" : "🔐 Konekte";
+async function handleAuth(){
+  if(!db)return setMessage("authMessage","Sèvis koneksyon an pa chaje.");
+  const email=el("authEmail").value.trim();
+  const password=el("authPassword").value;
+  const name=el("authName").value.trim();
+  if(!email||!password)return setMessage("authMessage","Tanpri antre imel ak modpas ou.");
+  setMessage("authMessage","Tanpri tann...");
+  let result;
+  if(authMode==="register"){
+    if(!name)return setMessage("authMessage","Tanpri antre non ou.");
+    result=await db.auth.signUp({email,password,options:{data:{full_name:name}}});
+  }else{
+    result=await db.auth.signInWithPassword({email,password});
+  }
+  if(result.error)return setMessage("authMessage","Erè: "+result.error.message);
+  if(authMode==="register"&&!result.data.session){
+    setMessage("authMessage","Kont lan kreye. Verifye imel ou pou konfime kont lan.");
+  }else{
+    currentUser=result.data.user;
+    await showUser();
   }
 }
 
-// REKIPERE MODPAS
-async function updateRecoveredPassword() {
-  const password = document.getElementById("newPassword").value;
-  if (password.length < 6) {
-    setMessage("authMessage", "Nouvo modpas la dwe gen omwen 6 karaktè.", "error");
-    return;
-  }
-  try {
-    const { error } = await db.auth.updateUser({ password });
-    if (error) throw error;
-    document.getElementById("newPassword").value = "";
-    document.getElementById("newPasswordArea").classList.add("hidden");
-    setMessage("authMessage", "Nouvo modpas ou anrejistre avèk siksè! 🎉", "success");
-    window.history.replaceState({}, document.title, window.location.pathname);
-    await signOut();
-    show("profile");
-  } catch (error) {
-    setMessage("authMessage", "Erè: " + error.message, "error");
-  }
+async function sendPasswordReset(){
+  const email=el("authEmail").value.trim();
+  if(!email)return setMessage("authMessage","Antre imel ou an premye.");
+  const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname+"?reset=1"});
+  setMessage("authMessage",error?"Erè: "+error.message:"Nou voye yon lyen pou chanje modpas ou. Verifye imel ou.");
 }
 
-async function sendPasswordReset() {
-  const email = document.getElementById("email").value.trim();
-  if (!email) {
-    setMessage("authMessage", "Tanpri antre adrès Gmail ou an premye.", "error");
-    return;
-  }
-  try {
-    const { error } = await db.auth.resetPasswordForEmail(email, {
-      redirectTo: window.location.origin + window.location.pathname + "?reset=1"
-    });
-    if (error) throw error;
-    setMessage("authMessage", "Nou voye yon lyen rekiperasyon sou Gmail ou. Tcheke bwat resepsyon ou ak Spam.", "success");
-  } catch (error) {
-    setMessage("authMessage", "Erè: " + error.message, "error");
-  }
+async function updateRecoveredPassword(){
+  const password=el("newPassword").value;
+  if(!password||password.length<6)return alert("Modpas la dwe gen omwen 6 karaktè.");
+  const {error}=await db.auth.updateUser({password});
+  if(error)return alert("Erè: "+error.message);
+  alert("Nouvo modpas ou anrejistre.");
+  history.replaceState({},document.title,location.pathname);
+  el("resetBox").classList.add("hidden");
 }
 
-// ETA KONEKSYON
-async function showUser(user) {
-  currentUser = user || null;
-  const params = new URLSearchParams(window.location.search);
-  const isPasswordReset = params.get("reset") === "1";
-
-  if (isPasswordReset) {
-    document.getElementById("loggedOut").classList.remove("hidden");
-    document.getElementById("loggedIn").classList.add("hidden");
-    document.getElementById("newPasswordArea").classList.remove("hidden");
-    document.getElementById("forgotPasswordButton").classList.add("hidden");
-    document.getElementById("authTitle").textContent = "Kreye nouvo modpas";
-    document.getElementById("authDescription").textContent = "Antre nouvo modpas ou anba a.";
-    document.getElementById("submitAuth").classList.add("hidden");
-    return;
-  }
-
-  document.getElementById("submitAuth").classList.remove("hidden");
-  document.getElementById("loggedOut").classList.toggle("hidden", !!user);
-  document.getElementById("loggedIn").classList.toggle("hidden", !user);
-
-  if (notificationRefreshTimer) {
-    clearInterval(notificationRefreshTimer);
-    notificationRefreshTimer = null;
-  }
-
-  if (user) {
-    document.getElementById("profileEmail").textContent = user.email || "";
-    await loadProfile(user);
-    await loadFollowStats();
-    await loadNotifications();
-
-    // Rafrechi kontè a chak 20 segonn pandan manm nan konekte
-    notificationRefreshTimer = setInterval(() => {
-      if (currentUser) loadNotifications();
-    }, 20000);
-  } else {
-    currentProfile = null;
-    document.getElementById("myFollowersCount").textContent = "0";
-    document.getElementById("myFollowingCount").textContent = "0";
-    document.getElementById("notificationCount").classList.add("hidden");
-    document.getElementById("notificationPanel").classList.add("hidden");
-    closeFollowList();
-  }
-
-  const community = document.getElementById("community");
-  if (community && !community.classList.contains("hidden")) await loadMembers();
+async function showUser(){
+  if(!currentUser)return;
+  el("authBox").classList.add("hidden");
+  el("profileBox").classList.remove("hidden");
+  el("welcomeUser").textContent="Byenveni, "+(currentUser.user_metadata?.full_name||currentUser.email);
+  el("profileEmail").textContent="Imel: "+currentUser.email;
+  await loadProfile();
+  await loadNotifications();
+  await loadFollowStats();
+  if(notificationRefreshTimer)clearInterval(notificationRefreshTimer);
+  notificationRefreshTimer=setInterval(loadNotifications,20000);
 }
 
-// CHAJMAN PWOFIL
-async function loadProfile(user) {
-  if (!db || !user) return;
-  setMessage("profileMessage", "Ap chaje pwofil ou...", "");
-  try {
-    const { data, error } = await db.from("profiles")
-      .select("id, full_name, username, bio, avatar_url, cover_url")
-      .eq("id", user.id).maybeSingle();
-    if (error) throw error;
-
-    currentProfile = data || {
-      id: user.id,
-      full_name: user.user_metadata?.full_name || "",
-      username: "", bio: "", avatar_url: "", cover_url: ""
-    };
-
-    document.getElementById("editFullName").value =
-      currentProfile.full_name || user.user_metadata?.full_name || "";
-    document.getElementById("editUsername").value = currentProfile.username || "";
-    document.getElementById("editBio").value = currentProfile.bio || "";
-    document.getElementById("profileDisplayName").textContent =
-      currentProfile.full_name || "Manm KONEKTE";
-    document.getElementById("profileDisplayUsername").textContent =
-      currentProfile.username ? "@" + currentProfile.username : "Chwazi yon @username";
-    document.getElementById("avatarPreview").src = currentProfile.avatar_url || "";
-    document.getElementById("coverPreview").src = currentProfile.cover_url || "";
-    setMessage("profileMessage", "", "");
-  } catch (error) {
-    setMessage("profileMessage", "Pwoblèm pou chaje pwofil la: " + error.message, "error");
-  }
+async function loadProfile(){
+  if(!currentUser)return;
+  const {data,error}=await db.from("profiles").select("id,full_name,username,bio,avatar_url,cover_url").eq("id",currentUser.id).maybeSingle();
+  if(error){setMessage("profileMessage","Erè pwofil: "+error.message);return;}
+  currentProfile=data;
+  el("profileName").value=data?.full_name||currentUser.user_metadata?.full_name||"";
+  el("profileUsername").value=data?.username||"";
+  el("profileBio").value=data?.bio||"";
+  el("profileHeading").textContent=data?.full_name||"Pwofil mwen";
+  el("profileAvatar").src=avatarURL(data?.avatar_url);
+  el("profileCover").src=data?.cover_url||"https://placehold.co/700x180/173328/50e2b1?text=KONEKTE";
 }
 
-// FOTO SUPABASE STORAGE
-async function uploadProfileImage(file, bucket) {
-  if (!file || !currentUser) return null;
-  if (!file.type.startsWith("image/")) throw new Error("Fichye a dwe yon imaj.");
-  if (file.size > 5 * 1024 * 1024) throw new Error("Foto a twò gwo. Maksimòm lan se 5 MB.");
-
-  const extension = file.name.split(".").pop().toLowerCase();
-  const safeExtension = /^[a-z0-9]+$/.test(extension) ? extension : "jpg";
-  const filePath = currentUser.id + "/" + Date.now() + "-" +
-    Math.random().toString(36).slice(2) + "." + safeExtension;
-
-  const { error } = await db.storage.from(bucket).upload(filePath, file, {
-    cacheControl: "3600", upsert: false, contentType: file.type
-  });
-  if (error) throw error;
-  const { data } = db.storage.from(bucket).getPublicUrl(filePath);
+async function uploadProfileImage(file,bucket){
+  if(!file)return null;
+  if(!file.type.startsWith("image/"))throw new Error("Chwazi yon fichye imaj.");
+  const ext=(file.name.split(".").pop()||"jpg").toLowerCase();
+  const path=currentUser.id+"/"+Date.now()+"."+ext;
+  const {error}=await db.storage.from(bucket).upload(path,file,{upsert:true,contentType:file.type});
+  if(error)throw error;
+  const {data}=db.storage.from(bucket).getPublicUrl(path);
   return data.publicUrl;
 }
 
-// SOVE PWOFIL
-async function saveProfile() {
-  if (!db || !currentUser) {
-    setMessage("profileMessage", "Ou dwe konekte pou sove pwofil ou.", "error");
-    return;
-  }
-
-  const button = document.getElementById("saveProfileButton");
-  const fullName = document.getElementById("editFullName").value.trim();
-  const rawUsername = document.getElementById("editUsername").value.trim();
-  const username = rawUsername.replace(/^@/, "").toLowerCase();
-  const bio = document.getElementById("editBio").value.trim();
-
-  if (!fullName) return setMessage("profileMessage", "Tanpri antre non konplè ou.", "error");
-  if (username && !/^[a-z0-9_.]{3,24}$/.test(username)) {
-    return setMessage("profileMessage", "Username dwe gen 3 a 24 karaktè: lèt, chif, pwen oswa siy souliye.", "error");
-  }
-
-  button.disabled = true;
-  button.textContent = "Ap anrejistre...";
-  try {
-    let avatarUrl = currentProfile?.avatar_url || "";
-    let coverUrl = currentProfile?.cover_url || "";
-    const avatarFile = document.getElementById("avatarFile").files[0];
-    const coverFile = document.getElementById("coverFile").files[0];
-
-    if (avatarFile) {
-      setMessage("profileMessage", "Ap telechaje foto pwofil la...", "");
-      avatarUrl = await uploadProfileImage(avatarFile, "avatars");
-    }
-    if (coverFile) {
-      setMessage("profileMessage", "Ap telechaje foto kouvèti a...", "");
-      coverUrl = await uploadProfileImage(coverFile, "covers");
-    }
-
-    const profileData = {
-      id: currentUser.id, full_name: fullName, username: username || null,
-      bio, avatar_url: avatarUrl || null, cover_url: coverUrl || null
+async function saveProfile(){
+  if(!currentUser)return alert("Konekte anvan.");
+  try{
+    setMessage("profileMessage","Ap anrejistre...");
+    let avatar=currentProfile?.avatar_url||null;
+    let cover=currentProfile?.cover_url||null;
+    if(el("avatarFile").files[0])avatar=await uploadProfileImage(el("avatarFile").files[0],"avatars");
+    if(el("coverFile").files[0])cover=await uploadProfileImage(el("coverFile").files[0],"covers");
+    const username=el("profileUsername").value.trim();
+    if(username&&!/^[a-zA-Z0-9._]+$/.test(username))throw new Error("Username dwe gen lèt, chif, pwen oswa underscore sèlman.");
+    const profile={
+      id:currentUser.id,
+      full_name:el("profileName").value.trim(),
+      username:username||null,
+      bio:el("profileBio").value.trim(),
+      avatar_url:avatar,
+      cover_url:cover
     };
+    const {error}=await db.from("profiles").upsert(profile);
+    if(error)throw error;
+    await db.auth.updateUser({data:{full_name:profile.full_name}});
+    await loadProfile();
+    setMessage("profileMessage","Pwofil ou anrejistre avèk siksè.");
+  }catch(error){setMessage("profileMessage","Erè: "+error.message);}
+}
 
-    setMessage("profileMessage", "Ap sove enfòmasyon yo...", "");
-    const { error } = await db.from("profiles").upsert(profileData, { onConflict: "id" });
-    if (error) throw error;
+async function publish(){
+  if(!currentUser)return alert("Tanpri konekte pou w pibliye.");
+  const content=el("postInput").value.trim();
+  if(!content)return alert("Ekri yon mesaj anvan ou pibliye.");
+  const {error}=await db.from("posts").insert({user_id:currentUser.id,content});
+  if(error)return alert("Erè piblikasyon: "+error.message);
+  el("postInput").value="";
+  await loadPosts();
+}
 
-    const { error: metadataError } = await db.auth.updateUser({ data: { full_name: fullName } });
-    if (metadataError) console.warn("Non pwofil la sove, men metadata a pa ajou:", metadataError.message);
-
-    currentProfile = profileData;
-    document.getElementById("profileDisplayName").textContent = fullName;
-    document.getElementById("profileDisplayUsername").textContent =
-      username ? "@" + username : "Chwazi yon @username";
-    document.getElementById("avatarPreview").src = avatarUrl || "";
-    document.getElementById("coverPreview").src = coverUrl || "";
-    document.getElementById("avatarFile").value = "";
-    document.getElementById("coverFile").value = "";
-    setMessage("profileMessage", "Pwofil ou anrejistre avèk siksè! 🎉", "success");
-    await loadMembers();
-  } catch (error) {
-    let message = error.message || "Yon erè rive.";
-    if (message.toLowerCase().includes("duplicate") || message.toLowerCase().includes("unique")) {
-      message = "Username sa deja itilize. Chwazi yon lòt.";
+async function loadPosts(){
+  if(!db)return;
+  const target=el("posts");
+  if(!target)return;
+  target.innerHTML='<p class="muted">Ap chaje piblikasyon yo...</p>';
+  const {data:posts,error}=await db.from("posts").select("id,user_id,content,created_at").order("created_at",{ascending:false}).limit(50);
+  if(error){target.textContent="Erè: "+error.message;return;}
+  if(!posts?.length){target.innerHTML='<p class="muted">Pa gen piblikasyon pou kounye a.</p>';return;}
+  const userIds=[...new Set(posts.map(p=>p.user_id))];
+  const postIds=posts.map(p=>p.id);
+  const [{data:profiles},{data:comments},{data:likes}] = await Promise.all([
+    db.from("profiles").select("id,full_name,username,avatar_url").in("id",userIds),
+    db.from("comments").select("id,post_id,user_id,content,created_at").in("post_id",postIds).order("created_at",{ascending:true}),
+    db.from("likes").select("id,post_id,user_id").in("post_id",postIds)
+  ]);
+  const profileMap=Object.fromEntries((profiles||[]).map(p=>[p.id,p]));
+  target.innerHTML="";
+  posts.forEach(post=>{
+    const author=profileMap[post.user_id]||{};
+    const postComments=(comments||[]).filter(c=>c.post_id===post.id);
+    const postLikes=(likes||[]).filter(l=>l.post_id===post.id);
+    const liked=postLikes.some(l=>l.user_id===currentUser?.id);
+    const card=document.createElement("article");
+    card.className="post";
+    const head=document.createElement("div");
+    head.className="post-head";
+    const avatar=document.createElement("img");
+    avatar.className="avatar";
+    avatar.src=avatarURL(author.avatar_url);
+    const name=document.createElement("strong");
+    name.textContent=author.full_name||author.username||"Manm KONEKTE";
+    const date=document.createElement("small");
+    date.textContent=new Date(post.created_at).toLocaleString();
+    const authorBox=document.createElement("div");
+    authorBox.append(name,date);
+    head.append(avatar,authorBox);
+    const content=document.createElement("p");
+    content.className="post-content";
+    content.textContent=post.content;
+    const actions=document.createElement("div");
+    actions.className="post-actions";
+    const like=document.createElement("button");
+    like.className="secondary";
+    like.textContent=(liked?"❤️":"🤍")+" "+postLikes.length+" J'aime";
+    like.onclick=()=>toggleLike(post.id);
+    const share=document.createElement("button");
+    share.className="secondary";
+    share.textContent="↗ Pataje";
+    share.onclick=()=>sharePost(post);
+    actions.append(like,share);
+    card.append(head,content,actions);
+    postComments.forEach(comment=>{
+      const cp=document.createElement("div");
+      cp.className="comment";
+      const ca=profileMap[comment.user_id]||{};
+      cp.textContent=(ca.full_name||ca.username||"Manm")+": "+comment.content;
+      card.append(cp);
+    });
+    if(currentUser){
+      const form=document.createElement("div");
+      form.className="comment-input";
+      const input=document.createElement("input");
+      input.placeholder="Ekri yon kòmantè...";
+      input.maxLength=2000;
+      const send=document.createElement("button");
+      send.textContent="Voye";
+      send.onclick=()=>addComment(post.id,input.value);
+      form.append(input,send);
+      card.append(form);
     }
-    setMessage("profileMessage", "Erè: " + message, "error");
-  } finally {
-    button.disabled = false;
-    button.textContent = "💾 Sove modifikasyon yo";
-  }
+    target.append(card);
+  });
 }
 
-// LIS ABÒNEN AK MOUN M AP SWIV
-async function loadFollowStats() {
-  if (!db || !currentUser) return;
-  try {
-    const { data, error } = await db.from("follows").select("follower_id, following_id");
-    if (error) throw error;
-    document.getElementById("myFollowersCount").textContent =
-      (data || []).filter(item => item.following_id === currentUser.id).length;
-    document.getElementById("myFollowingCount").textContent =
-      (data || []).filter(item => item.follower_id === currentUser.id).length;
-  } catch (error) {
-    console.error("Erreur stats abonnés:", error);
-  }
+async function toggleLike(postId){
+  if(!currentUser)return alert("Konekte pou w renmen yon piblikasyon.");
+  const {data:existing,error}=await db.from("likes").select("id").eq("post_id",postId).eq("user_id",currentUser.id).maybeSingle();
+  if(error)return alert(error.message);
+  let result;
+  if(existing)result=await db.from("likes").delete().eq("id",existing.id);
+  else result=await db.from("likes").insert({post_id:postId,user_id:currentUser.id});
+  if(result.error)return alert(result.error.message);
+  await loadPosts();
 }
 
-function closeFollowList() {
-  document.getElementById("followList").classList.add("hidden");
-  currentFollowListType = null;
+async function addComment(postId,content){
+  if(!currentUser)return alert("Konekte pou w kòmante.");
+  content=content.trim();
+  if(!content)return alert("Ekri kòmantè a anvan.");
+  const {error}=await db.from("comments").insert({post_id:postId,user_id:currentUser.id,content});
+  if(error)return alert("Erè kòmantè: "+error.message);
+  await loadPosts();
 }
 
-async function loadFollowList(type) {
-  if (!db || !currentUser) {
-    alert("Tanpri konekte pou wè lis sa a.");
-    show("profile");
-    return;
-  }
+async function sharePost(post){
+  const url=location.origin+location.pathname+"#community";
+  const data={title:"KONEKTE – Vwa Mond lan",text:post.content+"\n\nPataje sou KONEKTE 🌍",url};
+  try{
+    if(navigator.share)await navigator.share(data);
+    else if(navigator.clipboard){await navigator.clipboard.writeText(data.text+"\n"+url);alert("Piblikasyon an kopye.");}
+    else alert(url);
+  }catch(error){if(error.name!=="AbortError")alert("Pataj pa disponib sou aparèy sa a.");}
+}
 
-  currentFollowListType = type;
-  const panel = document.getElementById("followList");
-  const container = document.getElementById("followListContent");
-  document.getElementById("followListTitle").textContent =
-    type === "followers" ? "👥 Moun k ap swiv mwen" : "🌍 Moun m ap swiv";
+async function loadMembers(){
+  if(!db)return;
+  const target=el("membersList");
+  target.innerHTML='<p class="muted">Ap chèche manm yo...</p>';
+  const {data:profiles,error}=await db.from("profiles").select("id,full_name,username,bio,avatar_url").order("created_at",{ascending:false}).limit(50);
+  if(error){target.textContent="Erè: "+error.message;return;}
+  if(!profiles?.length){target.innerHTML='<p class="muted">Pa gen lòt pwofil pou montre.</p>';return;}
+  const ids=profiles.map(p=>p.id);
+  const {data:follows}=await db.from("follows").select("follower_id,following_id").in("following_id",ids);
+  target.innerHTML="";
+  profiles.filter(p=>p.id!==currentUser?.id).forEach(profile=>{
+    const followers=(follows||[]).filter(f=>f.following_id===profile.id).length;
+    const following=(follows||[]).filter(f=>f.follower_id===profile.id).length;
+    const isFollowing=(follows||[]).some(f=>f.follower_id===currentUser?.id&&f.following_id===profile.id);
+    const card=document.createElement("div");
+    card.className="card member";
+    const img=document.createElement("img");
+    img.className="avatar";
+    img.src=avatarURL(profile.avatar_url);
+    const info=document.createElement("div");
+    info.className="member-info";
+    const title=document.createElement("strong");
+    title.textContent=profile.full_name||profile.username||"Manm";
+    const sub=document.createElement("small");
+    sub.textContent=followers+" abòne · "+following+" ap swiv";
+    info.append(title,sub);
+    const view=document.createElement("button");
+    view.className="secondary";
+    view.textContent="Gade pwofil";
+    view.onclick=()=>viewMemberProfile(profile.id);
+    card.append(img,info,view);
+    if(currentUser){
+      const follow=document.createElement("button");
+      follow.textContent=isFollowing?"Ap swiv":"Swiv";
+      follow.className=isFollowing?"secondary":"";
+      follow.onclick=()=>toggleFollow(profile.id);
+      card.append(follow);
+    }
+    target.append(card);
+  });
+}
+
+async function viewMemberProfile(memberId){
+  show("community");
+  const panel=el("memberProfileView");
   panel.classList.remove("hidden");
-  container.textContent = "Ap chaje lis la...";
-
-  try {
-    const column = type === "followers" ? "following_id" : "follower_id";
-    const otherColumn = type === "followers" ? "follower_id" : "following_id";
-    const { data: relations, error } = await db.from("follows")
-      .select("follower_id, following_id").eq(column, currentUser.id);
-    if (error) throw error;
-
-    const ids = [...new Set((relations || []).map(item => item[otherColumn]))];
-    if (!ids.length) {
-      container.textContent = type === "followers"
-        ? "Poko gen moun k ap swiv ou. 🌱"
-        : "Ou poko swiv okenn manm. Dekouvri nouvo moun nan kominote a! 🌍";
-      return;
-    }
-
-    const { data: profiles, error: profileError } = await db.from("profiles")
-      .select("id, full_name, username, bio, avatar_url").in("id", ids);
-    if (profileError) throw profileError;
-
-    container.replaceChildren();
-    (profiles || []).forEach(member => container.appendChild(createMemberCard(member, false, true)));
-  } catch (error) {
-    console.error("Erreur liste abonnés:", error);
-    container.textContent = "Pwoblèm pou chaje lis la: " + error.message;
-  }
+  panel.innerHTML="<p>Ap chaje pwofil la...</p>";
+  const {data:p,error}=await db.from("profiles").select("*").eq("id",memberId).maybeSingle();
+  if(error||!p){panel.innerHTML="<p>Pwofil sa a pa disponib.</p>";return;}
+  const [{count:followers},{count:following},{data:relation}]=await Promise.all([
+    db.from("follows").select("*",{count:"exact",head:true}).eq("following_id",memberId),
+    db.from("follows").select("*",{count:"exact",head:true}).eq("follower_id",memberId),
+    currentUser?db.from("follows").select("id").eq("follower_id",currentUser.id).eq("following_id",memberId).maybeSingle():Promise.resolve({data:null})
+  ]);
+  const isFollowing=!!relation;
+  panel.innerHTML=`
+    <button class="secondary" onclick="el('memberProfileView').classList.add('hidden')">← Fèmen pwofil</button>
+    <img class="cover" src="${escapeHTML(p.cover_url||"https://placehold.co/700x180/173328/50e2b1?text=KONEKTE")}" alt="Kouvèti">
+    <div class="row" style="margin-top:10px">
+      <img class="avatar" style="width:75px;height:75px" src="${escapeHTML(avatarURL(p.avatar_url))}" alt="Avatar">
+      <div><strong>${escapeHTML(p.full_name||"Manm KONEKTE")}</strong><p class="muted">@${escapeHTML(p.username||"manm")}</p></div>
+    </div>
+    <p>${escapeHTML(p.bio||"Manm kominote KONEKTE.")}</p>
+    <div class="stats"><div><strong>${followers||0}</strong><small>Abòne</small></div><div><strong>${following||0}</strong><small>Ap swiv</small></div></div>
+    ${currentUser?`<div class="row"><button id="memberFollowButton" class="${isFollowing?"secondary":""}" onclick="toggleFollow('${p.id}')">${isFollowing?"Ap swiv":"Swiv"}</button><button onclick="openPrivateChat('${p.id}')">💬 Voye mesaj prive</button></div>`:"<p class='muted'>Konekte pou swiv oswa voye mesaj.</p>"}
+  `;
 }
 
-// KAT MANM
-function createMemberCard(member, showFollow, showProfileButton) {
-  const card = document.createElement("div");
-  card.className = "member-card";
-
-  if (member.avatar_url) {
-    const avatar = document.createElement("img");
-    avatar.className = "member-avatar";
-    avatar.src = member.avatar_url;
-    avatar.alt = "Foto pwofil";
-    card.appendChild(avatar);
-  } else {
-    const avatar = document.createElement("div");
-    avatar.className = "member-avatar member-avatar-placeholder";
-    avatar.textContent = (member.full_name || member.username || "K").trim().charAt(0).toUpperCase();
-    card.appendChild(avatar);
-  }
-
-  const info = document.createElement("div");
-  info.className = "member-info";
-  const name = document.createElement("strong");
-  name.textContent = member.full_name || member.username || "Manm KONEKTE";
-  const username = document.createElement("p");
-  username.textContent = member.username ? "@" + member.username : "Manm KONEKTE";
-  info.append(name, username);
-  if (member.bio) {
-    const bio = document.createElement("p");
-    bio.textContent = member.bio;
-    info.appendChild(bio);
-  }
-  card.appendChild(info);
-
-  if (showProfileButton) {
-    const viewButton = document.createElement("button");
-    viewButton.className = "follow-button secondary";
-    viewButton.textContent = "Gade pwofil";
-    viewButton.addEventListener("click", () => viewMemberProfile(member.id));
-    card.appendChild(viewButton);
-  }
-
-  if (showFollow) {
-    const followButton = document.createElement("button");
-    followButton.className = "follow-button";
-    followButton.textContent = "➕ Swiv";
-    followButton.addEventListener("click", () => toggleFollow(member.id, followButton));
-    card.appendChild(followButton);
-  }
-  return card;
+async function toggleFollow(memberId){
+  if(!currentUser)return alert("Konekte pou w swiv manm yo.");
+  if(memberId===currentUser.id)return;
+  const {data:existing,error}=await db.from("follows").select("id").eq("follower_id",currentUser.id).eq("following_id",memberId).maybeSingle();
+  if(error)return alert(error.message);
+  const result=existing
+    ?await db.from("follows").delete().eq("id",existing.id)
+    :await db.from("follows").insert({follower_id:currentUser.id,following_id:memberId});
+  if(result.error)return alert("Erè: "+result.error.message);
+  await loadMembers();
+  await loadFollowStats();
+  if(!el("memberProfileView").classList.contains("hidden"))await viewMemberProfile(memberId);
+  await loadNotifications();
 }
 
-// VIZITE PWOFIL YON LÒT MANM
-async function viewMemberProfile(memberId) {
-  if (!db) return;
-  const panel = document.getElementById("memberProfileView");
-  panel.classList.remove("hidden");
-  panel.textContent = "Ap ouvri pwofil manm nan...";
-
-  try {
-    const { data: member, error } = await db.from("profiles")
-      .select("id, full_name, username, bio, avatar_url, cover_url")
-      .eq("id", memberId).maybeSingle();
-    if (error) throw error;
-    if (!member) {
-      panel.textContent = "Pwofil sa pa disponib.";
-      return;
-    }
-
-    const { data: follows, error: followsError } = await db.from("follows")
-      .select("follower_id, following_id");
-    if (followsError) throw followsError;
-
-    const followers = (follows || []).filter(item => item.following_id === memberId).length;
-    const following = (follows || []).filter(item => item.follower_id === memberId).length;
-    const isFollowing = !!currentUser && (follows || []).some(item =>
-      item.follower_id === currentUser.id && item.following_id === memberId
-    );
-
-    panel.replaceChildren();
-    const title = document.createElement("h2");
-    title.textContent = "👤 Pwofil manm";
-    panel.appendChild(title);
-
-    const cover = document.createElement("img");
-    cover.className = "detail-cover";
-    cover.src = member.cover_url || "";
-    cover.alt = "Foto kouvèti";
-    panel.appendChild(cover);
-
-    const photo = document.createElement("div");
-    photo.className = "detail-photo";
-    const avatar = document.createElement("img");
-    avatar.className = "detail-avatar";
-    avatar.src = member.avatar_url || "";
-    avatar.alt = "Foto pwofil";
-    photo.appendChild(avatar);
-    panel.appendChild(photo);
-
-    const name = document.createElement("h2");
-    name.style.textAlign = "center";
-    name.style.marginTop = "12px";
-    name.textContent = member.full_name || "Manm KONEKTE";
-    panel.appendChild(name);
-
-    const username = document.createElement("p");
-    username.className = "username-preview";
-    username.style.textAlign = "center";
-    username.textContent = member.username ? "@" + member.username : "";
-    panel.appendChild(username);
-
-    const stats = document.createElement("p");
-    stats.className = "muted";
-    stats.style.textAlign = "center";
-    stats.textContent = followers + " abònen · " + following + " moun li swiv";
-    panel.appendChild(stats);
-
-    const bio = document.createElement("p");
-    bio.style.cssText = "margin:15px 0;white-space:pre-wrap;overflow-wrap:anywhere;";
-    bio.textContent = member.bio || "Manm sa poko ajoute yon biyografi.";
-    panel.appendChild(bio);
-
-    if (currentUser && currentUser.id !== memberId) {
-      const button = document.createElement("button");
-      button.className = "profile-action" + (isFollowing ? " secondary" : "");
-      button.textContent = isFollowing ? "✔️ W ap swiv" : "➕ Swiv";
-      button.addEventListener("click", () => toggleFollow(memberId, button));
-      panel.appendChild(button);
-    }
-
-    const close = document.createElement("button");
-    close.className = "profile-action secondary";
-    close.textContent = "Fèmen pwofil";
-    close.addEventListener("click", () => panel.classList.add("hidden"));
-    panel.appendChild(close);
-    panel.scrollIntoView({ behavior: "smooth", block: "start" });
-  } catch (error) {
-    console.error("Erreur profil membre:", error);
-    panel.textContent = "Pwoblèm pou ouvri pwofil la: " + error.message;
-  }
+async function loadFollowStats(){
+  if(!currentUser)return;
+  const [{count:a},{count:b}]=await Promise.all([
+    db.from("follows").select("*",{count:"exact",head:true}).eq("following_id",currentUser.id),
+    db.from("follows").select("*",{count:"exact",head:true}).eq("follower_id",currentUser.id)
+  ]);
+  el("followerCount").textContent=a||0;
+  el("followingCount").textContent=b||0;
 }
 
-// DEKOUVRI MANM AK SWIV
-async function loadMembers() {
-  const container = document.getElementById("membersList");
-  if (!container || !db) return;
-  container.textContent = "Ap chèche manm yo...";
-
-  try {
-    let query = db.from("profiles")
-      .select("id, full_name, username, bio, avatar_url")
-      .order("full_name", { ascending: true });
-    if (currentUser) query = query.neq("id", currentUser.id);
-
-    const { data: members, error } = await query;
-    if (error) throw error;
-
-    const { data: follows, error: followsError } = await db.from("follows")
-      .select("follower_id, following_id");
-    if (followsError) throw followsError;
-
-    container.replaceChildren();
-    if (!members || members.length === 0) {
-      container.textContent = "Pa gen lòt manm pou kounye a. Envite zanmi ou vin sou KONEKTE! 🌍";
-      return;
-    }
-
-    members.forEach(member => {
-      const card = createMemberCard(member, false, true);
-      const info = card.querySelector(".member-info");
-      const followersCount = (follows || []).filter(item => item.following_id === member.id).length;
-      const followingCount = (follows || []).filter(item => item.follower_id === member.id).length;
-      const stats = document.createElement("p");
-      stats.textContent = followersCount + " moun ap swiv li · " + followingCount + " moun li swiv";
-      info.appendChild(stats);
-
-      const alreadyFollowing = !!currentUser && (follows || []).some(item =>
-        item.follower_id === currentUser.id && item.following_id === member.id
-      );
-      const button = document.createElement("button");
-      button.className = "follow-button" + (alreadyFollowing ? " following" : "");
-      button.textContent = alreadyFollowing ? "✔️ W ap swiv" : "➕ Swiv";
-      button.addEventListener("click", () => toggleFollow(member.id, button));
-      card.appendChild(button);
-      container.appendChild(card);
-    });
-  } catch (error) {
-    console.error("Erreur membres:", error);
-    container.textContent = "Pwoblèm pou chaje manm yo: " + error.message;
-  }
+async function loadFollowList(type){
+  if(!currentUser)return;
+  const box=el("followList");
+  box.classList.remove("hidden");
+  box.innerHTML="<p>Ap chaje lis la...</p>";
+  const column=type==="followers"?"following_id":"follower_id";
+  const other=type==="followers"?"follower_id":"following_id";
+  const {data:relations,error}=await db.from("follows").select(other).eq(column,currentUser.id);
+  if(error){box.textContent=error.message;return;}
+  const ids=(relations||[]).map(r=>r[other]);
+  if(!ids.length){box.innerHTML="<p class='muted'>Lis sa a vid.</p>";return;}
+  const {data:profiles}=await db.from("profiles").select("id,full_name,username,avatar_url").in("id",ids);
+  box.innerHTML="<h3>"+(type==="followers"?"Moun k ap swiv mwen":"Moun mwen ap swiv")+"</h3>";
+  (profiles||[]).forEach(p=>{
+    const line=document.createElement("div");
+    line.className="member";
+    const img=document.createElement("img");
+    img.className="avatar";
+    img.src=avatarURL(p.avatar_url);
+    const name=document.createElement("strong");
+    name.textContent=p.full_name||p.username||"Manm";
+    const btn=document.createElement("button");
+    btn.className="secondary";
+    btn.textContent="Gade pwofil";
+    btn.onclick=()=>viewMemberProfile(p.id);
+    line.append(img,name,btn);
+    box.append(line);
+  });
 }
 
-async function toggleFollow(memberId, button) {
-  if (!db || !currentUser) {
-    alert("Tanpri konekte pou ou ka swiv yon manm.");
-    show("profile");
+async function loadNotifications(){
+  if(!currentUser)return;
+  const {data,error}=await db.from("notifications").select("id,recipient_id,actor_id,message,created_at,is_read,post_id,type").eq("recipient_id",currentUser.id).order("created_at",{ascending:false}).limit(30);
+  if(error){setMessage("notificationList","Erè: "+error.message);return;}
+  const unread=(data||[]).filter(n=>!n.is_read).length;
+  el("notificationCount").textContent=unread;
+  const box=el("notificationList");
+  if(!data?.length){box.innerHTML='<p class="muted">Pa gen notifikasyon.</p>';return;}
+  box.innerHTML="";
+  data.forEach(n=>{
+    const item=document.createElement("div");
+    item.className="notification"+(!n.is_read?" unread":"");
+    item.textContent=n.message+" · "+new Date(n.created_at).toLocaleString();
+    item.onclick=()=>openNotification(n);
+    box.append(item);
+  });
+}
+
+function toggleNotifications(){
+  el("notificationPanel").classList.toggle("hidden");
+  if(!el("notificationPanel").classList.contains("hidden"))loadNotifications();
+}
+
+async function openNotification(n){
+  if(!n.is_read)await db.from("notifications").update({is_read:true}).eq("id",n.id).eq("recipient_id",currentUser.id);
+  el("notificationPanel").classList.add("hidden");
+  if(n.type==="follow"&&n.actor_id)await viewMemberProfile(n.actor_id);
+  else show("community");
+  await loadNotifications();
+}
+
+async function openPrivateChat(memberId){
+  if(!currentUser)return alert("Konekte pou w voye mesaj prive.");
+  if(memberId===currentUser.id)return alert("Ou pa ka voye mesaj bay tèt ou.");
+  const {data:person,error}=await db.from("profiles").select("id,full_name,username").eq("id",memberId).maybeSingle();
+  if(error||!person)return alert("Nou pa jwenn pwofil moun sa a.");
+  currentChatUser=person;
+  el("chatTitle").textContent="💬 "+(person.full_name||person.username||"Mesaj prive");
+  el("privateChatPanel").classList.remove("hidden");
+  el("chatInput").value="";
+  await loadPrivateMessages();
+  if(chatRefreshTimer)clearInterval(chatRefreshTimer);
+  chatRefreshTimer=setInterval(()=>{
+    if(currentChatUser&&!chatLoading)loadPrivateMessages();
+  },5000);
+  el("privateChatPanel").scrollIntoView({behavior:"smooth",block:"center"});
+}
+
+async function loadPrivateMessages(){
+  if(!currentUser||!currentChatUser||chatLoading)return;
+  chatLoading=true;
+  const myId=currentUser.id;
+  const otherId=currentChatUser.id;
+  const filter=`and(sender_id.eq.${myId},recipient_id.eq.${otherId}),and(sender_id.eq.${otherId},recipient_id.eq.${myId})`;
+  const {data:messages,error}=await db.from("messages")
+    .select("id,sender_id,recipient_id,content,created_at,is_read")
+    .or(filter).order("created_at",{ascending:true}).limit(200);
+  if(error){
+    setMessage("chatStatus","Erè mesaj: "+error.message);
+    chatLoading=false;
     return;
   }
-  if (memberId === currentUser.id) return;
-  if (button) button.disabled = true;
+  const box=el("chatMessages");
+  box.innerHTML="";
+  (messages||[]).forEach(m=>{
+    const bubble=document.createElement("div");
+    bubble.className="chat-bubble "+(m.sender_id===myId?"chat-mine":"chat-theirs");
+    const content=document.createElement("div");
+    content.textContent=m.content;
+    const time=document.createElement("small");
+    time.className="chat-time";
+    time.textContent=new Date(m.created_at).toLocaleString();
+    bubble.append(content,time);
+    box.append(bubble);
+  });
+  if(!messages?.length)box.innerHTML='<p class="muted">Pa gen mesaj ankò. Kòmanse konvèsasyon an!</p>';
+  box.scrollTop=box.scrollHeight;
+  await db.from("messages").update({is_read:true})
+    .eq("sender_id",otherId).eq("recipient_id",myId).eq("is_read",false);
+  setMessage("chatStatus","Mesaj yo rafrechi otomatikman pandan chat la ouvè.");
+  chatLoading=false;
+}
 
-  try {
-    const { data: existing, error: searchError } = await db.from("follows")
-      .select("id").eq("follower_id", currentUser.id)
-      .eq("following_id", memberId).maybeSingle();
-    if (searchError) throw searchError;
+async function sendPrivateMessage(){
+  if(!currentUser||!currentChatUser)return;
+  const input=el("chatInput");
+  const content=input.value.trim();
+  if(!content)return;
+  el("sendChatButton").disabled=true;
+  const {error}=await db.from("messages").insert({
+    sender_id:currentUser.id,
+    recipient_id:currentChatUser.id,
+    content
+  });
+  el("sendChatButton").disabled=false;
+  if(error){setMessage("chatStatus","Erè voye mesaj: "+error.message);return;}
+  input.value="";
+  await loadPrivateMessages();
+}
 
-    if (existing) {
-      const { error } = await db.from("follows").delete().eq("id", existing.id);
-      if (error) throw error;
-    } else {
-      const { error } = await db.from("follows").insert({
-        follower_id: currentUser.id, following_id: memberId
-      });
-      if (error) throw error;
+function closePrivateChat(){
+  currentChatUser=null;
+  if(chatRefreshTimer){clearInterval(chatRefreshTimer);chatRefreshTimer=null;}
+  el("privateChatPanel").classList.add("hidden");
+  setMessage("chatStatus","");
+}
+
+el("chatInput").addEventListener("keydown",event=>{
+  if(event.key==="Enter"){
+    event.preventDefault();
+    sendPrivateMessage();
+  }
+});
+
+async function signOut(){
+  if(chatRefreshTimer)clearInterval(chatRefreshTimer);
+  if(notificationRefreshTimer)clearInterval(notificationRefreshTimer);
+  chatRefreshTimer=null;
+  notificationRefreshTimer=null;
+  currentChatUser=null;
+  const {error}=await db.auth.signOut();
+  if(error)return alert(error.message);
+  currentUser=null;
+  currentProfile=null;
+  el("profileBox").classList.add("hidden");
+  el("authBox").classList.remove("hidden");
+  setMessage("authMessage","Ou dekonekte.");
+  show("home");
+}
+
+async function initializeAuth(){
+  if(!db){alert("Supabase pa chaje. Verifye koneksyon entènèt la.");return;}
+  if(new URLSearchParams(location.search).get("reset")==="1")el("resetBox").classList.remove("hidden");
+  const {data:{session}}=await db.auth.getSession();
+  if(session?.user){
+    currentUser=session.user;
+    await showUser();
+  }
+  db.auth.onAuthStateChange(async(event,session)=>{
+    if(event==="PASSWORD_RECOVERY"){
+      el("resetBox").classList.remove("hidden");
+      show("profile");
     }
-
-    await loadMembers();
-    await loadFollowStats();
-    if (currentFollowListType) await loadFollowList(currentFollowListType);
-    if (!document.getElementById("memberProfileView").classList.contains("hidden")) {
-      await viewMemberProfile(memberId);
+    if(event==="SIGNED_OUT"){
+      currentUser=null;
+      if(chatRefreshTimer)clearInterval(chatRefreshTimer);
+      if(notificationRefreshTimer)clearInterval(notificationRefreshTimer);
     }
-  } catch (error) {
-    console.error("Erreur Follow:", error);
-    alert("Pwoblèm ak sistèm Swiv la: " + error.message);
-  } finally {
-    if (button) button.disabled = false;
-  }
-}
-
-// SISTÈM NOTIFIKASYON
-async function loadNotifications() {
-  if (!db || !currentUser) return;
-
-  try {
-    const { data: notifications, error } = await db.from("notifications")
-      .select("*")
-      .eq("recipient_id", currentUser.id)
-      .order("created_at", { ascending: false })
-      .limit(50);
-    if (error) throw error;
-
-    const unread = (notifications || []).filter(item => !item.is_read).length;
-    const count = document.getElementById("notificationCount");
-    count.textContent = unread > 99 ? "99+" : unread;
-    count.classList.toggle("hidden", unread === 0);
-
-    const container = document.getElementById("notificationList");
-    if (!container) return;
-    container.replaceChildren();
-
-    if (!notifications || notifications.length === 0) {
-      const empty = document.createElement("p");
-      empty.className = "notification-empty";
-      empty.textContent = "Ou poko gen notifikasyon. 🌱";
-      container.appendChild(empty);
-      return;
-    }
-
-    const actorIds = [...new Set(notifications.map(item => item.actor_id))];
-    const { data: profiles, error: profileError } = await db.from("profiles")
-      .select("id, full_name, username, avatar_url")
-      .in("id", actorIds);
-    if (profileError) throw profileError;
-
-    const profileMap = new Map((profiles || []).map(profile => [profile.id, profile]));
-
-    notifications.forEach(notification => {
-      const actor = profileMap.get(notification.actor_id);
-      const name = actor?.full_name || actor?.username || "Yon manm";
-
-      const item = document.createElement("div");
-      item.className = "notification-item" + (notification.is_read ? "" : " unread");
-
-      if (actor?.avatar_url) {
-        const avatar = document.createElement("img");
-        avatar.className = "member-avatar";
-        avatar.src = actor.avatar_url;
-        avatar.alt = "Foto pwofil";
-        item.appendChild(avatar);
-      } else {
-        const avatar = document.createElement("div");
-        avatar.className = "member-avatar member-avatar-placeholder";
-        avatar.textContent = name.charAt(0).toUpperCase();
-        item.appendChild(avatar);
-      }
-
-      const info = document.createElement("div");
-      info.className = "member-info";
-      const title = document.createElement("strong");
-      title.textContent = name;
-      const message = document.createElement("p");
-      message.textContent = notification.message;
-      const date = document.createElement("p");
-      date.textContent = new Date(notification.created_at).toLocaleString();
-      info.append(title, message, date);
-      item.appendChild(info);
-
-      if (!notification.is_read) {
-        const badge = document.createElement("span");
-        badge.className = "new-label";
-        badge.textContent = "Nouvo";
-        item.appendChild(badge);
-      }
-
-      item.addEventListener("click", async () => {
-        await markNotificationRead(notification.id);
-        if (notification.post_id) {
-          toggleNotifications(false);
-          show("community");
-        } else if (notification.type === "follow") {
-          toggleNotifications(false);
-          show("community");
-          await viewMemberProfile(notification.actor_id);
-        }
-      });
-      container.appendChild(item);
-    });
-  } catch (error) {
-    console.error("Erreur notifications:", error);
-    document.getElementById("notificationList").textContent =
-      "Pwoblèm pou chaje notifikasyon yo: " + error.message;
-  }
-}
-
-async function markNotificationRead(notificationId) {
-  if (!db || !currentUser) return;
-  try {
-    const { error } = await db.from("notifications")
-      .update({ is_read: true })
-      .eq("id", notificationId)
-      .eq("recipient_id", currentUser.id);
-    if (error) throw error;
-    await loadNotifications();
-  } catch (error) {
-    console.error("Erreur lekti notifikasyon:", error);
-  }
-}
-
-async function toggleNotifications(forceState) {
-  if (!currentUser) {
-    alert("Tanpri konekte pou wè notifikasyon ou yo.");
-    show("profile");
-    return;
-  }
-
-  const panel = document.getElementById("notificationPanel");
-  const shouldOpen = typeof forceState === "boolean"
-    ? forceState
-    : panel.classList.contains("hidden");
-
-  panel.classList.toggle("hidden", !shouldOpen);
-  if (shouldOpen) {
-    await loadNotifications();
-    panel.scrollIntoView({ behavior: "smooth", block: "start" });
-  }
-}
-
-// SISTÈM PATAJ
-async function sharePost(post) {
-  const appUrl = window.location.origin + window.location.pathname;
-  const shareData = {
-    title: "KONEKTE – Vwa Mond lan 🌍",
-    text: post.content + "\n\nPataje sou KONEKTE 🌍",
-    url: appUrl
-  };
-  try {
-    if (navigator.share) {
-      await navigator.share(shareData);
-    } else if (navigator.clipboard) {
-      await navigator.clipboard.writeText(shareData.text + "\n" + shareData.url);
-      alert("Mesaj la ak lyen KONEKTE a kopye! 🎉");
-    } else {
-      prompt("Kopye mesaj sa a:", shareData.text + "\n" + appUrl);
-    }
-  } catch (error) {
-    if (error.name !== "AbortError") alert("Pataj la pa reyisi. Eseye ankò.");
-  }
-}
-
-// PIBLIKASYON
-async function publish() {
-  const input = document.getElementById("postText");
-  const content = input.value.trim();
-  if (!content) return alert("Ekri yon mesaj avan.");
-  if (!db || !currentUser) return alert("Tanpri konekte sou kont ou anvan ou pibliye.");
-
-  try {
-    const { error } = await db.from("posts").insert({
-      user_id: currentUser.id, content
-    });
-    if (error) throw error;
-    input.value = "";
-    await loadPosts();
-    alert("Piblikasyon ou anrejistre avèk siksè! 🎉");
-  } catch (error) {
-    console.error("Erreur publication:", error);
-    alert("Erè pandan piblikasyon: " + error.message);
-  }
-}
-
-// SISTÈM LIKE
-async function toggleLike(postId, button) {
-  if (!db || !currentUser) {
-    alert("Tanpri konekte pou ou ka renmen piblikasyon an.");
-    return;
-  }
-  button.disabled = true;
-  try {
-    const { data: existingLike, error: searchError } = await db.from("likes")
-      .select("id").eq("post_id", postId).eq("user_id", currentUser.id).maybeSingle();
-    if (searchError) throw searchError;
-
-    if (existingLike) {
-      const { error } = await db.from("likes").delete().eq("id", existingLike.id);
-      if (error) throw error;
-    } else {
-      const { error } = await db.from("likes").insert({
-        post_id: postId, user_id: currentUser.id
-      });
-      if (error) throw error;
-    }
-    await loadPosts();
-  } catch (error) {
-    console.error("Erreur Like:", error);
-    alert("Pwoblèm ak Like la: " + error.message);
-  } finally {
-    button.disabled = false;
-  }
-}
-
-// CHAJMAN PIBLIKASYON, LIKE AK KOMANTÈ
-async function loadPosts() {
-  const container = document.getElementById("posts");
-  if (!container || !db) return;
-  container.textContent = "Ap chaje piblikasyon yo...";
-
-  try {
-    const { data: posts, error } = await db.from("posts")
-      .select("*").order("created_at", { ascending: false });
-    if (error) throw error;
-    container.replaceChildren();
-
-    if (!posts || posts.length === 0) {
-      container.textContent = "Pa gen piblikasyon pou kounye a. 🌍";
-      return;
-    }
-
-    const postIds = posts.map(post => post.id);
-    const { data: comments, error: commentsError } = await db.from("comments")
-      .select("*").in("post_id", postIds).order("created_at", { ascending: true });
-    if (commentsError) throw commentsError;
-
-    const { data: likes, error: likesError } = await db.from("likes")
-      .select("id, post_id, user_id").in("post_id", postIds);
-    if (likesError) throw likesError;
-
-    const userIds = [...new Set([
-      ...posts.map(post => post.user_id),
-      ...(comments || []).map(comment => comment.user_id)
-    ])];
-
-    const { data: profiles, error: profilesError } = await db.from("profiles")
-      .select("id, full_name, username, avatar_url").in("id", userIds);
-    if (profilesError) throw profilesError;
-    const profileMap = new Map((profiles || []).map(profile => [profile.id, profile]));
-
-    posts.forEach(post => {
-      const author = profileMap.get(post.user_id);
-      const card = document.createElement("div");
-      card.className = "post";
-
-      const header = document.createElement("div");
-      header.style.cssText = "display:flex;align-items:center;gap:10px;margin-bottom:12px;";
-      if (author?.avatar_url) {
-        const avatar = document.createElement("img");
-        avatar.src = author.avatar_url;
-        avatar.alt = "Foto pwofil";
-        avatar.style.cssText = "width:42px;height:42px;border-radius:50%;object-fit:cover;";
-        header.appendChild(avatar);
-      }
-      const name = document.createElement("strong");
-      name.textContent = author ? (author.full_name || author.username || "Manm KONEKTE") : "Manm KONEKTE";
-      header.appendChild(name);
-      card.appendChild(header);
-
-      const content = document.createElement("p");
-      content.textContent = post.content;
-      content.style.cssText = "white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:12px;";
-      card.appendChild(content);
-
-      const postLikes = (likes || []).filter(like => like.post_id === post.id);
-      const alreadyLiked = currentUser && postLikes.some(like => like.user_id === currentUser.id);
-      const likeButton = document.createElement("button");
-      likeButton.textContent = (alreadyLiked ? "❤️ " : "🤍 ") + "J'aime (" + postLikes.length + ")";
-      likeButton.style.cssText = "margin:8px 0 15px;";
-      likeButton.addEventListener("click", () => toggleLike(post.id, likeButton));
-      card.appendChild(likeButton);
-
-      const shareButton = document.createElement("button");
-      shareButton.textContent = "🔗 Pataje";
-      shareButton.style.cssText = "margin:8px 0 15px 8px;background:#294b3b;color:white;";
-      shareButton.addEventListener("click", () => sharePost(post));
-      card.appendChild(shareButton);
-
-      const commentTitle = document.createElement("strong");
-      commentTitle.textContent = "Kòmantè";
-      card.appendChild(commentTitle);
-
-      const postComments = (comments || []).filter(comment => comment.post_id === post.id);
-      postComments.forEach(comment => {
-        const commentAuthor = profileMap.get(comment.user_id);
-        const line = document.createElement("p");
-        line.textContent = (commentAuthor?.full_name || commentAuthor?.username || "Manm") + " : " + comment.content;
-        line.style.cssText = "padding:8px;margin:6px 0;background:#0b1020;border-radius:8px;overflow-wrap:anywhere;";
-        card.appendChild(line);
-      });
-
-      const commentInput = document.createElement("input");
-      commentInput.type = "text";
-      commentInput.placeholder = "Ekri yon kòmantè...";
-      const commentButton = document.createElement("button");
-      commentButton.textContent = "Voye";
-      commentButton.addEventListener("click", () => addComment(post.id, commentInput, commentButton));
-      card.appendChild(commentInput);
-      card.appendChild(commentButton);
-      container.appendChild(card);
-    });
-  } catch (error) {
-    console.error("Erreur chargement publications:", error);
-    container.textContent = "Pwoblèm pou chaje piblikasyon yo: " + error.message;
-  }
-}
-
-// SISTÈM KOMANTÈ
-async function addComment(postId, input, button) {
-  const content = input.value.trim();
-  if (!content) return alert("Ekri yon kòmantè avan.");
-  if (!db || !currentUser) return alert("Tanpri konekte pou ou ka kòmante.");
-
-  button.disabled = true;
-  try {
-    const { error } = await db.from("comments").insert({
-      post_id: postId, user_id: currentUser.id, content
-    });
-    if (error) throw error;
-    input.value = "";
-    await loadPosts();
-    alert("Kòmantè ou anrejistre avèk siksè! 🎉");
-  } catch (error) {
-    console.error("Erreur commentaire:", error);
-    alert("Erè pandan kòmantè: " + error.message);
-  } finally {
-    button.disabled = false;
-  }
-}
-
-// DEKONEKSYON
-async function signOut() {
-  if (!db) return;
-  try {
-    const { error } = await db.auth.signOut();
-    if (error) throw error;
-    currentUser = null;
-    currentProfile = null;
-    await showUser(null);
-    setMessage("authMessage", "Ou dekonekte avèk siksè.", "success");
-  } catch (error) {
-    setMessage("profileMessage", "Erè: " + error.message, "error");
-  }
-}
-
-// INISYALIZASYON AUTH
-async function initializeAuth() {
-  if (!db) {
-    setMessage("authMessage", "Verifye kle piblik Supabase la ak koneksyon entènèt ou.", "error");
-    return;
-  }
-
-  const params = new URLSearchParams(window.location.search);
-  if (params.get("reset") === "1") {
-    document.getElementById("newPasswordArea").classList.remove("hidden");
-    document.getElementById("forgotPasswordButton").classList.add("hidden");
-    document.getElementById("authTitle").textContent = "Kreye nouvo modpas";
-    document.getElementById("authDescription").textContent = "Antre nouvo modpas ou anba a.";
-  }
-
-  const { data, error } = await db.auth.getSession();
-  if (error) {
-    setMessage("authMessage", error.message, "error");
-    return;
-  }
-  await showUser(data.session?.user || null);
-  db.auth.onAuthStateChange((event, session) => {
-    Promise.resolve().then(() => showUser(session?.user || null));
   });
 }
 
