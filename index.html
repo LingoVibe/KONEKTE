@@ -252,6 +252,7 @@ function show(id, btn) {
 
 // PIBLIKASYON DEMONSTRASYON LOKAL
 
+
 async function publish() {
   const input = document.getElementById("postText");
   const content = input.value.trim();
@@ -267,23 +268,17 @@ async function publish() {
   }
 
   try {
-    const { data, error } = await db
+    const { error } = await db
       .from("posts")
       .insert({
         user_id: currentUser.id,
         content: content
-      })
-      .select()
-      .single();
+      });
 
     if (error) throw error;
 
-    const post = document.createElement("div");
-    post.className = "post";
-    post.textContent = data.content;
-
-    document.getElementById("posts").prepend(post);
     input.value = "";
+    await loadPosts();
 
     alert("Piblikasyon ou anrejistre avèk siksè! 🎉");
 
