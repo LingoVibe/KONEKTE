@@ -66,16 +66,32 @@ textarea{min-height:95px;resize:vertical}
 .detail-cover{width:100%;height:130px;object-fit:cover;border-radius:12px;background:#263d32}
 .detail-avatar{width:90px;height:90px;border-radius:50%;object-fit:cover;border:3px solid #50e2b1;background:#263d32}
 .detail-photo{text-align:center;margin-top:-42px}
+.notification-button{position:relative;background:#203d30;color:white;font-size:20px;padding:9px 14px}
+.notification-count{position:absolute;top:-5px;right:-5px;background:#ff5555;color:white;border-radius:50%;font-size:11px;padding:3px 6px;min-width:19px;text-align:center}
+.notification-item{display:flex;align-items:center;gap:10px;padding:12px;background:#1a3428;border:1px solid #294b3b;border-radius:12px;margin:9px 0;cursor:pointer}
+.notification-item.unread{border:1px solid #50e2b1;background:#203d30}
+.notification-item .member-info{flex:1}
+.notification-item .new-label{font-size:11px;color:#50e2b1}
+.notification-empty{padding:15px;color:#a6c5b8;font-size:13px}
 </style>
 </head>
 
 <body>
 <header>
   <div class="logo">KONEKTE<small>VWA MOND LAN 🌍</small></div>
-  <div>🔔</div>
+  <button id="notificationButton" class="notification-button" onclick="toggleNotifications()">🔔
+    <span id="notificationCount" class="notification-count hidden">0</span>
+  </button>
 </header>
 
 <main class="container">
+
+<div id="notificationPanel" class="card hidden">
+  <h2>🔔 Notifikasyon mwen</h2>
+  <div id="notificationList" class="member-list-message">Notifikasyon ou yo ap parèt isit la.</div>
+  <button class="secondary" onclick="toggleNotifications(false)">Fèmen</button>
+</div>
+
 <section id="home">
   <h2>Byenveni sou KONEKTE 👋</h2>
   <p class="muted">Kote tout vwa rankontre.</p>
@@ -211,13 +227,14 @@ textarea{min-height:95px;resize:vertical}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL = "https://xkbinssfdlbszngdcnay.supabase.co";
-const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhrYmluc3NmZGxic3puZ2RjbmF5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNzE3NjUsImV4cCI6MjExMTc0Nzc2NX0.kZLMHbDm0jxRfa3NrZPpU5NZJnciY9hDdkoxhkBktYQ";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJIUzI1NiIsInJlZiI6InhrYmluc3NmZGxic3puZ2d jY25heSIsInJvbGUiOiJhbm9uIiwiaWF0IjoxNzk2MTcxNzY1LCJleHAiOjIxMTE3NDc3NjV9.kZLMHbDm0jxRfa3NrZPpU5NZJnciY9hDdkoxhkBktYQ";
 
 let db = null;
 let authMode = "register";
 let currentUser = null;
 let currentProfile = null;
 let currentFollowListType = null;
+let notificationRefreshTimer = null;
 
 if (window.supabase) {
   db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -229,9 +246,8 @@ function show(id, btn) {
   document.getElementById(id).classList.remove("hidden");
   document.querySelectorAll("nav button").forEach(button => button.classList.remove("active"));
 
-  if (btn) {
-    btn.classList.add("active");
-  } else {
+  if (btn) btn.classList.add("active");
+  else {
     const index = ["home","live","community","profile"].indexOf(id);
     const buttons = document.querySelectorAll("nav button");
     if (index >= 0 && buttons[index]) buttons[index].classList.add("active");
@@ -241,31 +257,9 @@ function show(id, btn) {
     loadPosts();
     loadMembers();
   }
-  if (id === "profile" && currentUser) {
-    loadFollowStats();
-  }
+  if (id === "profile" && currentUser) loadFollowStats();
 }
 
-// PIBLIKASYON
-async function publish() {
-  const input = document.getElementById("postText");
-  const content = input.value.trim();
-  if (!content) return alert("Ekri yon mesaj avan.");
-  if (!db || !currentUser) return alert("Tanpri konekte sou kont ou anvan ou pibliye.");
-
-  try {
-    const { error } = await db.from("posts").insert({ user_id: currentUser.id, content });
-    if (error) throw error;
-    input.value = "";
-    await loadPosts();
-    alert("Piblikasyon ou anrejistre avèk siksè! 🎉");
-  } catch (error) {
-    console.error("Erreur publication:", error);
-    alert("Erè pandan piblikasyon: " + error.message);
-  }
-}
-
-// VÒT
 function vote(answer) {
   document.getElementById("voteResult").textContent =
     "Ou chwazi: " + answer + ". Mèsi paske ou patisipe! 🌍";
@@ -297,10 +291,8 @@ function setAuthMode(mode) {
 }
 
 async function handleAuth() {
-  if (!db) {
-    setMessage("authMessage", "Supabase pa chaje. Verifye entènèt ou.", "error");
-    return;
-  }
+  if (!db) return setMessage("authMessage", "Supabase pa chaje. Verifye entènèt ou.", "error");
+
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
   const name = document.getElementById("fullName").value.trim();
@@ -397,21 +389,32 @@ async function showUser(user) {
   document.getElementById("loggedOut").classList.toggle("hidden", !!user);
   document.getElementById("loggedIn").classList.toggle("hidden", !user);
 
+  if (notificationRefreshTimer) {
+    clearInterval(notificationRefreshTimer);
+    notificationRefreshTimer = null;
+  }
+
   if (user) {
     document.getElementById("profileEmail").textContent = user.email || "";
     await loadProfile(user);
     await loadFollowStats();
+    await loadNotifications();
+
+    // Rafrechi kontè a chak 20 segonn pandan manm nan konekte
+    notificationRefreshTimer = setInterval(() => {
+      if (currentUser) loadNotifications();
+    }, 20000);
   } else {
     currentProfile = null;
     document.getElementById("myFollowersCount").textContent = "0";
     document.getElementById("myFollowingCount").textContent = "0";
+    document.getElementById("notificationCount").classList.add("hidden");
+    document.getElementById("notificationPanel").classList.add("hidden");
     closeFollowList();
   }
 
   const community = document.getElementById("community");
-  if (community && !community.classList.contains("hidden")) {
-    await loadMembers();
-  }
+  if (community && !community.classList.contains("hidden")) await loadMembers();
 }
 
 // CHAJMAN PWOFIL
@@ -538,15 +541,12 @@ async function saveProfile() {
 async function loadFollowStats() {
   if (!db || !currentUser) return;
   try {
-    const { data, error } = await db.from("follows")
-      .select("follower_id, following_id");
+    const { data, error } = await db.from("follows").select("follower_id, following_id");
     if (error) throw error;
-
-    const followers = (data || []).filter(item => item.following_id === currentUser.id).length;
-    const following = (data || []).filter(item => item.follower_id === currentUser.id).length;
-
-    document.getElementById("myFollowersCount").textContent = followers;
-    document.getElementById("myFollowingCount").textContent = following;
+    document.getElementById("myFollowersCount").textContent =
+      (data || []).filter(item => item.following_id === currentUser.id).length;
+    document.getElementById("myFollowingCount").textContent =
+      (data || []).filter(item => item.follower_id === currentUser.id).length;
   } catch (error) {
     console.error("Erreur stats abonnés:", error);
   }
@@ -575,10 +575,8 @@ async function loadFollowList(type) {
   try {
     const column = type === "followers" ? "following_id" : "follower_id";
     const otherColumn = type === "followers" ? "follower_id" : "following_id";
-
     const { data: relations, error } = await db.from("follows")
-      .select("follower_id, following_id")
-      .eq(column, currentUser.id);
+      .select("follower_id, following_id").eq(column, currentUser.id);
     if (error) throw error;
 
     const ids = [...new Set((relations || []).map(item => item[otherColumn]))];
@@ -590,21 +588,18 @@ async function loadFollowList(type) {
     }
 
     const { data: profiles, error: profileError } = await db.from("profiles")
-      .select("id, full_name, username, bio, avatar_url")
-      .in("id", ids);
+      .select("id, full_name, username, bio, avatar_url").in("id", ids);
     if (profileError) throw profileError;
 
     container.replaceChildren();
-    (profiles || []).forEach(member => {
-      container.appendChild(createMemberCard(member, false, true));
-    });
+    (profiles || []).forEach(member => container.appendChild(createMemberCard(member, false, true)));
   } catch (error) {
     console.error("Erreur liste abonnés:", error);
     container.textContent = "Pwoblèm pou chaje lis la: " + error.message;
   }
 }
 
-// KAT MANM REUTILIZAB
+// KAT MANM
 function createMemberCard(member, showFollow, showProfileButton) {
   const card = document.createElement("div");
   card.className = "member-card";
@@ -682,7 +677,6 @@ async function viewMemberProfile(memberId) {
     );
 
     panel.replaceChildren();
-
     const title = document.createElement("h2");
     title.textContent = "👤 Pwofil manm";
     panel.appendChild(title);
@@ -738,7 +732,6 @@ async function viewMemberProfile(memberId) {
     close.textContent = "Fèmen pwofil";
     close.addEventListener("click", () => panel.classList.add("hidden"));
     panel.appendChild(close);
-
     panel.scrollIntoView({ behavior: "smooth", block: "start" });
   } catch (error) {
     console.error("Erreur profil membre:", error);
@@ -750,13 +743,12 @@ async function viewMemberProfile(memberId) {
 async function loadMembers() {
   const container = document.getElementById("membersList");
   if (!container || !db) return;
-
   container.textContent = "Ap chèche manm yo...";
+
   try {
     let query = db.from("profiles")
       .select("id, full_name, username, bio, avatar_url")
       .order("full_name", { ascending: true });
-
     if (currentUser) query = query.neq("id", currentUser.id);
 
     const { data: members, error } = await query;
@@ -775,7 +767,6 @@ async function loadMembers() {
     members.forEach(member => {
       const card = createMemberCard(member, false, true);
       const info = card.querySelector(".member-info");
-
       const followersCount = (follows || []).filter(item => item.following_id === member.id).length;
       const followingCount = (follows || []).filter(item => item.follower_id === member.id).length;
       const stats = document.createElement("p");
@@ -785,13 +776,11 @@ async function loadMembers() {
       const alreadyFollowing = !!currentUser && (follows || []).some(item =>
         item.follower_id === currentUser.id && item.following_id === member.id
       );
-
       const button = document.createElement("button");
       button.className = "follow-button" + (alreadyFollowing ? " following" : "");
       button.textContent = alreadyFollowing ? "✔️ W ap swiv" : "➕ Swiv";
       button.addEventListener("click", () => toggleFollow(member.id, button));
       card.appendChild(button);
-
       container.appendChild(card);
     });
   } catch (error) {
@@ -807,14 +796,12 @@ async function toggleFollow(memberId, button) {
     return;
   }
   if (memberId === currentUser.id) return;
-
   if (button) button.disabled = true;
+
   try {
     const { data: existing, error: searchError } = await db.from("follows")
-      .select("id")
-      .eq("follower_id", currentUser.id)
-      .eq("following_id", memberId)
-      .maybeSingle();
+      .select("id").eq("follower_id", currentUser.id)
+      .eq("following_id", memberId).maybeSingle();
     if (searchError) throw searchError;
 
     if (existing) {
@@ -822,18 +809,14 @@ async function toggleFollow(memberId, button) {
       if (error) throw error;
     } else {
       const { error } = await db.from("follows").insert({
-        follower_id: currentUser.id,
-        following_id: memberId
+        follower_id: currentUser.id, following_id: memberId
       });
       if (error) throw error;
     }
 
     await loadMembers();
     await loadFollowStats();
-
-    if (currentFollowListType) {
-      await loadFollowList(currentFollowListType);
-    }
+    if (currentFollowListType) await loadFollowList(currentFollowListType);
     if (!document.getElementById("memberProfileView").classList.contains("hidden")) {
       await viewMemberProfile(memberId);
     }
@@ -842,6 +825,134 @@ async function toggleFollow(memberId, button) {
     alert("Pwoblèm ak sistèm Swiv la: " + error.message);
   } finally {
     if (button) button.disabled = false;
+  }
+}
+
+// SISTÈM NOTIFIKASYON
+async function loadNotifications() {
+  if (!db || !currentUser) return;
+
+  try {
+    const { data: notifications, error } = await db.from("notifications")
+      .select("*")
+      .eq("recipient_id", currentUser.id)
+      .order("created_at", { ascending: false })
+      .limit(50);
+    if (error) throw error;
+
+    const unread = (notifications || []).filter(item => !item.is_read).length;
+    const count = document.getElementById("notificationCount");
+    count.textContent = unread > 99 ? "99+" : unread;
+    count.classList.toggle("hidden", unread === 0);
+
+    const container = document.getElementById("notificationList");
+    if (!container) return;
+    container.replaceChildren();
+
+    if (!notifications || notifications.length === 0) {
+      const empty = document.createElement("p");
+      empty.className = "notification-empty";
+      empty.textContent = "Ou poko gen notifikasyon. 🌱";
+      container.appendChild(empty);
+      return;
+    }
+
+    const actorIds = [...new Set(notifications.map(item => item.actor_id))];
+    const { data: profiles, error: profileError } = await db.from("profiles")
+      .select("id, full_name, username, avatar_url")
+      .in("id", actorIds);
+    if (profileError) throw profileError;
+
+    const profileMap = new Map((profiles || []).map(profile => [profile.id, profile]));
+
+    notifications.forEach(notification => {
+      const actor = profileMap.get(notification.actor_id);
+      const name = actor?.full_name || actor?.username || "Yon manm";
+
+      const item = document.createElement("div");
+      item.className = "notification-item" + (notification.is_read ? "" : " unread");
+
+      if (actor?.avatar_url) {
+        const avatar = document.createElement("img");
+        avatar.className = "member-avatar";
+        avatar.src = actor.avatar_url;
+        avatar.alt = "Foto pwofil";
+        item.appendChild(avatar);
+      } else {
+        const avatar = document.createElement("div");
+        avatar.className = "member-avatar member-avatar-placeholder";
+        avatar.textContent = name.charAt(0).toUpperCase();
+        item.appendChild(avatar);
+      }
+
+      const info = document.createElement("div");
+      info.className = "member-info";
+      const title = document.createElement("strong");
+      title.textContent = name;
+      const message = document.createElement("p");
+      message.textContent = notification.message;
+      const date = document.createElement("p");
+      date.textContent = new Date(notification.created_at).toLocaleString();
+      info.append(title, message, date);
+      item.appendChild(info);
+
+      if (!notification.is_read) {
+        const badge = document.createElement("span");
+        badge.className = "new-label";
+        badge.textContent = "Nouvo";
+        item.appendChild(badge);
+      }
+
+      item.addEventListener("click", async () => {
+        await markNotificationRead(notification.id);
+        if (notification.post_id) {
+          toggleNotifications(false);
+          show("community");
+        } else if (notification.type === "follow") {
+          toggleNotifications(false);
+          show("community");
+          await viewMemberProfile(notification.actor_id);
+        }
+      });
+      container.appendChild(item);
+    });
+  } catch (error) {
+    console.error("Erreur notifications:", error);
+    document.getElementById("notificationList").textContent =
+      "Pwoblèm pou chaje notifikasyon yo: " + error.message;
+  }
+}
+
+async function markNotificationRead(notificationId) {
+  if (!db || !currentUser) return;
+  try {
+    const { error } = await db.from("notifications")
+      .update({ is_read: true })
+      .eq("id", notificationId)
+      .eq("recipient_id", currentUser.id);
+    if (error) throw error;
+    await loadNotifications();
+  } catch (error) {
+    console.error("Erreur lekti notifikasyon:", error);
+  }
+}
+
+async function toggleNotifications(forceState) {
+  if (!currentUser) {
+    alert("Tanpri konekte pou wè notifikasyon ou yo.");
+    show("profile");
+    return;
+  }
+
+  const panel = document.getElementById("notificationPanel");
+  const shouldOpen = typeof forceState === "boolean"
+    ? forceState
+    : panel.classList.contains("hidden");
+
+  panel.classList.toggle("hidden", !shouldOpen);
+  if (shouldOpen) {
+    await loadNotifications();
+    panel.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 }
 
@@ -867,6 +978,27 @@ async function sharePost(post) {
   }
 }
 
+// PIBLIKASYON
+async function publish() {
+  const input = document.getElementById("postText");
+  const content = input.value.trim();
+  if (!content) return alert("Ekri yon mesaj avan.");
+  if (!db || !currentUser) return alert("Tanpri konekte sou kont ou anvan ou pibliye.");
+
+  try {
+    const { error } = await db.from("posts").insert({
+      user_id: currentUser.id, content
+    });
+    if (error) throw error;
+    input.value = "";
+    await loadPosts();
+    alert("Piblikasyon ou anrejistre avèk siksè! 🎉");
+  } catch (error) {
+    console.error("Erreur publication:", error);
+    alert("Erè pandan piblikasyon: " + error.message);
+  }
+}
+
 // SISTÈM LIKE
 async function toggleLike(postId, button) {
   if (!db || !currentUser) {
@@ -883,7 +1015,9 @@ async function toggleLike(postId, button) {
       const { error } = await db.from("likes").delete().eq("id", existingLike.id);
       if (error) throw error;
     } else {
-      const { error } = await db.from("likes").insert({ post_id: postId, user_id: currentUser.id });
+      const { error } = await db.from("likes").insert({
+        post_id: postId, user_id: currentUser.id
+      });
       if (error) throw error;
     }
     await loadPosts();
@@ -929,7 +1063,6 @@ async function loadPosts() {
     const { data: profiles, error: profilesError } = await db.from("profiles")
       .select("id, full_name, username, avatar_url").in("id", userIds);
     if (profilesError) throw profilesError;
-
     const profileMap = new Map((profiles || []).map(profile => [profile.id, profile]));
 
     posts.forEach(post => {
@@ -946,7 +1079,6 @@ async function loadPosts() {
         avatar.style.cssText = "width:42px;height:42px;border-radius:50%;object-fit:cover;";
         header.appendChild(avatar);
       }
-
       const name = document.createElement("strong");
       name.textContent = author ? (author.full_name || author.username || "Manm KONEKTE") : "Manm KONEKTE";
       header.appendChild(name);
