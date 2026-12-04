@@ -725,7 +725,155 @@ if (params.get("reset") === "1") {
   });
 }
 
-initializeAuth();
+initializeAuth();async function loadPosts() {
+  const container = document.getElementById("posts");
+  if (!container || !db) return;
+
+  container.textContent = "Ap chaje piblikasyon yo...";
+
+  try {
+    const { data: posts, error } = await db
+      .from("posts")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    container.replaceChildren();
+
+    if (!posts || posts.length === 0) {
+      container.textContent = "Pa gen piblikasyon pou kounye a. 🌍";
+      return;
+    }
+
+    const postIds = posts.map(post => post.id);
+
+    const { data: comments, error: commentsError } = await db
+      .from("comments")
+      .select("*")
+      .in("post_id", postIds)
+      .order("created_at", { ascending: true });
+
+    if (commentsError) throw commentsError;
+
+    const { data: likes, error: likesError } = await db
+      .from("likes")
+      .select("id, post_id, user_id")
+      .in("post_id", postIds);
+
+    if (likesError) throw likesError;
+
+    const userIds = [...new Set([
+      ...posts.map(post => post.user_id),
+      ...(comments || []).map(comment => comment.user_id)
+    ])];
+
+    const { data: profiles, error: profilesError } = await db
+      .from("profiles")
+      .select("id, full_name, username, avatar_url")
+      .in("id", userIds);
+
+    if (profilesError) throw profilesError;
+
+    const profileMap = new Map(
+      (profiles || []).map(profile => [profile.id, profile])
+    );
+
+    posts.forEach(post => {
+      const author = profileMap.get(post.user_id);
+      const card = document.createElement("div");
+      card.className = "post";
+
+      const header = document.createElement("div");
+      header.style.cssText =
+        "display:flex;align-items:center;gap:10px;margin-bottom:12px;";
+
+      if (author?.avatar_url) {
+        const avatar = document.createElement("img");
+        avatar.src = author.avatar_url;
+        avatar.alt = "Foto pwofil";
+        avatar.style.cssText =
+          "width:42px;height:42px;border-radius:50%;object-fit:cover;";
+        header.appendChild(avatar);
+      }
+
+      const name = document.createElement("strong");
+      name.textContent = author
+        ? (author.full_name || author.username || "Manm KONEKTE")
+        : "Manm KONEKTE";
+
+      header.appendChild(name);
+      card.appendChild(header);
+
+      const content = document.createElement("p");
+      content.textContent = post.content;
+      content.style.cssText =
+        "white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:12px;";
+      card.appendChild(content);
+
+      const postLikes = (likes || []).filter(
+        like => like.post_id === post.id
+      );
+
+      const alreadyLiked = currentUser &&
+        postLikes.some(like => like.user_id === currentUser.id);
+
+      const likeButton = document.createElement("button");
+      likeButton.textContent =
+        (alreadyLiked ? "❤️ " : "🤍 ") +
+        "J'aime (" + postLikes.length + ")";
+
+      likeButton.style.cssText = "margin:8px 0 15px;";
+      likeButton.addEventListener("click", () => {
+        toggleLike(post.id, likeButton);
+      });
+
+      card.appendChild(likeButton);
+
+      const commentTitle = document.createElement("strong");
+      commentTitle.textContent = "Kòmantè";
+      card.appendChild(commentTitle);
+
+      const postComments = (comments || []).filter(
+        comment => comment.post_id === post.id
+      );
+
+      postComments.forEach(comment => {
+        const commentAuthor = profileMap.get(comment.user_id);
+        const line = document.createElement("p");
+
+        line.textContent =
+          (commentAuthor?.full_name || commentAuthor?.username || "Manm") +
+          " : " + comment.content;
+
+        line.style.cssText =
+          "padding:8px;margin:6px 0;background:#0b1020;border-radius:8px;overflow-wrap:anywhere;";
+
+        card.appendChild(line);
+      });
+
+      const commentInput = document.createElement("input");
+      commentInput.type = "text";
+      commentInput.placeholder = "Ekri yon kòmantè...";
+
+      const commentButton = document.createElement("button");
+      commentButton.textContent = "Voye";
+
+      commentButton.addEventListener("click", () => {
+        addComment(post.id, commentInput, commentButton);
+      });
+
+      card.appendChild(commentInput);
+      card.appendChild(commentButton);
+      container.appendChild(card);
+    });
+
+  } catch (error) {
+    console.error("Erreur chargement publications:", error);
+    container.textContent =
+      "Pwoblèm pou chaje piblikasyon yo: " + error.message;
+  }
+}
 // SISTÈM LIKE KONEKTE
 async function toggleLike(postId, button) {
   if (!db || !currentUser) {
