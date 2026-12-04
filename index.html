@@ -288,6 +288,12 @@ async function publish() {
   }
 }
 
+// VÒT KESYON JOUNEN AN
+function vote(answer) {
+  const result = document.getElementById("voteResult");
+  result.textContent = "Ou chwazi: " + answer + ". Mèsi paske ou patisipe! 🌍";
+}
+
 // MESAJ
 function setMessage(id, message, type) {
   const element = document.getElementById(id);
