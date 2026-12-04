@@ -250,20 +250,46 @@ function vote(answer) {
 }
 
 // PIBLIKASYON DEMONSTRASYON LOKAL
-function publish() {
-  const input = document.getElementById("postText");
 
-  if (!input.value.trim()) {
+async function publish() {
+  const input = document.getElementById("postText");
+  const content = input.value.trim();
+
+  if (!content) {
     alert("Ekri yon mesaj avan.");
     return;
   }
 
-  const post = document.createElement("div");
-  post.className = "post";
-  post.textContent = input.value;
+  if (!db || !currentUser) {
+    alert("Tanpri konekte sou kont ou anvan ou pibliye.");
+    return;
+  }
 
-  document.getElementById("posts").prepend(post);
-  input.value = "";
+  try {
+    const { data, error } = await db
+      .from("posts")
+      .insert({
+        user_id: currentUser.id,
+        content: content
+      })
+      .select()
+      .single();
+
+    if (error) throw error;
+
+    const post = document.createElement("div");
+    post.className = "post";
+    post.textContent = data.content;
+
+    document.getElementById("posts").prepend(post);
+    input.value = "";
+
+    alert("Piblikasyon ou anrejistre avèk siksè! 🎉");
+
+  } catch (error) {
+    console.error("Erreur publication:", error);
+    alert("Erè pandan piblikasyon: " + error.message);
+  }
 }
 
 // MESAJ
