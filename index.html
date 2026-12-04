@@ -882,6 +882,7 @@ card.appendChild(shareButton);
       "Pwoblèm pou chaje piblikasyon yo: " + error.message;
   }
 }
+
 // SISTÈM PATAJ KONEKTE
 async function sharePost(post) {
   const appUrl = window.location.origin + window.location.pathname;
@@ -908,7 +909,9 @@ async function sharePost(post) {
       alert("Pataj la pa reyisi. Eseye ankò.");
     }
   }
-} LIKE KONEKTE
+} 
+
+// SISTÈM LIKE KONEKTE
 async function toggleLike(postId, button) {
   if (!db || !currentUser) {
     alert("Tanpri konekte pou ou ka renmen piblikasyon an.");
