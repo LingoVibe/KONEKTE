@@ -451,25 +451,78 @@ async function loadPosts(){
 }
 
 async function toggleLike(postId){
-  if(!currentUser)return alert("Konekte pou w renmen yon piblikasyon.");
-  const {data:existing,error}=await db.from("likes").select("id").eq("post_id",postId).eq("user_id",currentUser.id).maybeSingle();
-  if(error)return alert(error.message);
+  if(!currentUser){
+    return alert("Konekte pou w renmen yon piblikasyon.");
+  }
+
+  const {data:existing,error} = await db
+    .from("likes")
+    .select("id")
+    .eq("post_id",postId)
+    .eq("user_id",currentUser.id)
+    .maybeSingle();
+
+  if(error){
+    return alert(error.message);
+  }
+
   let result;
-  if(existing)result=await db.from("likes").delete().eq("id",existing.id);
-  else result=await db.from("likes").insert({post_id:postId,user_id:currentUser.id});
-  if(result.error)return alert(result.error.message);
+
+  if(existing){
+    result = await db
+      .from("likes")
+      .delete()
+      .eq("id",existing.id);
+  }else{
+    result = await db
+      .from("likes")
+      .insert({
+        post_id:postId,
+        user_id:currentUser.id
+      });
+  }
+
+  if(result.error){
+    if(result.error.message.includes("Entèraksyon sa a pa otorize akoz blokaj")){
+      return alert("🚫 Ou pa kapab renmen piblikasyon moun sa a akoz yon blokaj.");
+    }
+
+    return alert("Erè: " + result.error.message);
+  }
+
   await loadPosts();
 }
+
 
 async function addComment(postId,content){
-  if(!currentUser)return alert("Konekte pou w kòmante.");
-  content=content.trim();
-  if(!content)return alert("Ekri kòmantè a anvan.");
-  const {error}=await db.from("comments").insert({post_id:postId,user_id:currentUser.id,content});
-  if(error)return alert("Erè kòmantè: "+error.message);
+  if(!currentUser){
+    return alert("Konekte pou w kòmante.");
+  }
+
+  content = content.trim();
+
+  if(!content){
+    return alert("Ekri kòmantè a anvan.");
+  }
+
+  const {error} = await db
+    .from("comments")
+    .insert({
+      post_id:postId,
+      user_id:currentUser.id,
+      content:content
+    });
+
+  if(error){
+    if(error.message.includes("Entèraksyon sa a pa otorize akoz blokaj")){
+      return alert("🚫 Ou pa kapab kòmante sou piblikasyon moun sa a akoz yon blokaj.");
+    }
+
+    return alert("Erè kòmantè: " + error.message);
+  }
+
   await loadPosts();
 }
-
 async function sharePost(post){
   const url=location.origin+location.pathname+"#community";
   const data={title:"KONEKTE – Vwa Mond lan",text:post.content+"\n\nPataje sou KONEKTE 🌍",url};
