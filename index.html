@@ -188,6 +188,9 @@ hr{border:0;border-top:1px solid #315443;margin:14px 0}
       </div>
       <div id="followList" class="hidden"></div>
       <hr>
+<h3>🔐 Sekirite kont mwen</h3>
+<button class="secondary" onclick="loadBlockedUsers()">🚫 Moun mwen bloke yo</button>
+<div id="blockedUsersList"></div>
       <label>Foto pwofil</label>
       <input id="avatarFile" type="file" accept="image/*">
       <label>Foto kouvèti</label>
@@ -477,37 +480,107 @@ async function sharePost(post){
   }catch(error){if(error.name!=="AbortError")alert("Pataj pa disponib sou aparèy sa a.");}
 }
 
+
 async function loadMembers(){
   if(!db)return;
+
   const target=el("membersList");
   target.innerHTML='<p class="muted">Ap chèche manm yo...</p>';
-  const {data:profiles,error}=await db.from("profiles").select("id,full_name,username,bio,avatar_url").order("created_at",{ascending:false}).limit(50);
-  if(error){target.textContent="Erè: "+error.message;return;}
-  if(!profiles?.length){target.innerHTML='<p class="muted">Pa gen lòt pwofil pou montre.</p>';return;}
-  const ids=profiles.map(p=>p.id);
-  const {data:follows}=await db.from("follows").select("follower_id,following_id").in("following_id",ids);
+
+  const {data:profiles,error}=await db
+    .from("profiles")
+    .select("id,full_name,username,bio,avatar_url")
+    .order("created_at",{ascending:false})
+    .limit(50);
+
+  if(error){
+    target.textContent="Erè: "+error.message;
+    return;
+  }
+
+  if(!profiles?.length){
+    target.innerHTML='<p class="muted">Pa gen lòt pwofil pou montre.</p>';
+    return;
+  }
+
+  let blockedIds=new Set();
+
+  if(currentUser){
+    const {data:blocked,error:blockError}=await db
+      .from("user_blocks")
+      .select("blocked_id")
+      .eq("blocker_id",currentUser.id);
+
+    if(blockError){
+      target.textContent="Erè nan chajman sekirite: "+blockError.message;
+      return;
+    }
+
+    blockedIds=new Set((blocked||[]).map(b=>b.blocked_id));
+  }
+
+  const visibleProfiles=profiles.filter(
+    p=>p.id!==currentUser?.id && !blockedIds.has(p.id)
+  );
+
+  if(!visibleProfiles.length){
+    target.innerHTML='<p class="muted">Pa gen lòt manm pou montre kounye a.</p>';
+    return;
+  }
+
+  const ids=visibleProfiles.map(p=>p.id);
+
+  const {data:follows,error:followError}=await db
+    .from("follows")
+    .select("follower_id,following_id")
+    .in("following_id",ids);
+
+  if(followError){
+    target.textContent="Erè nan chajman abònman yo: "+followError.message;
+    return;
+  }
+
   target.innerHTML="";
-  profiles.filter(p=>p.id!==currentUser?.id).forEach(profile=>{
-    const followers=(follows||[]).filter(f=>f.following_id===profile.id).length;
-    const following=(follows||[]).filter(f=>f.follower_id===profile.id).length;
-    const isFollowing=(follows||[]).some(f=>f.follower_id===currentUser?.id&&f.following_id===profile.id);
+
+  visibleProfiles.forEach(profile=>{
+    const followers=(follows||[]).filter(
+      f=>f.following_id===profile.id
+    ).length;
+
+    const following=(follows||[]).filter(
+      f=>f.follower_id===profile.id
+    ).length;
+
+    const isFollowing=(follows||[]).some(
+      f=>f.follower_id===currentUser?.id &&
+         f.following_id===profile.id
+    );
+
     const card=document.createElement("div");
     card.className="card member";
+
     const img=document.createElement("img");
     img.className="avatar";
     img.src=avatarURL(profile.avatar_url);
+
     const info=document.createElement("div");
     info.className="member-info";
+
     const title=document.createElement("strong");
     title.textContent=profile.full_name||profile.username||"Manm";
+
     const sub=document.createElement("small");
     sub.textContent=followers+" abòne · "+following+" ap swiv";
+
     info.append(title,sub);
+
     const view=document.createElement("button");
     view.className="secondary";
     view.textContent="Gade pwofil";
     view.onclick=()=>viewMemberProfile(profile.id);
+
     card.append(img,info,view);
+
     if(currentUser){
       const follow=document.createElement("button");
       follow.textContent=isFollowing?"Ap swiv":"Swiv";
@@ -515,36 +588,182 @@ async function loadMembers(){
       follow.onclick=()=>toggleFollow(profile.id);
       card.append(follow);
     }
+
     target.append(card);
   });
 }
 
+
 async function viewMemberProfile(memberId){
   show("community");
+
   const panel=el("memberProfileView");
   panel.classList.remove("hidden");
   panel.innerHTML="<p>Ap chaje pwofil la...</p>";
-  const {data:p,error}=await db.from("profiles").select("*").eq("id",memberId).maybeSingle();
-  if(error||!p){panel.innerHTML="<p>Pwofil sa a pa disponib.</p>";return;}
-  const [{count:followers},{count:following},{data:relation}]=await Promise.all([
+
+  const {data:p,error}=await db.from("profiles")
+    .select("*")
+    .eq("id",memberId)
+    .maybeSingle();
+
+  if(error || !p){
+    panel.innerHTML="<p>Pwofil sa a pa disponib.</p>";
+    return;
+  }
+
+  if(currentUser && memberId===currentUser.id){
+    panel.innerHTML="<p>Sa se pwòp pwofil ou.</p>";
+    return;
+  }
+
+  const [{count:followers},{count:following},{data:relation},{data:myBlock}]=await Promise.all([
     db.from("follows").select("*",{count:"exact",head:true}).eq("following_id",memberId),
     db.from("follows").select("*",{count:"exact",head:true}).eq("follower_id",memberId),
-    currentUser?db.from("follows").select("id").eq("follower_id",currentUser.id).eq("following_id",memberId).maybeSingle():Promise.resolve({data:null})
+    currentUser
+      ? db.from("follows").select("id").eq("follower_id",currentUser.id).eq("following_id",memberId).maybeSingle()
+      : Promise.resolve({data:null}),
+    currentUser
+      ? db.from("user_blocks").select("id").eq("blocker_id",currentUser.id).eq("blocked_id",memberId).maybeSingle()
+      : Promise.resolve({data:null})
   ]);
+
   const isFollowing=!!relation;
+  const isBlocked=!!myBlock;
+
   panel.innerHTML=`
     <button class="secondary" onclick="el('memberProfileView').classList.add('hidden')">← Fèmen pwofil</button>
-    <img class="cover" src="${escapeHTML(p.cover_url||"https://placehold.co/700x180/173328/50e2b1?text=KONEKTE")}" alt="Kouvèti">
+
+    <img class="cover"
+      src="${escapeHTML(p.cover_url||"https://placehold.co/700x180/173328/50e2b1?text=KONEKTE")}"
+      alt="Kouvèti">
+
     <div class="row" style="margin-top:10px">
-      <img class="avatar" style="width:75px;height:75px" src="${escapeHTML(avatarURL(p.avatar_url))}" alt="Avatar">
-      <div><strong>${escapeHTML(p.full_name||"Manm KONEKTE")}</strong><p class="muted">@${escapeHTML(p.username||"manm")}</p></div>
+      <img class="avatar" style="width:75px;height:75px"
+        src="${escapeHTML(avatarURL(p.avatar_url))}" alt="Avatar">
+      <div>
+        <strong>${escapeHTML(p.full_name||"Manm KONEKTE")}</strong>
+        <p class="muted">@${escapeHTML(p.username||"manm")}</p>
+      </div>
     </div>
+
     <p>${escapeHTML(p.bio||"Manm kominote KONEKTE.")}</p>
-    <div class="stats"><div><strong>${followers||0}</strong><small>Abòne</small></div><div><strong>${following||0}</strong><small>Ap swiv</small></div></div>
-    ${currentUser?`<div class="row"><button id="memberFollowButton" class="${isFollowing?"secondary":""}" onclick="toggleFollow('${p.id}')">${isFollowing?"Ap swiv":"Swiv"}</button><button onclick="openPrivateChat('${p.id}')">💬 Voye mesaj prive</button></div>`:"<p class='muted'>Konekte pou swiv oswa voye mesaj.</p>"}
+
+    <div class="stats">
+      <div><strong>${followers||0}</strong><small>Abòne</small></div>
+      <div><strong>${following||0}</strong><small>Ap swiv</small></div>
+    </div>
+
+    ${currentUser ? (
+      isBlocked
+      ? `<p>🚫 Ou bloke manm sa a.</p>
+         <button class="secondary" onclick="unblockUser('${p.id}')">Debloke manm sa a</button>`
+      : `<div class="row">
+           <button id="memberFollowButton" class="${isFollowing?"secondary":""}" onclick="toggleFollow('${p.id}')">${isFollowing?"Ap swiv":"Swiv"}</button>
+           <button onclick="openPrivateChat('${p.id}')">💬 Voye mesaj prive</button>
+         </div>
+         <div class="row">
+           <button class="secondary" onclick="blockUser('${p.id}')">🚫 Bloke</button>
+           <button class="secondary" onclick="reportUser('${p.id}')">⚠️ Rapòte</button>
+         </div>`
+    ) : "<p class='muted'>Konekte pou swiv oswa voye mesaj.</p>"}
   `;
 }
+// BLOKE YON MANM
+async function blockUser(memberId){
+  if(!currentUser) return alert("Tanpri konekte anvan.");
+  if(!confirm("Èske ou vle bloke manm sa a?")) return;
 
+  const {error}=await db.from("user_blocks").insert({
+    blocker_id:currentUser.id,
+    blocked_id:memberId
+  });
+
+  if(error) return alert("Erè: "+error.message);
+
+  if(currentChatUser && currentChatUser.id===memberId){
+    closePrivateChat();
+  }
+
+  alert("Ou bloke manm sa a avèk siksè.");
+  await viewMemberProfile(memberId);
+  await loadBlockedUsers();
+  await loadMembers();
+}
+
+// DEBLOKE YON MANM
+async function unblockUser(memberId){
+  if(!currentUser) return;
+
+  const {error}=await db.from("user_blocks")
+    .delete()
+    .eq("blocker_id",currentUser.id)
+    .eq("blocked_id",memberId);
+
+  if(error) return alert("Erè: "+error.message);
+
+  alert("Ou debloke manm sa a.");
+  await viewMemberProfile(memberId);
+  await loadBlockedUsers();
+  await loadMembers();
+}
+
+// MONTRE MOUN MWEN BLOKE YO
+async function loadBlockedUsers(){
+  if(!currentUser) return alert("Tanpri konekte.");
+
+  const panel=el("blockedUsersList");
+  panel.innerHTML="<p>Ap chaje...</p>";
+
+  const {data:blocks,error}=await db.from("user_blocks")
+    .select("blocked_id")
+    .eq("blocker_id",currentUser.id);
+
+  if(error){
+    panel.innerHTML="<p>Erè: "+escapeHTML(error.message)+"</p>";
+    return;
+  }
+
+  if(!blocks || !blocks.length){
+    panel.innerHTML="<p>Ou poko bloke okenn manm.</p>";
+    return;
+  }
+
+  const ids=blocks.map(b=>b.blocked_id);
+  const {data:people,error:profileError}=await db.from("profiles")
+    .select("id,full_name,username")
+    .in("id",ids);
+
+  if(profileError){
+    panel.innerHTML="<p>Erè: "+escapeHTML(profileError.message)+"</p>";
+    return;
+  }
+
+  panel.innerHTML=(people||[]).map(p=>`
+    <div class="row">
+      <span>${escapeHTML(p.full_name||p.username||"Manm KONEKTE")}</span>
+      <button class="secondary" onclick="unblockUser('${p.id}')">Debloke</button>
+    </div>
+  `).join("");
+}
+
+// RAPÒTE YON MANM
+async function reportUser(memberId){
+  if(!currentUser) return alert("Tanpri konekte.");
+
+  const reason=prompt("Poukisa ou vle rapòte manm sa a?");
+  if(!reason || !reason.trim()) return;
+
+  const {error}=await db.from("reports").insert({
+    reporter_id:currentUser.id,
+    reported_user_id:memberId,
+    report_type:"profile",
+    reason:reason.trim()
+  });
+
+  if(error) return alert("Erè: "+error.message);
+
+  alert("Mèsi. Rapò ou a voye avèk siksè.");
+}
 async function toggleFollow(memberId){
   if(!currentUser)return alert("Konekte pou w swiv manm yo.");
   if(memberId===currentUser.id)return;
@@ -634,17 +853,38 @@ async function openNotification(n){
 async function openPrivateChat(memberId){
   if(!currentUser)return alert("Konekte pou w voye mesaj prive.");
   if(memberId===currentUser.id)return alert("Ou pa ka voye mesaj bay tèt ou.");
-  const {data:person,error}=await db.from("profiles").select("id,full_name,username").eq("id",memberId).maybeSingle();
+
+  const {data:myBlock,error:blockError}=await db
+    .from("user_blocks")
+    .select("id")
+    .eq("blocker_id",currentUser.id)
+    .eq("blocked_id",memberId)
+    .maybeSingle();
+
+  if(blockError)return alert("Erè verifikasyon sekirite: "+blockError.message);
+  if(myBlock)return alert("Ou bloke manm sa a. Debloke li anvan ou voye mesaj.");
+
+  const {data:person,error}=await db
+    .from("profiles")
+    .select("id,full_name,username")
+    .eq("id",memberId)
+    .maybeSingle();
+
   if(error||!person)return alert("Nou pa jwenn pwofil moun sa a.");
+
   currentChatUser=person;
   el("chatTitle").textContent="💬 "+(person.full_name||person.username||"Mesaj prive");
   el("privateChatPanel").classList.remove("hidden");
   el("chatInput").value="";
+
   await loadPrivateMessages();
+
   if(chatRefreshTimer)clearInterval(chatRefreshTimer);
+
   chatRefreshTimer=setInterval(()=>{
     if(currentChatUser&&!chatLoading)loadPrivateMessages();
   },5000);
+
   el("privateChatPanel").scrollIntoView({behavior:"smooth",block:"center"});
 }
 
@@ -685,18 +925,33 @@ async function loadPrivateMessages(){
 
 async function sendPrivateMessage(){
   if(!currentUser||!currentChatUser)return;
+
   const input=el("chatInput");
   const content=input.value.trim();
+
   if(!content)return;
+
   el("sendChatButton").disabled=true;
+
   const {error}=await db.from("messages").insert({
     sender_id:currentUser.id,
     recipient_id:currentChatUser.id,
     content
   });
+
   el("sendChatButton").disabled=false;
-  if(error){setMessage("chatStatus","Erè voye mesaj: "+error.message);return;}
+
+  if(error){
+    if(error.message.includes("Ou pa kapab voye mesaj bay moun sa a.")){
+      setMessage("chatStatus","🚫 Ou pa kapab voye mesaj bay moun sa a.");
+    }else{
+      setMessage("chatStatus","Erè voye mesaj: "+error.message);
+    }
+    return;
+  }
+
   input.value="";
+  setMessage("chatStatus","Mesaj ou a voye avèk siksè.");
   await loadPrivateMessages();
 }
 
