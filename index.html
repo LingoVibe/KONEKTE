@@ -122,12 +122,44 @@ hr{border:0;border-top:1px solid #315443;margin:14px 0}
   </div>
 </section>
 
+
 <section id="live">
   <div class="card">
     <h2>🔴 LIVE PIBLIK</h2>
-    <p>Fonksyon LIVE ak kamera ak vwa poko konekte ak yon sèvis difizyon.</p>
-    <button onclick="alert('Fonksyon LIVE ak kamera ap bezwen entegrasyon difizyon anvan li disponib.')">Kòmanse LIVE ak kamera</button>
-    <button class="secondary" onclick="alert('Fonksyon LIVE ak vwa ap bezwen entegrasyon difizyon anvan li disponib.')">LIVE ak vwa</button>
+    <p>Fè LIVE ak kamera oswa ak vwa sou KONEKTE.</p>
+
+    <div id="liveStatus">
+      <p class="muted">Ou poko konekte ak yon LIVE.</p>
+    </div>
+
+    <input
+      id="liveRoomName"
+      type="text"
+      placeholder="Non LIVE ou"
+    >
+
+    <button onclick="startKonekteLive('video')">
+      📹 Kòmanse LIVE ak kamera
+    </button>
+
+    <button class="secondary"
+      onclick="startKonekteLive('audio')">
+      🎙️ Kòmanse LIVE ak vwa
+    </button>
+
+    <button class="secondary"
+      onclick="joinKonekteLive()">
+      👥 Antre nan yon LIVE
+    </button>
+
+    <div id="liveVideoContainer"></div>
+
+    <button class="secondary"
+      id="leaveLiveButton"
+      style="display:none"
+      onclick="leaveKonekteLive()">
+      Kite LIVE la
+    </button>
   </div>
 </section>
 
@@ -1983,6 +2015,139 @@ async function loadPrivateMessages(){
   }finally{
     chatLoading=false;
   }
+}
+
+let konekteLiveRoom = null;
+let liveKitClient = null;
+
+async function connectKonekteLive(mode) {
+  const status = document.getElementById("liveStatus");
+  const container = document.getElementById("liveVideoContainer");
+  const roomInput = document.getElementById("liveRoomName");
+
+  try {
+    if (!currentUser || !db) {
+      throw new Error("Tanpri konekte sou KONEKTE anvan ou antre nan LIVE.");
+    }
+
+    let roomName = roomInput.value.trim();
+
+    if (mode === "video" && !roomName) {
+      roomName = "konekte-" + currentUser.id.slice(0, 8);
+      roomInput.value = roomName;
+    }
+
+    if (!roomName) {
+      throw new Error("Ekri non LIVE ou vle antre ladan l.");
+    }
+
+    status.textContent = "Ap konekte ak LiveKit...";
+
+    const { data: sessionData, error: sessionError } =
+      await db.auth.getSession();
+
+    if (sessionError || !sessionData.session) {
+      throw new Error("Sesyon ou fini. Tanpri rekonekte.");
+    }
+
+    const tokenResponse = await fetch(
+      "https://xkbinssfdlbszngdcnay.supabase.co/functions/v1/livekit-token",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + sessionData.session.access_token,
+          "apikey": SUPABASE_KEY
+        },
+        body: JSON.stringify({ roomName })
+      }
+    );
+
+    const tokenData = await tokenResponse.json();
+
+    if (!tokenResponse.ok) {
+      throw new Error(tokenData.error || "Nou pa kapab jwenn token LIVE la.");
+    }
+
+    if (!liveKitClient) {
+      liveKitClient = await import("https://esm.sh/livekit-client@2");
+    }
+
+    if (konekteLiveRoom) {
+      await konekteLiveRoom.disconnect();
+    }
+
+    container.innerHTML = "";
+
+    const { Room, RoomEvent, Track } = liveKitClient;
+
+    const room = new Room();
+    konekteLiveRoom = room;
+
+    room.on(RoomEvent.TrackSubscribed, (track) => {
+      const element = track.attach();
+      element.autoplay = true;
+
+      if (element.tagName === "VIDEO") {
+        element.playsInline = true;
+      }
+
+      container.appendChild(element);
+    });
+
+    room.on(RoomEvent.TrackUnsubscribed, (track) => {
+      track.detach().forEach(element => element.remove());
+    });
+
+    await room.connect(tokenData.serverUrl, tokenData.token);
+
+    await room.localParticipant.setMicrophoneEnabled(true);
+
+    if (mode === "video") {
+      await room.localParticipant.setCameraEnabled(true);
+
+      const camera = room.localParticipant
+        .getTrackPublication(Track.Source.Camera);
+
+      if (camera && camera.track) {
+        const video = camera.track.attach();
+        video.autoplay = true;
+        video.playsInline = true;
+        video.muted = true;
+        container.appendChild(video);
+      }
+    }
+
+    status.textContent =
+      "LIVE konekte! Non chan an: " + roomName;
+
+    document.getElementById("leaveLiveButton").style.display = "block";
+
+  } catch (error) {
+    console.error("KONEKTE LIVE:", error);
+    status.textContent = "Erè: " + error.message;
+  }
+}
+
+function startKonekteLive(mode) {
+  connectKonekteLive(mode);
+}
+
+function joinKonekteLive() {
+  connectKonekteLive("audio");
+}
+
+async function leaveKonekteLive() {
+  if (konekteLiveRoom) {
+    await konekteLiveRoom.disconnect();
+    konekteLiveRoom = null;
+  }
+
+  document.getElementById("liveVideoContainer").innerHTML = "";
+  document.getElementById("liveStatus").textContent =
+    "Ou kite LIVE la.";
+
+  document.getElementById("leaveLiveButton").style.display = "none";
 }
 
 initializeAuth();
