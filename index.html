@@ -127,7 +127,19 @@ hr{border:0;border-top:1px solid #315443;margin:14px 0}
   <div class="card">
     <h2>🔴 LIVE PIBLIK</h2>
     <p>Fè LIVE ak kamera oswa ak vwa sou KONEKTE.</p>
+    <hr>
 
+    <h3>🌍 LIVE k ap fèt kounye a</h3>
+
+    <button class="secondary" onclick="loadPublicLives()">
+      🔄 Actualiser lis LIVE yo
+    </button>
+
+    <div id="publicLivesList">
+      <p class="muted">Ap chèche LIVE piblik yo...</p>
+    </div>
+
+    <hr>
     <div id="liveStatus">
       <p class="muted">Ou poko konekte ak yon LIVE.</p>
     </div>
@@ -352,7 +364,8 @@ function show(section){
   }
 
   if(section==="profile"&&currentUser)loadFollowStats();
-}
+
+if(section==="live") loadPublicLives();
 
 /* KESYON JOUNEN AN */
 function vote(answer){
@@ -2019,7 +2032,8 @@ async function loadPrivateMessages(){
 
 let konekteLiveRoom = null;
 let liveKitClient = null;
-
+let konekteLiveIsHost = false;
+let currentLiveRoomName = null;
 async function connectKonekteLive(mode) {
   const status = document.getElementById("liveStatus");
   const container = document.getElementById("liveVideoContainer");
@@ -2117,7 +2131,16 @@ async function connectKonekteLive(mode) {
         container.appendChild(video);
       }
     }
+if(isHost){
+  await registerPublicLive(roomName,mode);
+  konekteLiveIsHost = true;
+  currentLiveRoomName = roomName;
+} else {
+  konekteLiveIsHost = false;
+  currentLiveRoomName = null;
+}
 
+await loadPublicLives();
     status.textContent =
       "LIVE konekte! Non chan an: " + roomName;
 
@@ -2129,12 +2152,10 @@ async function connectKonekteLive(mode) {
   }
 }
 
-function startKonekteLive(mode) {
-  connectKonekteLive(mode);
-}
 
+async function connectKonekteLive(mode,isHost=false) {
 function joinKonekteLive() {
-  connectKonekteLive("audio");
+  connectKonekteLive("audio",false);
 }
 
 async function leaveKonekteLive() {
@@ -2142,14 +2163,127 @@ async function leaveKonekteLive() {
     await konekteLiveRoom.disconnect();
     konekteLiveRoom = null;
   }
+if(konekteLiveIsHost && currentUser && currentLiveRoomName){
+  const {error} = await db.from("live_rooms")
+    .delete()
+    .eq("room_name",currentLiveRoomName)
+    .eq("user_id",currentUser.id);
 
+  if(error){
+    console.error("Erè lè LIVE ap fèmen:",error);
+  }
+}
+
+konekteLiveIsHost = false;
+currentLiveRoomName = null;
   document.getElementById("liveVideoContainer").innerHTML = "";
   document.getElementById("liveStatus").textContent =
     "Ou kite LIVE la.";
 
   document.getElementById("leaveLiveButton").style.display = "none";
 }
+async function loadPublicLives(){
+  const target = el("publicLivesList");
 
+  if(!target || !db) return;
+
+  if(!currentUser){
+    target.innerHTML =
+      '<p class="muted">Konekte pou w dekouvri LIVE piblik yo.</p>';
+    return;
+  }
+
+  target.innerHTML =
+    '<p class="muted">Ap chèche LIVE piblik yo...</p>';
+
+  const {data,error} = await db.from("live_rooms")
+    .select("id,room_name,user_id,host_name,mode,created_at")
+    .order("created_at",{ascending:false})
+    .limit(50);
+
+  if(error){
+    target.textContent =
+      "Erè chajman LIVE yo: " + error.message;
+    return;
+  }
+
+  if(!data || data.length === 0){
+    target.innerHTML =
+      '<p class="muted">Pa gen LIVE k ap fèt pou kounye a.</p>';
+    return;
+  }
+
+  target.innerHTML = "";
+
+  data.forEach(live => {
+    const card = document.createElement("div");
+    card.className = "group-card";
+
+    const title = document.createElement("h3");
+    title.textContent = "🔴 " + live.host_name;
+
+    const name = document.createElement("p");
+    name.textContent = "LIVE: " + live.room_name;
+
+    const mode = document.createElement("p");
+    mode.className = "muted";
+    mode.textContent =
+      live.mode === "video"
+        ? "📹 LIVE ak kamera"
+        : "🎙️ LIVE ak vwa";
+
+    const btn = document.createElement("button");
+    btn.textContent = "👥 Antre nan LIVE";
+
+    btn.onclick = () => {
+      el("liveRoomName").value = live.room_name;
+      connectKonekteLive("audio", false);
+    };
+
+    card.append(title, name, mode, btn);
+    target.append(card);
+  });
+}
+async function registerPublicLive(roomName, mode){
+  const hostName =
+    currentProfile?.full_name ||
+    currentUser.user_metadata?.full_name ||
+    currentUser.email ||
+    "Manm KONEKTE";
+
+  const {data:existing,error:checkError} = await db
+    .from("live_rooms")
+    .select("id,user_id")
+    .eq("room_name",roomName)
+    .maybeSingle();
+
+  if(checkError) throw checkError;
+
+  if(existing && existing.user_id !== currentUser.id){
+    throw new Error("Non LIVE sa a deja itilize.");
+  }
+
+  if(existing){
+    const {error} = await db.from("live_rooms")
+      .update({
+        host_name:hostName,
+        mode:mode
+      })
+      .eq("id",existing.id);
+
+    if(error) throw error;
+  } else {
+    const {error} = await db.from("live_rooms")
+      .insert({
+        room_name:roomName,
+        user_id:currentUser.id,
+        host_name:hostName,
+        mode:mode
+      });
+
+    if(error) throw error;
+  }
+}
 initializeAuth();
 </script>
 </body>
