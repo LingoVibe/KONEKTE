@@ -2152,7 +2152,6 @@ await loadPublicLives();
   }
 }
 
-
 async function connectKonekteLive(mode,isHost=false) {
   const status = document.getElementById("liveStatus");
   const container = document.getElementById("liveVideoContainer");
@@ -2263,8 +2262,7 @@ async function connectKonekteLive(mode,isHost=false) {
 
     status.textContent =
       "LIVE konekte! Non chan an: " + roomName;
-
-    document.getElementById("leaveLiveButton").style.display = "block";
+ document.getElementById("leaveLiveButton").style.display = "block";
 
   } catch (error) {
     console.error("KONEKTE LIVE:", error);
@@ -2306,8 +2304,7 @@ async function leaveKonekteLive() {
 
   konekteLiveIsHost = false;
   currentLiveRoomName = null;
-
-  document.getElementById("liveVideoContainer").innerHTML = "";
+ document.getElementById("liveVideoContainer").innerHTML = "";
   document.getElementById("liveStatus").textContent =
     "Ou kite LIVE la.";
 
