@@ -9,6 +9,8 @@
 <link rel="icon" href="./icon-192.png" type="image/png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="KONEKTE">
+<meta name="description" content="KONEKTE – Vwa Mond lan. Pataje, kominike, kreye kominote epi konekte ak lemonn.">
+<meta name="color-scheme" content="dark">
 <title>KONEKTE – Vwa Mond lan 🌍</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -75,6 +77,12 @@ nav button.active{color:var(--green2);background:#173328}
 .group-card h3{margin:0 0 7px}
 .group-card p{overflow-wrap:anywhere}
 small{color:var(--muted)}
+#liveVideoContainer{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:12px}
+#liveVideoContainer video{width:100%;max-height:420px;object-fit:cover;background:#000;border-radius:12px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--green2);outline-offset:2px}
+button{transition:filter .15s ease,transform .15s ease}
+button:active{transform:scale(.98)}
+@media(max-width:480px){header{padding:11px 12px}.logo{font-size:18px}main{padding:12px 10px 88px}.card{padding:13px}nav button{font-size:11px;padding:8px 4px}.stats{gap:6px}}
 hr{border:0;border-top:1px solid #315443;margin:14px 0}
 </style>
 </head>
@@ -366,6 +374,7 @@ function show(section){
   if(section==="profile"&&currentUser)loadFollowStats();
 
 if(section==="live") loadPublicLives();
+}
 
 /* KESYON JOUNEN AN */
 function vote(answer){
