@@ -154,13 +154,13 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
 
 <header>
   <div class="logo">KONEKTE 🌍<small>VWA MOND LAN</small></div>
-  <button class="secondary" onclick="toggleNotifications()">🔔 <span id="notificationCount">0</span></button>
+  <button type="button" class="secondary" onclick="toggleNotifications()">🔔 <span id="notificationCount">0</span></button>
 </header>
 
 <div id="notificationPanel" class="hidden">
   <div class="row">
     <strong>Notifikasyon</strong>
-    <button class="secondary" onclick="loadNotifications()">Actualiser</button>
+    <button type="button" class="secondary" onclick="loadNotifications()">Actualiser</button>
   </div>
   <div id="notificationList" class="muted">Pa gen notifikasyon.</div>
 </div>
@@ -171,26 +171,26 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
     <h2>Byenveni sou KONEKTE 🌍</h2>
     <p>Kote vwa moun rankontre, pataje epi konekte ak lemonn.</p>
     <p id="welcomeUser" class="muted">Konekte ak kominote a.</p>
-    <button onclick="show('community')">Dekouvri kominote a</button>
+    <button type="button" onclick="show('community')">Dekouvri kominote a</button>
   </div>
   <div class="card">
     <h3>🔴 LIVE PIBLIK</h3>
     <p>Espas LIVE piblik la ap prepare.</p>
-    <button onclick="show('live')">Dekouvri LIVE</button>
+    <button type="button" onclick="show('live')">Dekouvri LIVE</button>
   </div>
   <div class="card">
     <h3>🗳️ Kesyon jounen an</h3>
     <p>Èske rezo sosyal yo fè mond lan pi pwòch?</p>
     <div class="row">
-      <button onclick="vote('Wi')">Wi</button>
-      <button class="secondary" onclick="vote('Non')">Non</button>
+      <button type="button" onclick="vote('Wi')">Wi</button>
+      <button type="button" class="secondary" onclick="vote('Non')">Non</button>
     </div>
     <p id="voteResult" class="muted"></p>
   </div>
   <div class="card">
     <h3>🌟 Defi jounen an</h3>
     <p>Rakonte yon bèl eksperyans ki chanje lavi ou.</p>
-    <button onclick="show('community')">Pataje eksperyans mwen</button>
+    <button type="button" onclick="show('community')">Pataje eksperyans mwen</button>
   </div>
 </section>
 
@@ -203,7 +203,7 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
 
     <h3>🌍 LIVE k ap fèt kounye a</h3>
 
-    <button class="secondary" onclick="loadPublicLives()">
+    <button type="button" class="secondary" onclick="loadPublicLives()">
       🔄 Actualiser lis LIVE yo
     </button>
 
@@ -222,23 +222,23 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
       placeholder="Non LIVE ou"
     >
 
-    <button onclick="startKonekteLive('video')">
+    <button type="button" onclick="startKonekteLive('video')">
       📹 Kòmanse LIVE ak kamera
     </button>
 
-    <button class="secondary"
+    <button type="button" class="secondary"
       onclick="startKonekteLive('audio')">
       🎙️ Kòmanse LIVE ak vwa
     </button>
 
-    <button class="secondary"
+    <button type="button" class="secondary"
       onclick="joinKonekteLive()">
       👥 Antre nan yon LIVE
     </button>
 
     <div id="liveVideoContainer"></div>
 
-    <button class="secondary"
+    <button type="button" class="secondary"
       id="leaveLiveButton"
       style="display:none"
       onclick="leaveKonekteLive()">
@@ -251,7 +251,7 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
   <div class="card">
     <h2>✍️ Pibliye yon mesaj</h2>
     <textarea id="postInput" maxlength="5000" placeholder="Kisa ou ta renmen pataje ak lemonn?"></textarea>
-    <button onclick="publish()">Pibliye</button>
+    <button type="button" onclick="publish()">Pibliye</button>
   </div>
 
   <!-- GWOU P KONEKTE -->
@@ -260,11 +260,11 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
     <p class="muted">Kreye yon gwoup piblik oswa antre nan gwoup lòt moun.</p>
     <input id="groupName" maxlength="80" placeholder="Non gwoup la">
     <textarea id="groupDescription" maxlength="500" placeholder="Dekri gwoup la..."></textarea>
-    <button id="createGroupButton" onclick="createGroup()">➕ Kreye gwoup</button>
+    <button type="button" id="createGroupButton" onclick="createGroup()">➕ Kreye gwoup</button>
     <hr>
     <div class="row">
       <strong>🌍 Gwoup ki disponib yo</strong>
-      <button class="secondary" onclick="loadGroups()">Actualiser</button>
+      <button type="button" class="secondary" onclick="loadGroups()">Actualiser</button>
     </div>
     <div id="groupsList"><p class="muted">Gwoup yo ap parèt isit la.</p></div>
   </div>
@@ -272,14 +272,14 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
   <div id="groupChatPanel" class="chat-panel hidden">
     <div class="chat-header">
       <strong id="groupChatTitle">Mesaj gwoup</strong>
-      <button class="secondary" onclick="closeGroupChat()">Fèmen</button>
+      <button type="button" class="secondary" onclick="closeGroupChat()">Fèmen</button>
     </div>
     <div id="groupChatMessages" class="chat-messages">
       <p class="muted">Mesaj gwoup yo ap parèt isit la.</p>
     </div>
     <div class="chat-send-row">
       <input id="groupChatInput" maxlength="3000" placeholder="Ekri mesaj ou...">
-      <button id="sendGroupChatButton" onclick="sendGroupMessage()">Voye</button>
+      <button type="button" id="sendGroupChatButton" onclick="sendGroupMessage()">Voye</button>
     </div>
     <p id="groupChatStatus" class="muted" style="padding:0 12px"></p>
   </div>
@@ -292,7 +292,7 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
     placeholder="🔎 Chèche selon non oswa username..."
     oninput="searchMembers()"
   >
-  <button class="secondary" onclick="loadMembers()">Actualiser manm yo</button>
+  <button type="button" class="secondary" onclick="loadMembers()">Actualiser manm yo</button>
   <div id="membersList"><p class="muted">Chèche manm yo...</p></div>
 </div>
 
@@ -301,14 +301,14 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
   <div id="privateChatPanel" class="chat-panel hidden">
     <div class="chat-header">
       <strong id="chatTitle">Mesaj prive</strong>
-      <button class="secondary" onclick="closePrivateChat()">Fèmen</button>
+      <button type="button" class="secondary" onclick="closePrivateChat()">Fèmen</button>
     </div>
     <div id="chatMessages" class="chat-messages">
       <p class="muted">Chaje mesaj yo...</p>
     </div>
     <div class="chat-send-row">
       <input id="chatInput" maxlength="5000" placeholder="Ekri mesaj ou...">
-      <button id="sendChatButton" onclick="sendPrivateMessage()">Voye</button>
+      <button type="button" id="sendChatButton" onclick="sendPrivateMessage()">Voye</button>
     </div>
     <p id="chatStatus" class="muted" style="padding:0 12px"></p>
   </div>
@@ -324,32 +324,32 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
     <input id="authEmail" type="email" placeholder="Adrès imel">
     <input id="authPassword" type="password" placeholder="Modpas">
     <div class="row">
-      <button id="authSubmit" onclick="handleAuth()">Kreye kont</button>
-      <button class="secondary" onclick="setAuthMode()">Mwen deja gen kont</button>
+      <button type="button" id="authSubmit" onclick="handleAuth()">Kreye kont</button>
+      <button type="button" class="secondary" onclick="setAuthMode()">Mwen deja gen kont</button>
     </div>
-    <button class="secondary" onclick="sendPasswordReset()">Mot de passe oublié ?</button>
+    <button type="button" class="secondary" onclick="sendPasswordReset()">Mot de passe oublié ?</button>
     <div id="authMessage" class="muted"></div>
     <div id="resetBox" class="hidden">
       <hr>
       <h3>Chwazi nouvo modpas</h3>
       <input id="newPassword" type="password" placeholder="Nouvo modpas">
-      <button onclick="updateRecoveredPassword()">Sove nouvo modpas</button>
+      <button type="button" onclick="updateRecoveredPassword()">Sove nouvo modpas</button>
     </div>
   </div>
 
   <div id="profileBox" class="hidden">
     <div class="card">
       <img id="profileCover" class="cover" alt="Foto kouvèti">
-      <img id="profileAvatar" class="avatar" style="width:85px;height:85px;margin-top:-35px;border:3px solid #10251c" alt="Foto pwofil">
+      <img id="profileAvatar" class="avatar" style="width:85px;height:85px;margin-top:-35px;border:3px solid #55D9F5" alt="Foto pwofil">
       <h2 id="profileHeading">Pwofil mwen</h2>
       <div class="stats">
-        <div><strong id="followerCount">0</strong><small>Abòne</small><br><button class="secondary" onclick="loadFollowList('followers')">Gade</button></div>
-        <div><strong id="followingCount">0</strong><small>Ap swiv</small><br><button class="secondary" onclick="loadFollowList('following')">Gade</button></div>
+        <div><strong id="followerCount">0</strong><small>Abòne</small><br><button type="button" class="secondary" onclick="loadFollowList('followers')">Gade</button></div>
+        <div><strong id="followingCount">0</strong><small>Ap swiv</small><br><button type="button" class="secondary" onclick="loadFollowList('following')">Gade</button></div>
       </div>
       <div id="followList" class="hidden"></div>
       <hr>
       <h3>🔐 Sekirite kont mwen</h3>
-      <button class="secondary" onclick="loadBlockedUsers()">🚫 Moun mwen bloke yo</button>
+      <button type="button" class="secondary" onclick="loadBlockedUsers()">🚫 Moun mwen bloke yo</button>
       <div id="blockedUsersList"></div>
       <hr>
       <label>Foto pwofil</label>
@@ -360,15 +360,15 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
       <input id="profileUsername" placeholder="Non itilizatè (username)">
       <textarea id="profileBio" maxlength="300" placeholder="Pale de tèt ou..."></textarea>
       <p id="profileEmail" class="muted"></p>
-      <button onclick="saveProfile()">Sove modifikasyon yo</button>
-      <button class="danger" onclick="signOut()">Dekonekte</button>
+      <button type="button" onclick="saveProfile()">Sove modifikasyon yo</button>
+      <button type="button" class="danger" onclick="signOut()">Dekonekte</button>
       <p id="profileMessage" class="muted"></p>
     </div>
 
     <div id="adminPanel" class="card hidden">
       <h2>🛡️ Panèl Administratè KONEKTE</h2>
       <p class="muted">Zòn sa a rezève pou administratè ki otorize yo.</p>
-      <button onclick="loadAdminReports()">🔄 Actualiser rapò yo</button>
+      <button type="button" onclick="loadAdminReports()">🔄 Actualiser rapò yo</button>
       <div id="adminReportsList"><p class="muted">Rapò yo ap parèt isit la.</p></div>
     </div>
   </div>
@@ -376,10 +376,10 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
 </main>
 
 <nav>
-  <button class="active" data-section="home" onclick="show('home')">🏠 Akèy</button>
-  <button data-section="live" onclick="show('live')">🔴 LIVE</button>
-  <button data-section="community" onclick="show('community')">🌍 Kominote</button>
-  <button data-section="profile" onclick="show('profile')">👤 Pwofil</button>
+  <button type="button" class="active" data-section="home" onclick="show('home')">🏠 Akèy</button>
+  <button type="button" data-section="live" onclick="show('live')">🔴 LIVE</button>
+  <button type="button" data-section="community" onclick="show('community')">🌍 Kominote</button>
+  <button type="button" data-section="profile" onclick="show('profile')">👤 Pwofil</button>
 </nav>
 
 <script>
@@ -413,7 +413,7 @@ function escapeHTML(value){
 }
 
 function avatarURL(url){
-  return url||"https://placehold.co/100x100/173328/50e2b1?text=K";
+  return url||"https://placehold.co/100x100/20294B/55D9F5?text=K";
 }
 
 function setMessage(id,message){
@@ -531,31 +531,6 @@ async function showUser(){
 }
 
 /* PWOFIL AK WÒL ADMIN */
-async function loadProfile(){
-  if(!currentUser||!db)return;
-
-  const {data,error}=await db.from("profiles")
-    .select("id,full_name,username,bio,avatar_url,cover_url,role")
-    .eq("id",currentUser.id).maybeSingle();
-
-  if(error){
-    setMessage("profileMessage","Erè pwofil: "+error.message);
-    return;
-  }
-
-  currentProfile=data;
-  el("profileName").value=data?.full_name||currentUser.user_metadata?.full_name||"";
-  el("profileUsername").value=data?.username||"";
-  el("profileBio").value=data?.bio||"";
-  el("profileHeading").textContent=data?.full_name||"Pwofil mwen";
-  el("profileAvatar").src=avatarURL(data?.avatar_url);
-  el("profileCover").src=data?.cover_url||"https://placehold.co/700x180/173328/50e2b1?text=KONEKTE";
-
-  const isAdmin=data?.role==="admin";
-  el("adminPanel").classList.toggle("hidden",!isAdmin);
-  if(isAdmin)await loadAdminReports();
-}
-
 /* TELECHAJE FOTO PWOFIL */
 async function uploadProfileImage(file,bucket){
   if(!file)return null;
@@ -574,42 +549,6 @@ async function uploadProfileImage(file,bucket){
 }
 
 /* SOVE PWOFIL */
-async function saveProfile(){
-  if(!currentUser)return alert("Konekte anvan.");
-
-  try{
-    setMessage("profileMessage","Ap anrejistre...");
-    let avatar=currentProfile?.avatar_url||null;
-    let cover=currentProfile?.cover_url||null;
-
-    if(el("avatarFile").files[0])avatar=await uploadProfileImage(el("avatarFile").files[0],"avatars");
-    if(el("coverFile").files[0])cover=await uploadProfileImage(el("coverFile").files[0],"covers");
-
-    const username=el("profileUsername").value.trim();
-    if(username&&!/^[a-zA-Z0-9._]+$/.test(username)){
-      throw new Error("Username dwe gen lèt, chif, pwen oswa underscore sèlman.");
-    }
-
-    const profile={
-      id:currentUser.id,
-      full_name:el("profileName").value.trim(),
-      username:username||null,
-      bio:el("profileBio").value.trim(),
-      avatar_url:avatar,
-      cover_url:cover
-    };
-
-    const {error}=await db.from("profiles").upsert(profile);
-    if(error)throw error;
-
-    await db.auth.updateUser({data:{full_name:profile.full_name}});
-    await loadProfile();
-    setMessage("profileMessage","Pwofil ou anrejistre avèk siksè.");
-  }catch(error){
-    setMessage("profileMessage","Erè: "+error.message);
-  }
-}
-
 /* PIBLIKASYON */
 async function publish(){
   if(!currentUser)return alert("Tanpri konekte pou w pibliye.");
@@ -919,114 +858,6 @@ el("groupChatInput").addEventListener("keydown",event=>{
 });
 
 /* CHAJMAN PIBLIKASYON, LIKE AK KÒMANTÈ */
-async function loadPosts(){
-  if(!db)return;
-  const target=el("posts");
-  if(!target)return;
-
-  target.innerHTML='<p class="muted">Ap chaje piblikasyon yo...</p>';
-
-  const {data:posts,error}=await db.from("posts")
-    .select("id,user_id,content,created_at")
-    .order("created_at",{ascending:false}).limit(50);
-
-  if(error){target.textContent="Erè: "+error.message;return;}
-  if(!posts?.length){
-    target.innerHTML='<p class="muted">Pa gen piblikasyon pou kounye a.</p>';
-    return;
-  }
-
-  const userIds=[...new Set(posts.map(p=>p.user_id))];
-  const postIds=posts.map(p=>p.id);
-
-  const [{data:profiles,error:profileError},{data:comments,error:commentError},{data:likes,error:likeError}]=await Promise.all([
-    db.from("profiles").select("id,full_name,username,avatar_url").in("id",userIds),
-    db.from("comments").select("id,post_id,user_id,content,created_at").in("post_id",postIds).order("created_at",{ascending:true}),
-    db.from("likes").select("id,post_id,user_id").in("post_id",postIds)
-  ]);
-
-  if(profileError||commentError||likeError){
-    target.textContent="Gen yon erè pandan chajman detay piblikasyon yo.";
-    return;
-  }
-
-  const profileMap=Object.fromEntries((profiles||[]).map(p=>[p.id,p]));
-  target.innerHTML="";
-
-  posts.forEach(post=>{
-    const author=profileMap[post.user_id]||{};
-    const postComments=(comments||[]).filter(c=>c.post_id===post.id);
-    const postLikes=(likes||[]).filter(l=>l.post_id===post.id);
-    const liked=postLikes.some(l=>l.user_id===currentUser?.id);
-
-    const card=document.createElement("article");
-    card.className="post";
-
-    const head=document.createElement("div");
-    head.className="post-head";
-
-    const avatar=document.createElement("img");
-    avatar.className="avatar";
-    avatar.src=avatarURL(author.avatar_url);
-
-    const name=document.createElement("strong");
-    name.textContent=author.full_name||author.username||"Manm KONEKTE";
-
-    const date=document.createElement("small");
-    date.textContent=new Date(post.created_at).toLocaleString();
-
-    const authorBox=document.createElement("div");
-    authorBox.append(name,date);
-    head.append(avatar,authorBox);
-
-    const content=document.createElement("p");
-    content.className="post-content";
-    content.textContent=post.content;
-
-    const actions=document.createElement("div");
-    actions.className="post-actions";
-
-    const like=document.createElement("button");
-    like.className="secondary";
-    like.textContent=(liked?"❤️":"🤍")+" "+postLikes.length+" J'aime";
-    like.onclick=()=>toggleLike(post.id);
-
-    const share=document.createElement("button");
-    share.className="secondary";
-    share.textContent="↗ Pataje";
-    share.onclick=()=>sharePost(post);
-
-    actions.append(like,share);
-    card.append(head,content,actions);
-
-    postComments.forEach(comment=>{
-      const cp=document.createElement("div");
-      cp.className="comment";
-      const ca=profileMap[comment.user_id]||{};
-      cp.textContent=(ca.full_name||ca.username||"Manm")+": "+comment.content;
-      card.append(cp);
-    });
-
-    if(currentUser){
-      const form=document.createElement("div");
-      form.className="comment-input";
-
-      const input=document.createElement("input");
-      input.placeholder="Ekri yon kòmantè...";
-      input.maxLength=2000;
-
-      const send=document.createElement("button");
-      send.textContent="Voye";
-      send.onclick=()=>addComment(post.id,input.value);
-
-      form.append(input,send);
-      card.append(form);
-    }
-
-    target.append(card);
-  });
-}
-
 /* LIKE */
 async function toggleLike(postId){
   if(!currentUser)return alert("Konekte pou w renmen yon piblikasyon.");
@@ -1264,8 +1095,8 @@ async function viewMemberProfile(memberId){
   const isBlocked=!!myBlock;
 
   panel.innerHTML=`
-    <button class="secondary" onclick="el('memberProfileView').classList.add('hidden')">← Fèmen pwofil</button>
-    <img class="cover" src="${escapeHTML(p.cover_url||"https://placehold.co/700x180/173328/50e2b1?text=KONEKTE")}" alt="Kouvèti">
+    <button type="button" class="secondary" onclick="el('memberProfileView').classList.add('hidden')">← Fèmen pwofil</button>
+    <img class="cover" src="${escapeHTML(p.cover_url||"https://placehold.co/700x180/20294B/55D9F5?text=KONEKTE")}" alt="Kouvèti">
     <div class="row" style="margin-top:10px">
       <img class="avatar" style="width:75px;height:75px" src="${escapeHTML(avatarURL(p.avatar_url))}" alt="Avatar">
       <div><strong>${escapeHTML(p.full_name||"Manm KONEKTE")}</strong><p class="muted">@${escapeHTML(p.username||"manm")}</p></div>
@@ -1277,14 +1108,14 @@ async function viewMemberProfile(memberId){
     </div>
     ${currentUser?(
       isBlocked
-      ?`<p>🚫 Ou bloke manm sa a.</p><button class="secondary" onclick="unblockUser('${p.id}')">Debloke manm sa a</button>`
+      ?`<p>🚫 Ou bloke manm sa a.</p><button type="button" class="secondary" onclick="unblockUser('${p.id}')">Debloke manm sa a</button>`
       :`<div class="row">
-          <button id="memberFollowButton" class="${isFollowing?"secondary":""}" onclick="toggleFollow('${p.id}')">${isFollowing?"Ap swiv":"Swiv"}</button>
-          <button onclick="openPrivateChat('${p.id}')">💬 Voye mesaj prive</button>
+          <button type="button" id="memberFollowButton" class="${isFollowing?"secondary":""}" onclick="toggleFollow('${p.id}')">${isFollowing?"Ap swiv":"Swiv"}</button>
+          <button type="button" onclick="openPrivateChat('${p.id}')">💬 Voye mesaj prive</button>
         </div>
         <div class="row">
-          <button class="secondary" onclick="blockUser('${p.id}')">🚫 Bloke</button>
-          <button class="secondary" onclick="reportUser('${p.id}')">⚠️ Rapòte</button>
+          <button type="button" class="secondary" onclick="blockUser('${p.id}')">🚫 Bloke</button>
+          <button type="button" class="secondary" onclick="reportUser('${p.id}')">⚠️ Rapòte</button>
         </div>`
     ):"<p class='muted'>Konekte pou swiv oswa voye mesaj.</p>"}
   `;
@@ -1352,7 +1183,7 @@ async function loadBlockedUsers(){
   panel.innerHTML=(people||[]).map(p=>`
     <div class="row">
       <span>${escapeHTML(p.full_name||p.username||"Manm KONEKTE")}</span>
-      <button class="secondary" onclick="unblockUser('${p.id}')">Debloke</button>
+      <button type="button" class="secondary" onclick="unblockUser('${p.id}')">Debloke</button>
     </div>
   `).join("");
 }
@@ -1642,57 +1473,6 @@ async function openPrivateChat(memberId){
 }
 
 /* CHAJMAN MESAJ PRIVE YO */
-async function loadPrivateMessages(){
-  if(!currentUser||!currentChatUser||chatLoading)return;
-  chatLoading=true;
-
-  try{
-    const myId=currentUser.id;
-    const otherId=currentChatUser.id;
-    const filter=`and(sender_id.eq.${myId},recipient_id.eq.${otherId}),and(sender_id.eq.${otherId},recipient_id.eq.${myId})`;
-
-    const {data:messages,error}=await db.from("messages")
-      .select("id,sender_id,recipient_id,content,created_at,is_read")
-      .or(filter).order("created_at",{ascending:true}).limit(200);
-
-    if(error){
-      setMessage("chatStatus","Erè mesaj: "+error.message);
-      return;
-    }
-
-    const box=el("chatMessages");
-    box.innerHTML="";
-
-    (messages||[]).forEach(m=>{
-      const bubble=document.createElement("div");
-      bubble.className="chat-bubble "+(m.sender_id===myId?"chat-mine":"chat-theirs");
-
-      const content=document.createElement("div");
-      content.textContent=m.content;
-
-      const time=document.createElement("small");
-      time.className="chat-time";
-      time.textContent=new Date(m.created_at).toLocaleString();
-
-      bubble.append(content,time);
-      box.append(bubble);
-    });
-
-    if(!messages?.length){
-      box.innerHTML='<p class="muted">Pa gen mesaj ankò. Kòmanse konvèsasyon an!</p>';
-    }
-
-    box.scrollTop=box.scrollHeight;
-
-    await db.from("messages").update({is_read:true})
-      .eq("sender_id",otherId).eq("recipient_id",myId).eq("is_read",false);
-
-    setMessage("chatStatus","Mesaj yo rafrechi otomatikman pandan chat la ouvè.");
-  }finally{
-    chatLoading=false;
-  }
-}
-
 /* VOYE MESAJ PRIVE */
 async function sendPrivateMessage(){
   if(!currentUser||!currentChatUser)return;
@@ -1858,7 +1638,7 @@ async function loadProfile(){
   el("profileBio").value=data.bio||"";
   el("profileHeading").textContent=data.full_name||"Pwofil mwen";
   el("profileAvatar").src=avatarURL(data.avatar_url);
-  el("profileCover").src=data.cover_url||"https://placehold.co/700x180/173328/50e2b1?text=KONEKTE";
+  el("profileCover").src=data.cover_url||"https://placehold.co/700x180/20294B/55D9F5?text=KONEKTE";
 
   const isAdmin=data.role==="admin";
   el("adminPanel").classList.toggle("hidden",!isAdmin);
@@ -2107,124 +1887,6 @@ let konekteLiveRoom = null;
 let liveKitClient = null;
 let konekteLiveIsHost = false;
 let currentLiveRoomName = null;
-async function connectKonekteLive(mode) {
-  const status = document.getElementById("liveStatus");
-  const container = document.getElementById("liveVideoContainer");
-  const roomInput = document.getElementById("liveRoomName");
-
-  try {
-    if (!currentUser || !db) {
-      throw new Error("Tanpri konekte sou KONEKTE anvan ou antre nan LIVE.");
-    }
-
-    let roomName = roomInput.value.trim();
-
-    if (mode === "video" && !roomName) {
-      roomName = "konekte-" + currentUser.id.slice(0, 8);
-      roomInput.value = roomName;
-    }
-
-    if (!roomName) {
-      throw new Error("Ekri non LIVE ou vle antre ladan l.");
-    }
-
-    status.textContent = "Ap konekte ak LiveKit...";
-
-    const { data: sessionData, error: sessionError } =
-      await db.auth.getSession();
-
-    if (sessionError || !sessionData.session) {
-      throw new Error("Sesyon ou fini. Tanpri rekonekte.");
-    }
-
-    const tokenResponse = await fetch(
-      "https://xkbinssfdlbszngdcnay.supabase.co/functions/v1/LIVEKIT-TOKEN",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": "Bearer " + sessionData.session.access_token,
-          "apikey": SUPABASE_KEY
-        },
-        body: JSON.stringify({ roomName })
-      }
-    );
-
-    const tokenData = await tokenResponse.json();
-
-    if (!tokenResponse.ok) {
-      throw new Error(tokenData.error || "Nou pa kapab jwenn token LIVE la.");
-    }
-
-    if (!liveKitClient) {
-      liveKitClient = await import("https://esm.sh/livekit-client@2");
-    }
-
-    if (konekteLiveRoom) {
-      await konekteLiveRoom.disconnect();
-    }
-
-    container.innerHTML = "";
-
-    const { Room, RoomEvent, Track } = liveKitClient;
-
-    const room = new Room();
-    konekteLiveRoom = room;
-
-    room.on(RoomEvent.TrackSubscribed, (track) => {
-      const element = track.attach();
-      element.autoplay = true;
-
-      if (element.tagName === "VIDEO") {
-        element.playsInline = true;
-      }
-
-      container.appendChild(element);
-    });
-
-    room.on(RoomEvent.TrackUnsubscribed, (track) => {
-      track.detach().forEach(element => element.remove());
-    });
-
-    await room.connect(tokenData.serverUrl, tokenData.token);
-
-    await room.localParticipant.setMicrophoneEnabled(true);
-
-    if (mode === "video") {
-      await room.localParticipant.setCameraEnabled(true);
-
-      const camera = room.localParticipant
-        .getTrackPublication(Track.Source.Camera);
-
-      if (camera && camera.track) {
-        const video = camera.track.attach();
-        video.autoplay = true;
-        video.playsInline = true;
-        video.muted = true;
-        container.appendChild(video);
-      }
-    }
-if(isHost){
-  await registerPublicLive(roomName,mode);
-  konekteLiveIsHost = true;
-  currentLiveRoomName = roomName;
-} else {
-  konekteLiveIsHost = false;
-  currentLiveRoomName = null;
-}
-
-await loadPublicLives();
-    status.textContent =
-      "LIVE konekte! Non chan an: " + roomName;
-
-    document.getElementById("leaveLiveButton").style.display = "block";
-
-  } catch (error) {
-    console.error("KONEKTE LIVE:", error);
-    status.textContent = "Erè: " + error.message;
-  }
-}
-
 async function connectKonekteLive(mode,isHost=false) {
   const status = document.getElementById("liveStatus");
   const container = document.getElementById("liveVideoContainer");
@@ -2305,9 +1967,9 @@ async function connectKonekteLive(mode,isHost=false) {
     });
 
     await room.connect(tokenData.serverUrl, tokenData.token);
-    await room.localParticipant.setMicrophoneEnabled(true);
+    await room.localParticipant.setMicrophoneEnabled(isHost);
 
-    if (mode === "video") {
+    if (mode === "video" && isHost) {
       await room.localParticipant.setCameraEnabled(true);
 
       const camera = room.localParticipant
@@ -2434,7 +2096,7 @@ async function loadPublicLives(){
         : "🎙️ LIVE ak vwa";
 
     const btn = document.createElement("button");
-    btn.textContent = "👥 Antre nan LIVE";
+    btn.textContent = "👥 Antre pou gade/ande LIVE";
 
     btn.onclick = () => {
       el("liveRoomName").value = live.room_name;
