@@ -2,7 +2,7 @@
 {
   "name": "KONEKTE - Vwa Mond lan",
   "short_name": "KONEKTE",
-  "description": "Yon platfòm sosyal pou konekte moun atravè LIVE, kominote, mesaj videyo, vòt ak defi.",
+  "description": "Yon platfòm sosyal pou konekte moun atravè LIVE, kominote, mesaj, vòt ak defi.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
