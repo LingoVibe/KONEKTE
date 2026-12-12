@@ -236,15 +236,55 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
       👥 Antre nan yon LIVE
     </button>
 
-    <div id="liveVideoContainer"></div>
+<div id="liveVideoContainer"></div>
+<button type="button" class="secondary"
+  id="leaveLiveButton"
+  style="display:none"
+  onclick="leaveKonekteLive()">
+  Kite LIVE la
+</button>
 
-    <button type="button" class="secondary"
-      id="leaveLiveButton"
-      style="display:none"
-      onclick="leaveKonekteLive()">
-      Kite LIVE la
-    </button>
-  </div>
+<hr>
+
+<h3>💬 Kòmantè LIVE</h3>
+<div id="liveComments" class="live-comments">
+  <p class="muted">Poko gen kòmantè.</p>
+</div>
+
+<div class="live-chat-controls">
+  <input id="liveCommentInput"
+    type="text"
+    maxlength="1000"
+    placeholder="Ekri yon kòmantè...">
+
+  <button type="button"
+    id="sendLiveCommentButton"
+    onclick="sendLiveComment()">
+    Voye
+  </button>
+</div>
+
+<p id="liveChatStatus" class="muted"></p>
+
+<hr>
+
+<h3>🎁 Voye yon kado LIVE</h3>
+<select id="liveGiftSelect">
+  <option value="rose">🌹 Woz</option>
+  <option value="heart">❤️ Kè</option>
+  <option value="star">⭐ Zetwal</option>
+  <option value="diamond">💎 Dyaman</option>
+</select>
+
+<button type="button" onclick="sendLiveGift()">
+  🎁 Voye kado
+</button>
+
+<div id="liveGiftFeed">
+  <p class="muted">Poko gen kado.</p>
+</div>
+
+</div>
 </section>
 
 <section id="community">
