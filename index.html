@@ -457,6 +457,9 @@ let currentLiveRoomName=null;
 let liveChatRefreshTimer=null;
 let liveChatLoading=false;
 let liveGiftLoading=false;
+let liveConnecting=false;
+let liveConnectionGeneration=0;
+let pendingGiftIdempotencyKey=null;
   
 if(window.supabase){
   db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -592,32 +595,45 @@ async function showUser(){
 /* TELECHAJE FOTO PWOFIL */
 async function uploadProfileImage(file,bucket){
   if(!file)return null;
-  if(!file.type.startsWith("image/"))throw new Error("Chwazi yon fichye imaj.");
+  if(!currentUser||!db)throw new Error("Konekte anvan ou telechaje yon foto.");
+  const allowedTypes={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"};
+  if(!allowedTypes[file.type])throw new Error("Aksepte sèlman foto JPG, PNG oswa WEBP.");
+  if(file.size>5*1024*1024)throw new Error("Foto a twò lou. Limit la se 5 MB.");
+  if(!["avatars","covers"].includes(bucket))throw new Error("Kategori foto sa a pa otorize.");
 
-  const ext=(file.name.split(".").pop()||"jpg").toLowerCase();
-  const path=currentUser.id+"/"+Date.now()+"."+ext;
-
+  const ext=allowedTypes[file.type];
+  const path=currentUser.id+"/"+Date.now()+"-"+crypto.randomUUID()+"."+ext;
   const {error}=await db.storage.from(bucket).upload(path,file,{
-    upsert:true,contentType:file.type
+    upsert:false,contentType:file.type,cacheControl:"3600"
   });
   if(error)throw error;
 
   const {data}=db.storage.from(bucket).getPublicUrl(path);
+  if(!data?.publicUrl)throw new Error("Nou pa kapab jwenn lyen foto a.");
   return data.publicUrl;
 }
 
 /* SOVE PWOFIL */
 /* PIBLIKASYON */
 async function publish(){
-  if(!currentUser)return alert("Tanpri konekte pou w pibliye.");
-  const content=el("postInput").value.trim();
+  if(!currentUser||!db)return alert("Tanpri konekte pou w pibliye.");
+  const input=el("postInput");
+  const content=input?.value.trim()||"";
   if(!content)return alert("Ekri yon mesaj anvan ou pibliye.");
-
-  const {error}=await db.from("posts").insert({user_id:currentUser.id,content});
-  if(error)return alert("Erè piblikasyon: "+error.message);
-
-  el("postInput").value="";
-  await loadPosts();
+  if(content.length>5000)return alert("Piblikasyon an pa dwe depase 5,000 karaktè.");
+  const button=document.querySelector('button[onclick="publish()"]');
+  if(button?.disabled)return;
+  if(button){button.disabled=true;button.textContent="Ap pibliye...";}
+  try{
+    const {error}=await db.from("posts").insert({user_id:currentUser.id,content});
+    if(error)throw error;
+    input.value="";
+    await loadPosts();
+  }catch(error){
+    alert("Erè piblikasyon: "+(error.message||"Tanpri eseye ankò."));
+  }finally{
+    if(button){button.disabled=false;button.textContent="Pibliye";}
+  }
 }
 
 /* SISTÈM GWOU P KONEKTE */
@@ -803,7 +819,7 @@ async function loadGroupMessages(){
     const {data:messages,error}=await db.from("group_messages")
       .select("id,group_id,user_id,content,created_at")
       .eq("group_id",groupId)
-      .order("created_at",{ascending:true})
+      .order("created_at",{ascending:false})
       .limit(200);
 
     if(error){
@@ -829,7 +845,7 @@ async function loadGroupMessages(){
     const box=el("groupChatMessages");
     box.innerHTML="";
 
-    (messages||[]).forEach(message=>{
+    (messages||[]).slice().reverse().forEach(message=>{
       const bubble=document.createElement("div");
       bubble.className="chat-bubble "+
         (message.user_id===currentUser.id?"chat-mine":"chat-theirs");
@@ -1582,6 +1598,7 @@ el("chatInput").addEventListener("keydown",event=>{
 
 /* DEKONEKTE */
 async function signOut(){
+  if(konekteLiveRoom||konekteLiveIsHost)await leaveKonekteLive();
   if(chatRefreshTimer)clearInterval(chatRefreshTimer);
   if(notificationRefreshTimer)clearInterval(notificationRefreshTimer);
   if(groupChatRefreshTimer)clearInterval(groupChatRefreshTimer);
@@ -1776,10 +1793,10 @@ async function loadPosts(){
     db.from("comments")
       .select("id,post_id,user_id,content,created_at")
       .in("post_id",postIds)
-      .order("created_at",{ascending:true}),
+      .order("created_at",{ascending:false}).limit(500),
     db.from("likes")
       .select("id,post_id,user_id")
-      .in("post_id",postIds)
+      .in("post_id",postIds).limit(2000)
   ]);
 
   if(commentError||likeError){
@@ -1806,12 +1823,22 @@ async function loadPosts(){
   }
 
   const profileMap=Object.fromEntries(profiles.map(p=>[p.id,p]));
+  const commentsByPost=new Map();
+  const likesByPost=new Map();
+  (comments||[]).forEach(item=>{
+    if(!commentsByPost.has(item.post_id))commentsByPost.set(item.post_id,[]);
+    commentsByPost.get(item.post_id).push(item);
+  });
+  (likes||[]).forEach(item=>{
+    if(!likesByPost.has(item.post_id))likesByPost.set(item.post_id,[]);
+    likesByPost.get(item.post_id).push(item);
+  });
   target.innerHTML="";
 
   posts.forEach(post=>{
     const author=profileMap[post.user_id]||{};
-    const postComments=(comments||[]).filter(c=>c.post_id===post.id);
-    const postLikes=(likes||[]).filter(l=>l.post_id===post.id);
+    const postComments=commentsByPost.get(post.id)||[];
+    const postLikes=likesByPost.get(post.id)||[];
     const liked=postLikes.some(l=>l.user_id===currentUser?.id);
 
     const card=document.createElement("article");
@@ -1895,7 +1922,7 @@ async function loadPrivateMessages(){
     const {data:messages,error}=await db.from("messages")
       .select("id,sender_id,recipient_id,content,created_at,is_read")
       .or(filter)
-      .order("created_at",{ascending:true})
+      .order("created_at",{ascending:false})
       .limit(200);
 
     if(error){
@@ -1906,7 +1933,7 @@ async function loadPrivateMessages(){
     const box=el("chatMessages");
     box.innerHTML="";
 
-    (messages||[]).forEach(m=>{
+    (messages||[]).slice().reverse().forEach(m=>{
       const bubble=document.createElement("div");
       bubble.className="chat-bubble "+
         (m.sender_id===myId?"chat-mine":"chat-theirs");
@@ -1941,6 +1968,9 @@ async function loadPrivateMessages(){
   }
 }
 async function connectKonekteLive(mode,isHost=false) {
+  if(liveConnecting)return;
+  liveConnecting=true;
+  const generation=++liveConnectionGeneration;
   const status = document.getElementById("liveStatus");
   const container = document.getElementById("liveVideoContainer");
   const roomInput = document.getElementById("liveRoomName");
@@ -1970,24 +2000,32 @@ async function connectKonekteLive(mode,isHost=false) {
       throw new Error("Sesyon ou fini. Tanpri rekonekte.");
     }
 
-    const tokenResponse = await fetch(
-      "https://xkbinssfdlbszngdcnay.supabase.co/functions/v1/LIVEKIT-TOKEN",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": "Bearer " + sessionData.session.access_token,
-          "apikey": SUPABASE_KEY
-        },
-        body: JSON.stringify({ roomName })
-      }
-    );
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),15000);
+    let tokenResponse,tokenData;
+    try{
+      tokenResponse=await fetch(
+        SUPABASE_URL+"/functions/v1/LIVEKIT-TOKEN",
+        {
+          method:"POST",
+          headers:{
+            "Content-Type":"application/json",
+            "Authorization":"Bearer "+sessionData.session.access_token,
+            "apikey":SUPABASE_KEY
+          },
+          body:JSON.stringify({roomName}),
+          signal:controller.signal
+        }
+      );
+      tokenData=await tokenResponse.json().catch(()=>({}));
+    }catch(fetchError){
+      if(fetchError.name==="AbortError")throw new Error("Koneksyon LIVE la pran twòp tan. Eseye ankò.");
+      throw fetchError;
+    }finally{clearTimeout(timeout);}
 
-    const tokenData = await tokenResponse.json();
-
-    if (!tokenResponse.ok) {
-      throw new Error(tokenData.error || "Nou pa kapab jwenn token LIVE la.");
-    }
+    if(!tokenResponse.ok)throw new Error(tokenData.error||"Nou pa kapab jwenn token LIVE la.");
+    if(!tokenData?.serverUrl||!tokenData?.token)throw new Error("Sèvè a pa voye enfòmasyon LIVE ki nesesè yo.");
+    if(generation!==liveConnectionGeneration)throw new Error("Demann LIVE sa a anile.");
 
     if (!liveKitClient) {
       liveKitClient = await import("https://esm.sh/livekit-client@2");
@@ -2063,7 +2101,9 @@ currentLiveRoomName = roomName;
   konekteLiveIsHost = false;
   currentLiveRoomName = null;
 
-  status.textContent = "Erè: " + error.message;
+  status.textContent = "Erè: " + (error.message||"Yon erè enkoni rive.");
+}finally{
+  liveConnecting=false;
 }
 }
 
@@ -2448,7 +2488,8 @@ async function sendLiveGift() {
       throw new Error("Antre nan yon LIVE anvan ou voye kado.");
     }
 
-    const idempotencyKey = crypto.randomUUID();
+    if(!pendingGiftIdempotencyKey)pendingGiftIdempotencyKey=crypto.randomUUID();
+    const idempotencyKey=pendingGiftIdempotencyKey;
 
     const { data, error } = await db.rpc("send_live_gift", {
       p_room_name: currentLiveRoomName,
@@ -2462,6 +2503,7 @@ async function sendLiveGift() {
       throw new Error("Nou pa kapab voye kado a.");
     }
 
+    pendingGiftIdempotencyKey=null;
     if (status) {
       status.textContent =
         "🎁 Kado voye avèk siksè! " +
