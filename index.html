@@ -1940,14 +1940,6 @@ async function loadPrivateMessages(){
     chatLoading=false;
   }
 }
-if (isHost) {
-  await registerPublicLive(roomName, mode);
-  konekteLiveIsHost = true;
-  currentLiveRoomName = roomName;
-} else {
-  konekteLiveIsHost = false;
-  currentLiveRoomName = roomName;
-}
 async function connectKonekteLive(mode,isHost=false) {
   const status = document.getElementById("liveStatus");
   const container = document.getElementById("liveVideoContainer");
