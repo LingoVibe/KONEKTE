@@ -75,13 +75,13 @@ h2{font-size:22px}
 h3{font-size:17px}
 p{line-height:1.55}
 .muted{color:var(--muted);font-size:13px}
-input,textarea{
+input,textarea,select{
   width:100%;padding:13px 14px;margin:7px 0;
   background:#151D3D;color:var(--text);border:1px solid rgba(159,174,255,.25);
   border-radius:12px;font:inherit;transition:border-color .18s ease,box-shadow .18s ease
 }
 input::placeholder,textarea::placeholder{color:#8996C3}
-input:focus,textarea:focus{outline:none;border-color:var(--green2);box-shadow:0 0 0 3px rgba(85,217,245,.12)}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--green2);box-shadow:0 0 0 3px rgba(85,217,245,.12)}
 textarea{resize:vertical;min-height:100px}
 .row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
 .row>*{flex:1;min-width:0}
@@ -135,6 +135,47 @@ nav button.active{color:var(--green2);background:rgba(118,87,246,.20);border-col
 small{color:var(--muted)}
 #liveVideoContainer{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:11px;margin-top:13px}
 #liveVideoContainer video{width:100%;max-height:440px;object-fit:cover;background:#070B1B;border:1px solid rgba(85,217,245,.25);border-radius:15px}
+
+/* ANIMASYON KADO LIVE: menm efè a parèt sou tout ekran ki ap rafrechi LIVE la */
+#liveGiftOverlay{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden}
+.live-gift-float{position:absolute;left:50%;bottom:18%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;max-width:min(92vw,390px);padding:12px 17px;border:1px solid rgba(85,217,245,.45);border-radius:18px;background:rgba(16,21,47,.94);box-shadow:0 12px 38px rgba(0,0,0,.38);color:#F5F6FF;font-weight:800;animation:liveGiftRise 3.2s ease-out forwards}
+.live-gift-float .gift-icon{font-size:42px;filter:drop-shadow(0 0 12px rgba(85,217,245,.55))}
+.live-gift-float .gift-copy{font-size:13px;line-height:1.35;overflow-wrap:anywhere}
+.live-gift-float .gift-copy small{display:block;font-weight:600;margin-top:3px}
+@keyframes liveGiftRise{0%{opacity:0;transform:translate(-50%,25px) scale(.65)}12%{opacity:1;transform:translate(-50%,0) scale(1.08)}22%{transform:translate(-50%,0) scale(1)}78%{opacity:1}100%{opacity:0;transform:translate(-50%,-170px) scale(.82)}}
+.live-gift-float.gift-heart{animation-name:giftHeart}
+@keyframes giftHeart{0%{opacity:0;transform:translate(-50%,35px) scale(.3)}15%{opacity:1;transform:translate(-50%,0) scale(1.25)}35%{transform:translate(-50%,-15px) scale(1)}100%{opacity:0;transform:translate(-50%,-190px) scale(.8)}}
+.live-gift-float.gift-rocket{animation-name:giftRocket}
+@keyframes giftRocket{0%{opacity:0;transform:translate(-50%,90px) rotate(8deg) scale(.5)}20%{opacity:1;transform:translate(-50%,0) rotate(-5deg) scale(1.1)}100%{opacity:0;transform:translate(-50%,-230px) rotate(8deg) scale(.75)}}
+.live-gift-float.gift-rose{animation-name:giftRose}
+@keyframes giftRose{0%{opacity:0;transform:translate(-50%,25px) rotate(-35deg) scale(.5)}18%{opacity:1;transform:translate(-50%,0) rotate(12deg) scale(1.1)}55%{transform:translate(-50%,-70px) rotate(-8deg)}100%{opacity:0;transform:translate(-50%,-180px) rotate(18deg) scale(.8)}}
+.live-gift-float.gift-tulip{animation-name:giftTulip}
+@keyframes giftTulip{0%{opacity:0;transform:translate(-50%,30px) skewX(-12deg) scale(.6)}20%{opacity:1;transform:translate(-50%,0) skewX(12deg) scale(1.05)}50%{transform:translate(-50%,-45px) skewX(-8deg)}100%{opacity:0;transform:translate(-50%,-175px) skewX(0) scale(.8)}}
+.live-gift-float.gift-flower{animation-name:giftFlower}
+@keyframes giftFlower{0%{opacity:0;transform:translate(-50%,15px) scale(.05) rotate(-90deg)}35%{opacity:1;transform:translate(-50%,0) scale(1.2) rotate(20deg)}65%{transform:translate(-50%,-65px) scale(1) rotate(-10deg)}100%{opacity:0;transform:translate(-50%,-185px) scale(.65) rotate(45deg)}}
+.live-gift-float.gift-cake{animation-name:giftCake}
+@keyframes giftCake{0%{opacity:0;transform:translate(-50%,70px) scale(.7)}25%{opacity:1;transform:translate(-50%,-12px) scale(1.08)}42%{transform:translate(-50%,0) scale(1)}58%{transform:translate(-50%,-20px) scale(1.02)}100%{opacity:0;transform:translate(-50%,-175px) scale(.8)}}
+.live-gift-float.gift-chocolate{animation-name:giftChocolate}
+@keyframes giftChocolate{0%{opacity:0;transform:translate(-50%,20px) rotateY(0) scale(.5)}20%{opacity:1;transform:translate(-50%,0) rotateY(180deg) scale(1.1)}65%{transform:translate(-50%,-85px) rotateY(300deg)}100%{opacity:0;transform:translate(-50%,-180px) rotateY(360deg) scale(.8)}}
+.live-gift-float.gift-star{animation-name:giftStar}
+@keyframes giftStar{0%{opacity:0;transform:translate(-50%,0) scale(.1) rotate(0)}20%{opacity:1;transform:translate(-50%,0) scale(1.35) rotate(100deg)}45%{transform:translate(-50%,-50px) scale(.85) rotate(180deg)}70%{transform:translate(-50%,-95px) scale(1.15) rotate(270deg)}100%{opacity:0;transform:translate(-50%,-185px) scale(.65) rotate(360deg)}}
+.live-gift-float.gift-teddy{animation-name:giftTeddy}
+@keyframes giftTeddy{0%{opacity:0;transform:translate(-50%,35px) rotate(0) scale(.65)}20%{opacity:1;transform:translate(-50%,0) rotate(-14deg) scale(1.1)}35%{transform:translate(-50%,-8px) rotate(14deg)}55%{transform:translate(-50%,-50px) rotate(-10deg)}100%{opacity:0;transform:translate(-50%,-180px) rotate(0) scale(.8)}}
+.live-gift-float.gift-gift{animation-name:giftBox}
+@keyframes giftBox{0%{opacity:0;transform:translate(-50%,30px) scale(.2) rotate(-25deg)}25%{opacity:1;transform:translate(-50%,0) scale(1.2) rotate(12deg)}45%{transform:translate(-50%,-20px) scale(1) rotate(0)}100%{opacity:0;transform:translate(-50%,-180px) scale(.75) rotate(20deg)}}
+.live-gift-float.gift-diamond{animation-name:giftDiamond}
+@keyframes giftDiamond{0%{opacity:0;transform:translate(-50%,25px) scale(.3) rotate(0)}20%{opacity:1;transform:translate(-50%,0) scale(1.15) rotate(45deg)}50%{transform:translate(-50%,-70px) scale(1) rotate(135deg)}100%{opacity:0;transform:translate(-50%,-180px) scale(.7) rotate(225deg)}}
+.live-gift-float.gift-crown{animation-name:giftCrown}
+@keyframes giftCrown{0%{opacity:0;transform:translate(-50%,-110px) scale(.5)}25%{opacity:1;transform:translate(-50%,10px) scale(1.2)}42%{transform:translate(-50%,-5px) scale(1)}100%{opacity:0;transform:translate(-50%,-190px) scale(.85)}}
+.live-gift-float.gift-sports_car{animation-name:giftCar}
+@keyframes giftCar{0%{opacity:0;transform:translate(-160%,-10px) skewX(-15deg)}18%{opacity:1;transform:translate(-50%,0) skewX(0)}40%{transform:translate(-42%,-10px) skewX(8deg)}100%{opacity:0;transform:translate(100%,-80px) skewX(-15deg)}}
+.live-gift-float.gift-lion{animation-name:giftLion}
+@keyframes giftLion{0%{opacity:0;transform:translate(-50%,20px) scale(.3)}25%{opacity:1;transform:translate(-50%,0) scale(1.25)}40%{transform:translate(-50%,-8px) scale(.95)}58%{transform:translate(-50%,-55px) scale(1.08)}100%{opacity:0;transform:translate(-50%,-190px) scale(.8)}}
+.live-gift-float.gift-world{animation-name:giftWorld}
+@keyframes giftWorld{0%{opacity:0;transform:translate(-50%,15px) rotate(-180deg) scale(.3)}25%{opacity:1;transform:translate(-50%,0) rotate(0) scale(1.1)}65%{transform:translate(-50%,-75px) rotate(220deg) scale(1)}100%{opacity:0;transform:translate(-50%,-185px) rotate(360deg) scale(.75)}}
+.live-gift-float.gift-lion,.live-gift-float.gift-world,.live-gift-float.gift-diamond{border-color:#FFD27A;box-shadow:0 0 30px rgba(255,210,122,.3),0 12px 38px rgba(0,0,0,.38)}
+@media(prefers-reduced-motion:reduce){.live-gift-float{animation-duration:.01ms!important}}
+
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--green2);outline-offset:3px}
 hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top:10px}
@@ -148,6 +189,19 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
   #liveVideoContainer{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+/* SEKSYON VIDEYO + EDITÈ MOBIL */
+.video-preview-wrap{position:relative;background:#070B1B;border-radius:16px;overflow:hidden;margin:12px 0}
+#videoEditorPreview{display:block;width:100%;max-height:58vh;object-fit:contain;background:#070B1B}
+.video-overlay-text{position:absolute;left:5%;right:5%;top:12%;text-align:center;font-size:clamp(18px,5vw,32px);font-weight:900;color:white;text-shadow:0 2px 8px #000,0 0 3px #000;pointer-events:none;overflow-wrap:anywhere}
+.video-card{background:rgba(32,41,75,.92);border:1px solid var(--line);border-radius:18px;padding:13px;margin:14px 0;overflow:hidden}
+.video-card video{display:block;width:100%;max-height:70vh;background:#050817;border-radius:13px}
+.video-meta{display:flex;align-items:center;gap:9px;margin:9px 0;color:var(--muted);font-size:12px}
+.video-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.video-actions button{font-size:12px;padding:9px 11px}
+.video-hint{font-size:12px;color:var(--muted);line-height:1.5}
+@media(max-width:520px){#videoEditorPreview{max-height:48vh}.video-card{padding:10px}}
+
 </style>
 </head>
 <body>
@@ -237,6 +291,7 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
     </button>
 
 <div id="liveVideoContainer"></div>
+<div id="liveGiftOverlay" aria-live="polite" aria-atomic="true"></div>
 <button type="button" class="secondary"
   id="leaveLiveButton"
   style="display:none"
@@ -294,6 +349,44 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
 </div>
 
 </div>
+</section>
+
+
+<section id="videos">
+  <div class="card">
+    <h2>🎬 Videyo KONEKTE</h2>
+    <p class="muted">Pataje moman ou yo ak kominote a. Chwazi yon videyo, prepare l, epi pibliye l.</p>
+    <button type="button" onclick="openVideoEditor()">＋ Kreye / Edit videyo</button>
+    <button type="button" class="secondary" onclick="loadVideos()">🔄 Actualiser videyo yo</button>
+  </div>
+  <div id="videoEditor" class="card hidden">
+    <div class="row"><h3>✂️ Editè videyo</h3><button type="button" class="secondary" onclick="closeVideoEditor()">Fèmen</button></div>
+    <label for="videoFileInput">Chwazi videyo nan telefòn ou</label>
+    <input id="videoFileInput" type="file" accept="video/*" onchange="prepareVideoFile(this.files?.[0])">
+    <div id="videoEditorArea" class="hidden">
+      <div class="video-preview-wrap">
+        <video id="videoEditorPreview" playsinline controls></video>
+        <div id="videoEditorOverlay" class="video-overlay-text"></div>
+      </div>
+      <label for="videoStart">Koupe kòmansman (segonn)</label>
+      <input id="videoStart" type="number" min="0" step="0.1" value="0" onchange="validateVideoTrim()">
+      <label for="videoEnd">Koupe fen (segonn)</label>
+      <input id="videoEnd" type="number" min="0" step="0.1" value="0" onchange="validateVideoTrim()">
+      <label for="videoText">Tèks sou videyo a (opsyonèl)</label>
+      <input id="videoText" maxlength="80" placeholder="Ekri yon ti mesaj..." oninput="updateVideoOverlay()">
+      <label for="videoFilter">Filtè</label>
+      <select id="videoFilter" onchange="updateVideoFilter()">
+        <option value="none">Orijinal</option><option value="grayscale(1)">Nwa ak blan</option><option value="sepia(.75)">Vintage</option><option value="contrast(1.2) saturate(1.2)">Vivan</option><option value="brightness(1.12) saturate(.85)">Klè</option>
+      </select>
+      <p class="video-hint">Editè a ekspòte videyo a sou aparèy ou anvan li voye l. Kenbe paj la ouvè pandan ekspòtasyon an. Limit: 100 MB ak 3 minit.</p>
+      <div class="row"><button type="button" class="secondary" id="videoExportButton" onclick="exportEditedVideo()">⚙️ Aplike edit yo</button><button type="button" id="videoPublishButton" onclick="publishVideo()">🚀 Pibliye videyo</button></div>
+      <p id="videoEditorStatus" class="muted"></p>
+    </div>
+  </div>
+  <div class="card">
+    <h3>🌍 Videyo kominote a</h3>
+    <div id="videosFeed"><p class="muted">Videyo yo ap parèt isit la.</p></div>
+  </div>
 </section>
 
 <section id="community">
@@ -419,6 +512,24 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
       <p class="muted">Zòn sa a rezève pou administratè ki otorize yo.</p>
       <button type="button" onclick="loadAdminReports()">🔄 Actualiser rapò yo</button>
       <div id="adminReportsList"><p class="muted">Rapò yo ap parèt isit la.</p></div>
+      <hr>
+      <h3>🎁 Bay kado LIVE gratis</h3>
+      <p class="muted">Kado sa yo gratis. Yo pa retire pyès epi yo pa kreye kredi oswa revni pou kreyatè a.</p>
+      <button type="button" class="secondary" id="refreshAdminGiftOptions" onclick="loadAdminGiftControls()">🔄 Chaje manm, LIVE ak kado</button>
+      <label for="adminGiftRoom">LIVE kote w ap voye kado a</label>
+      <select id="adminGiftRoom"><option value="">Chwazi yon LIVE...</option></select>
+      <label for="adminGiftRecipient">Manm k ap resevwa kado a</label>
+      <select id="adminGiftRecipient"><option value="">Chwazi yon manm...</option></select>
+      <label for="adminGiftCode">Kado</label>
+      <select id="adminGiftCode"><option value="">Chwazi yon kado...</option></select>
+      <label for="adminGiftQuantity">Kantite</label>
+      <input id="adminGiftQuantity" type="number" min="1" max="100" step="1" value="1" inputmode="numeric">
+      <button type="button" id="adminGrantGiftButton" onclick="grantAdminFreeGift()">🎁 Voye kado gratis</button>
+      <p id="adminGiftStatus" class="muted" aria-live="polite"></p>
+      <hr>
+      <h3>📋 Istwa kado gratis administratè yo</h3>
+      <button type="button" class="secondary" onclick="loadAdminFreeGiftHistory()">Actualiser istwa a</button>
+      <div id="adminFreeGiftHistory"><p class="muted">Istwa kado yo ap parèt isit la.</p></div>
     </div>
   </div>
 </section>
@@ -427,6 +538,7 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
 <nav>
   <button type="button" class="active" data-section="home" onclick="show('home')">🏠 Akèy</button>
   <button type="button" data-section="live" onclick="show('live')">🔴 LIVE</button>
+  <button type="button" data-section="videos" onclick="show('videos')">🎬 Videyo</button>
   <button type="button" data-section="community" onclick="show('community')">🌍 Kominote</button>
   <button type="button" data-section="profile" onclick="show('profile')">👤 Pwofil</button>
 </nav>
@@ -457,9 +569,9 @@ let currentLiveRoomName=null;
 let liveChatRefreshTimer=null;
 let liveChatLoading=false;
 let liveGiftLoading=false;
-let liveConnecting=false;
-let liveConnectionGeneration=0;
-let pendingGiftIdempotencyKey=null;
+let liveGiftSeenIds=new Set();
+let liveGiftSeenRoom=null;
+let liveGiftHasSnapshot=false;
   
 if(window.supabase){
   db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -489,6 +601,8 @@ function show(section){
   document.querySelectorAll("nav button").forEach(b=>{
     b.classList.toggle("active",b.dataset.section===section);
   });
+
+  if(section==="videos")loadVideos();
 
   if(section==="community"){
     loadPosts();
@@ -595,45 +709,32 @@ async function showUser(){
 /* TELECHAJE FOTO PWOFIL */
 async function uploadProfileImage(file,bucket){
   if(!file)return null;
-  if(!currentUser||!db)throw new Error("Konekte anvan ou telechaje yon foto.");
-  const allowedTypes={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"};
-  if(!allowedTypes[file.type])throw new Error("Aksepte sèlman foto JPG, PNG oswa WEBP.");
-  if(file.size>5*1024*1024)throw new Error("Foto a twò lou. Limit la se 5 MB.");
-  if(!["avatars","covers"].includes(bucket))throw new Error("Kategori foto sa a pa otorize.");
+  if(!file.type.startsWith("image/"))throw new Error("Chwazi yon fichye imaj.");
 
-  const ext=allowedTypes[file.type];
-  const path=currentUser.id+"/"+Date.now()+"-"+crypto.randomUUID()+"."+ext;
+  const ext=(file.name.split(".").pop()||"jpg").toLowerCase();
+  const path=currentUser.id+"/"+Date.now()+"."+ext;
+
   const {error}=await db.storage.from(bucket).upload(path,file,{
-    upsert:false,contentType:file.type,cacheControl:"3600"
+    upsert:true,contentType:file.type
   });
   if(error)throw error;
 
   const {data}=db.storage.from(bucket).getPublicUrl(path);
-  if(!data?.publicUrl)throw new Error("Nou pa kapab jwenn lyen foto a.");
   return data.publicUrl;
 }
 
 /* SOVE PWOFIL */
 /* PIBLIKASYON */
 async function publish(){
-  if(!currentUser||!db)return alert("Tanpri konekte pou w pibliye.");
-  const input=el("postInput");
-  const content=input?.value.trim()||"";
+  if(!currentUser)return alert("Tanpri konekte pou w pibliye.");
+  const content=el("postInput").value.trim();
   if(!content)return alert("Ekri yon mesaj anvan ou pibliye.");
-  if(content.length>5000)return alert("Piblikasyon an pa dwe depase 5,000 karaktè.");
-  const button=document.querySelector('button[onclick="publish()"]');
-  if(button?.disabled)return;
-  if(button){button.disabled=true;button.textContent="Ap pibliye...";}
-  try{
-    const {error}=await db.from("posts").insert({user_id:currentUser.id,content});
-    if(error)throw error;
-    input.value="";
-    await loadPosts();
-  }catch(error){
-    alert("Erè piblikasyon: "+(error.message||"Tanpri eseye ankò."));
-  }finally{
-    if(button){button.disabled=false;button.textContent="Pibliye";}
-  }
+
+  const {error}=await db.from("posts").insert({user_id:currentUser.id,content});
+  if(error)return alert("Erè piblikasyon: "+error.message);
+
+  el("postInput").value="";
+  await loadPosts();
 }
 
 /* SISTÈM GWOU P KONEKTE */
@@ -819,7 +920,7 @@ async function loadGroupMessages(){
     const {data:messages,error}=await db.from("group_messages")
       .select("id,group_id,user_id,content,created_at")
       .eq("group_id",groupId)
-      .order("created_at",{ascending:false})
+      .order("created_at",{ascending:true})
       .limit(200);
 
     if(error){
@@ -845,7 +946,7 @@ async function loadGroupMessages(){
     const box=el("groupChatMessages");
     box.innerHTML="";
 
-    (messages||[]).slice().reverse().forEach(message=>{
+    (messages||[]).forEach(message=>{
       const bubble=document.createElement("div");
       bubble.className="chat-bubble "+
         (message.user_id===currentUser.id?"chat-mine":"chat-theirs");
@@ -1598,7 +1699,6 @@ el("chatInput").addEventListener("keydown",event=>{
 
 /* DEKONEKTE */
 async function signOut(){
-  if(konekteLiveRoom||konekteLiveIsHost)await leaveKonekteLive();
   if(chatRefreshTimer)clearInterval(chatRefreshTimer);
   if(notificationRefreshTimer)clearInterval(notificationRefreshTimer);
   if(groupChatRefreshTimer)clearInterval(groupChatRefreshTimer);
@@ -1717,7 +1817,120 @@ async function loadProfile(){
 
   const isAdmin=data.role==="admin";
   el("adminPanel").classList.toggle("hidden",!isAdmin);
-  if(isAdmin)await loadAdminReports();
+  if(isAdmin){
+    await loadAdminReports();
+    await loadAdminGiftControls();
+    await loadAdminFreeGiftHistory();
+  }
+}
+
+/* CHAJMAN OPSYON KADO GRATIS ADMIN */
+async function loadAdminGiftControls(){
+  if(!currentUser||currentProfile?.role!=="admin"||!db)return;
+  const roomSelect=el("adminGiftRoom");
+  const recipientSelect=el("adminGiftRecipient");
+  const giftSelect=el("adminGiftCode");
+  if(!roomSelect||!recipientSelect||!giftSelect)return;
+
+  setMessage("adminGiftStatus","Ap chaje LIVE, manm ak kado yo...");
+  try{
+    const [roomsResult,profilesResult,giftsResult]=await Promise.all([
+      db.from("live_rooms").select("id,room_name,host_name,created_at").order("created_at",{ascending:false}).limit(50),
+      db.from("profiles").select("id,full_name,username").order("full_name",{ascending:true}).limit(500),
+      db.from("virtual_gifts").select("code,name,icon,coin_price").eq("is_active",true).order("coin_price",{ascending:true})
+    ]);
+    if(roomsResult.error)throw roomsResult.error;
+    if(profilesResult.error)throw profilesResult.error;
+    if(giftsResult.error)throw giftsResult.error;
+
+    const fill=(select,placeholder,items,labelFn,valueFn)=>{
+      select.replaceChildren(new Option(placeholder,""));
+      (items||[]).forEach(item=>select.add(new Option(labelFn(item),valueFn(item))));
+    };
+    fill(roomSelect,"Chwazi yon LIVE...",roomsResult.data,
+      r=>`${r.room_name} — ${r.host_name||"Animatè"}`,r=>r.room_name);
+    fill(recipientSelect,"Chwazi yon manm...",profilesResult.data,
+      p=>`${p.full_name||p.username||"Manm"}${p.username?" (@"+p.username+")":""}`,p=>p.id);
+    fill(giftSelect,"Chwazi yon kado...",giftsResult.data,
+      g=>`${g.icon||"🎁"} ${g.name} — ${Number(g.coin_price).toLocaleString()} pyès (gratis pou admin)`,g=>g.code);
+    setMessage("adminGiftStatus","Opsyon yo pare. Chwazi LIVE, manm ak kado a.");
+  }catch(error){
+    console.error("ADMIN GIFT OPTIONS:",error);
+    setMessage("adminGiftStatus","Erè chajman opsyon yo: "+error.message);
+  }
+}
+
+/* BAY YON KADO GRATIS: otorizasyon final la fèt nan RPC Supabase la. */
+async function grantAdminFreeGift(){
+  if(!currentUser||currentProfile?.role!=="admin"||!db){
+    setMessage("adminGiftStatus","Aksyon sa a rezève pou administratè.");
+    return;
+  }
+  const roomName=el("adminGiftRoom").value;
+  const receiverId=el("adminGiftRecipient").value;
+  const giftCode=el("adminGiftCode").value;
+  const quantity=Number(el("adminGiftQuantity").value);
+  if(!roomName||!receiverId||!giftCode)return setMessage("adminGiftStatus","Chwazi LIVE, manm ak kado a.");
+  if(!Number.isInteger(quantity)||quantity<1||quantity>100)return setMessage("adminGiftStatus","Kantite a dwe ant 1 ak 100.");
+
+  const button=el("adminGrantGiftButton");
+  if(button)button.disabled=true;
+  setMessage("adminGiftStatus","Ap voye kado gratis la...");
+  try{
+    const {data,error}=await db.rpc("send_admin_live_gift",{
+      p_room_name:roomName,
+      p_receiver_id:receiverId,
+      p_gift_code:giftCode,
+      p_quantity:quantity
+    });
+    if(error)throw error;
+    if(!data?.success)throw new Error("Supabase pa konfime kado a.");
+    setMessage("adminGiftStatus",`✅ ${data.gift_name||"Kado a"} x${Number(data.quantity||quantity)} voye gratis. Pa gen pyès ki retire ni kredi ki kreye.`);
+    await loadAdminFreeGiftHistory();
+    if(currentLiveRoomName===roomName)await loadLiveGifts();
+  }catch(error){
+    console.error("ADMIN FREE GIFT:",error);
+    setMessage("adminGiftStatus","Erè: "+error.message);
+  }finally{
+    if(button)button.disabled=false;
+  }
+}
+
+/* ISTWA KADO GRATIS ADMIN: li nan tab admin_live_gifts. */
+async function loadAdminFreeGiftHistory(){
+  if(!currentUser||currentProfile?.role!=="admin"||!db)return;
+  const box=el("adminFreeGiftHistory");
+  if(!box)return;
+  box.textContent="Ap chaje istwa a...";
+  try{
+    const {data,error}=await db.from("admin_live_gifts")
+      .select("id,admin_id,receiver_id,room_id,gift_id,quantity,created_at")
+      .order("created_at",{ascending:false}).limit(50);
+    if(error)throw error;
+    if(!data?.length){box.innerHTML='<p class="muted">Pa gen kado gratis ki anrejistre ankò.</p>';return;}
+    const userIds=[...new Set(data.flatMap(x=>[x.admin_id,x.receiver_id]))];
+    const giftIds=[...new Set(data.map(x=>x.gift_id))];
+    const [usersResult,giftsResult]=await Promise.all([
+      db.from("profiles").select("id,full_name,username").in("id",userIds),
+      db.from("virtual_gifts").select("id,name,icon").in("id",giftIds)
+    ]);
+    if(usersResult.error)throw usersResult.error;
+    if(giftsResult.error)throw giftsResult.error;
+    const users=Object.fromEntries((usersResult.data||[]).map(x=>[x.id,x.full_name||x.username||"Manm"]));
+    const gifts=Object.fromEntries((giftsResult.data||[]).map(x=>[x.id,x]));
+    box.replaceChildren();
+    data.forEach(item=>{
+      const card=document.createElement("div");card.className="admin-report";
+      const gift=gifts[item.gift_id]||{};
+      const title=document.createElement("strong");
+      title.textContent=`${gift.icon||"🎁"} ${users[item.admin_id]||"Admin"} bay ${users[item.receiver_id]||"Manm"}: ${gift.name||"Kado"} x${item.quantity}`;
+      const date=document.createElement("small");date.textContent=new Date(item.created_at).toLocaleString();
+      card.append(title,date);box.append(card);
+    });
+  }catch(error){
+    console.error("ADMIN FREE GIFT HISTORY:",error);
+    box.textContent="Erè chajman istwa a: "+error.message;
+  }
 }
 
 /* Sove pwofil san modifye wòl admin lan. */
@@ -1764,6 +1977,140 @@ async function saveProfile(){
   }
 }
 
+/* VIDEYO KONEKTE: edit lokal, upload Supabase, feed ak pataj */
+let videoOriginalFile=null, videoWorkingFile=null, videoObjectUrl=null, videoDuration=0;
+let videoExportBusy=false;
+function openVideoEditor(){
+  if(!currentUser){show('profile');setMessage('authMessage','Konekte pou kreye epi pibliye videyo.');return;}
+  el('videoEditor')?.classList.remove('hidden');
+  el('videoEditor')?.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function closeVideoEditor(){
+  el('videoEditor')?.classList.add('hidden');
+  const v=el('videoEditorPreview'); if(v){v.pause();v.removeAttribute('src');v.load();}
+  if(videoObjectUrl){URL.revokeObjectURL(videoObjectUrl);videoObjectUrl=null;}
+  videoOriginalFile=null;videoWorkingFile=null;videoDuration=0;
+  el('videoFileInput').value='';el('videoEditorArea').classList.add('hidden');
+  setMessage('videoEditorStatus','');
+}
+function setVideoPreview(file){
+  if(videoObjectUrl)URL.revokeObjectURL(videoObjectUrl);
+  videoObjectUrl=URL.createObjectURL(file);
+  const v=el('videoEditorPreview');v.src=videoObjectUrl;v.load();
+}
+function prepareVideoFile(file){
+  if(!file)return;
+  if(!currentUser){setMessage('videoEditorStatus','Ou dwe konekte anvan ou pibliye.');return;}
+  if(!file.type.startsWith('video/')){setMessage('videoEditorStatus','Fòma fichye sa a pa yon videyo.');return;}
+  if(file.size>100*1024*1024){setMessage('videoEditorStatus','Videyo a depase limit 100 MB. Chwazi yon videyo ki pi piti.');return;}
+  videoOriginalFile=file;videoWorkingFile=file;
+  el('videoText').value='';el('videoFilter').value='none';el('videoEditorOverlay').textContent='';
+  setVideoPreview(file);
+  const v=el('videoEditorPreview');
+  v.onloadedmetadata=()=>{
+    videoDuration=v.duration||0;
+    if(!Number.isFinite(videoDuration)||videoDuration<=0){setMessage('videoEditorStatus','Nou pa ka li dire videyo sa a.');return;}
+    el('videoStart').value='0';el('videoEnd').value=Math.min(videoDuration,180).toFixed(1);
+    el('videoStart').max=videoDuration;el('videoEnd').max=videoDuration;
+    el('videoEditorArea').classList.remove('hidden');setMessage('videoEditorStatus',videoDuration>180?'Videyo a long. Chwazi yon pati ki pa depase 3 minit.':'Videyo pare. Ou ka koupe l, mete tèks oswa chwazi yon filtè.');
+  };
+  v.onerror=()=>setMessage('videoEditorStatus','Navigatè a pa kapab louvri videyo sa a. Eseye MP4.');
+}
+function validateVideoTrim(){
+  const start=Number(el('videoStart').value),end=Number(el('videoEnd').value);
+  if(start<0||end>videoDuration||end<=start||end-start<1||end-start>180){setMessage('videoEditorStatus','Tan koupe a pa valab. Chwazi ant 1 segonn ak 3 minit.');return false;}
+  setMessage('videoEditorStatus',`Pati chwazi a: ${(end-start).toFixed(1)} segonn.`);return true;
+}
+function updateVideoOverlay(){el('videoEditorOverlay').textContent=el('videoText').value.trim();}
+function updateVideoFilter(){const v=el('videoEditorPreview');if(v)v.style.filter=el('videoFilter').value;}
+function videoRecorderMime(){return ['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||'';}
+async function exportEditedVideo(){
+  if(!videoOriginalFile||!validateVideoTrim())return;
+  if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){setMessage('videoEditorStatus','Navigatè sa a pa sipòte ekspòtasyon editè a. Ou ka itilize editè videyo telefòn ou, epi chwazi fichye final la.');return;}
+  if(videoExportBusy)return;videoExportBusy=true;
+  const btn=el('videoExportButton');btn.disabled=true;
+  const status=el('videoEditorStatus');
+  const v=el('videoEditorPreview');const start=Number(el('videoStart').value),end=Number(el('videoEnd').value);
+  let drawRaf=0,checkRaf=0,recorder=null,stream=null,sourceStream=null;
+  try{
+    const canvas=document.createElement('canvas');
+    const maxW=1280,ratio=Math.min(1,maxW/(v.videoWidth||1280));
+    canvas.width=Math.max(2,Math.round((v.videoWidth||720)*ratio));canvas.height=Math.max(2,Math.round((v.videoHeight||1280)*ratio));
+    const ctx=canvas.getContext('2d');
+    stream=canvas.captureStream(30);
+    if(v.captureStream){sourceStream=v.captureStream();sourceStream.getAudioTracks().forEach(t=>stream.addTrack(t));}
+    const mime=videoRecorderMime();recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);
+    const chunks=[];recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
+    const stopped=new Promise((resolve,reject)=>{recorder.onstop=resolve;recorder.onerror=()=>reject(new Error('Ekspòtasyon videyo a echwe.'));});
+    const draw=()=>{
+      if(recorder.state!=='recording')return;
+      ctx.save();ctx.filter=el('videoFilter').value||'none';ctx.drawImage(v,0,0,canvas.width,canvas.height);ctx.restore();
+      const overlay=el('videoText').value.trim();if(overlay){ctx.save();ctx.filter='none';ctx.textAlign='center';ctx.textBaseline='top';ctx.font=`bold ${Math.max(24,canvas.width*.055)}px Arial`;ctx.lineWidth=5;ctx.strokeStyle='rgba(0,0,0,.8)';ctx.fillStyle='#fff';ctx.strokeText(overlay,canvas.width/2,canvas.height*.1,canvas.width*.9);ctx.fillText(overlay,canvas.width/2,canvas.height*.1,canvas.width*.9);ctx.restore();}
+      drawRaf=requestAnimationFrame(draw);
+    };
+    v.pause();if(Math.abs(v.currentTime-start)>0.05){v.currentTime=start;await new Promise((resolve,reject)=>{let timer=setTimeout(()=>reject(new Error('Videyo a pran twòp tan pou prepare.')),5000);const done=()=>{clearTimeout(timer);resolve();};v.addEventListener('seeked',done,{once:true});});}
+    recorder.start(250);draw();await v.play();
+    status.textContent='Ap ekspòte videyo a... tanpri pa fèmen paj la.';
+    await new Promise((resolve,reject)=>{let timer=setTimeout(()=>reject(new Error('Ekspòtasyon an depase tan limit la.')),Math.min(240000,(end-start)*2500+15000));const check=()=>{if(v.currentTime>=end||v.ended){clearTimeout(timer);v.pause();resolve();}else if(recorder.state==='recording'){checkRaf=requestAnimationFrame(check);}};check();});
+    cancelAnimationFrame(drawRaf);cancelAnimationFrame(checkRaf);recorder.stop();await stopped;
+    const blob=new Blob(chunks,{type:recorder.mimeType||'video/webm'});
+    if(!blob.size)throw new Error('Fichye ekspòte a vid.');
+    videoWorkingFile=new File([blob],`konekte-${Date.now()}.${blob.type.includes('mp4')?'mp4':'webm'}`,{type:blob.type});
+    setVideoPreview(videoWorkingFile);v.style.filter='none';el('videoEditorOverlay').textContent='';
+    status.textContent='Edit yo aplike! Peze “Pibliye videyo” pou pataje l.';
+  }catch(err){status.textContent='Erè editè: '+err.message;}
+  finally{if(drawRaf)cancelAnimationFrame(drawRaf);if(checkRaf)cancelAnimationFrame(checkRaf);try{if(recorder&&recorder.state!=='inactive')recorder.stop();}catch(e){};if(stream)stream.getTracks().forEach(t=>t.stop());if(sourceStream)sourceStream.getTracks().forEach(t=>t.stop());v.pause();btn.disabled=false;videoExportBusy=false;}
+}
+async function publishVideo(){
+  if(!currentUser){setMessage('videoEditorStatus','Konekte pou pibliye videyo.');show('profile');return;}
+  if(!videoWorkingFile){setMessage('videoEditorStatus','Chwazi yon videyo anvan.');return;}
+  const start=Number(el('videoStart').value),end=Number(el('videoEnd').value);
+  const editsRequested=Boolean(el('videoText').value.trim())||el('videoFilter').value!=='none'||start>0.05||Math.abs(end-videoDuration)>0.2;
+  if(editsRequested&&videoWorkingFile===videoOriginalFile){setMessage('videoEditorStatus','Ou chwazi edit videyo a. Peze “Aplike edit yo” anvan ou pibliye l.');return;}
+  const btn=el('videoPublishButton');btn.disabled=true;
+  try{
+    const ext=(videoWorkingFile.name.split('.').pop()||'mp4').toLowerCase().replace(/[^a-z0-9]/g,'');
+    const path=`${currentUser.id}/${Date.now()}-${crypto.randomUUID?crypto.randomUUID():'video'}.${ext}`;
+    setMessage('videoEditorStatus','Ap voye videyo a sou KONEKTE...');
+    const {error:uploadError}=await db.storage.from('videos').upload(path,videoWorkingFile,{contentType:videoWorkingFile.type||'video/mp4',upsert:false,cacheControl:'3600'});
+    if(uploadError)throw uploadError;
+    const {data:urlData}=db.storage.from('videos').getPublicUrl(path);
+    const caption=el('videoText').value.trim();
+    const {error:insertError}=await db.from('video_posts').insert({user_id:currentUser.id,video_url:urlData.publicUrl,storage_path:path,caption});
+    if(insertError){await db.storage.from('videos').remove([path]);throw insertError;}
+    setMessage('videoEditorStatus','Videyo ou pibliye avèk siksè!');
+    closeVideoEditor();await loadVideos();
+  }catch(err){setMessage('videoEditorStatus','Erè piblikasyon: '+err.message);}
+  finally{btn.disabled=false;}
+}
+async function loadVideos(){
+  const target=el('videosFeed');if(!target||!db)return;
+  target.innerHTML='<p class="muted">Ap chaje videyo yo...</p>';
+  const {data:videos,error}=await db.from('video_posts').select('id,user_id,video_url,caption,created_at').order('created_at',{ascending:false}).limit(40);
+  if(error){target.textContent='Erè: '+error.message+' — verifye tab video_posts ak règ RLS yo.';return;}
+  if(!videos?.length){target.innerHTML='<p class="muted">Poko gen videyo. Se ou menm ki ka premye moun ki pibliye youn!</p>';return;}
+  const ids=[...new Set(videos.map(v=>v.user_id))];const {data:profiles}=await db.from('profiles').select('id,full_name,username,avatar_url').in('id',ids);
+  const map=Object.fromEntries((profiles||[]).map(p=>[p.id,p]));target.innerHTML='';
+  videos.forEach(item=>{
+    const author=map[item.user_id]||{};const card=document.createElement('article');card.className='video-card';
+    const title=document.createElement('div');title.className='video-meta';
+    const img=document.createElement('img');img.className='avatar';img.src=avatarURL(author.avatar_url);img.alt='';
+    const who=document.createElement('strong');who.textContent=author.full_name||author.username||'Manm KONEKTE';
+    const date=document.createElement('small');date.textContent=new Date(item.created_at).toLocaleString();
+    const info=document.createElement('div');info.style.minWidth='0';info.append(who,date);title.append(img,info);
+    const video=document.createElement('video');video.src=item.video_url;video.controls=true;video.playsInline=true;video.preload='metadata';
+    const caption=document.createElement('p');caption.className='post-content';caption.textContent=item.caption||'';
+    const actions=document.createElement('div');actions.className='video-actions';
+    const share=document.createElement('button');share.type='button';share.className='secondary';share.textContent='↗ Pataje';share.onclick=()=>shareVideo(item.video_url,item.caption||'Videyo sou KONEKTE');
+    actions.append(share);card.append(title,video,caption,actions);target.append(card);
+  });
+}
+async function shareVideo(url,title){
+  try{if(navigator.share){await navigator.share({title,text:title,url});}else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);alert('Lyen videyo a kopye. Ou ka pataje l.');}else{prompt('Kopye lyen videyo sa a:',url);}}
+  catch(err){if(err.name!=='AbortError')alert('Pa kapab pataje lyen an: '+err.message);}
+}
+
+
 /* Chaje non otè ak non tout moun ki kòmante yo. */
 async function loadPosts(){
   if(!db)return;
@@ -1793,10 +2140,10 @@ async function loadPosts(){
     db.from("comments")
       .select("id,post_id,user_id,content,created_at")
       .in("post_id",postIds)
-      .order("created_at",{ascending:false}).limit(500),
+      .order("created_at",{ascending:true}),
     db.from("likes")
       .select("id,post_id,user_id")
-      .in("post_id",postIds).limit(2000)
+      .in("post_id",postIds)
   ]);
 
   if(commentError||likeError){
@@ -1823,22 +2170,12 @@ async function loadPosts(){
   }
 
   const profileMap=Object.fromEntries(profiles.map(p=>[p.id,p]));
-  const commentsByPost=new Map();
-  const likesByPost=new Map();
-  (comments||[]).forEach(item=>{
-    if(!commentsByPost.has(item.post_id))commentsByPost.set(item.post_id,[]);
-    commentsByPost.get(item.post_id).push(item);
-  });
-  (likes||[]).forEach(item=>{
-    if(!likesByPost.has(item.post_id))likesByPost.set(item.post_id,[]);
-    likesByPost.get(item.post_id).push(item);
-  });
   target.innerHTML="";
 
   posts.forEach(post=>{
     const author=profileMap[post.user_id]||{};
-    const postComments=commentsByPost.get(post.id)||[];
-    const postLikes=likesByPost.get(post.id)||[];
+    const postComments=(comments||[]).filter(c=>c.post_id===post.id);
+    const postLikes=(likes||[]).filter(l=>l.post_id===post.id);
     const liked=postLikes.some(l=>l.user_id===currentUser?.id);
 
     const card=document.createElement("article");
@@ -1922,7 +2259,7 @@ async function loadPrivateMessages(){
     const {data:messages,error}=await db.from("messages")
       .select("id,sender_id,recipient_id,content,created_at,is_read")
       .or(filter)
-      .order("created_at",{ascending:false})
+      .order("created_at",{ascending:true})
       .limit(200);
 
     if(error){
@@ -1933,7 +2270,7 @@ async function loadPrivateMessages(){
     const box=el("chatMessages");
     box.innerHTML="";
 
-    (messages||[]).slice().reverse().forEach(m=>{
+    (messages||[]).forEach(m=>{
       const bubble=document.createElement("div");
       bubble.className="chat-bubble "+
         (m.sender_id===myId?"chat-mine":"chat-theirs");
@@ -1968,9 +2305,6 @@ async function loadPrivateMessages(){
   }
 }
 async function connectKonekteLive(mode,isHost=false) {
-  if(liveConnecting)return;
-  liveConnecting=true;
-  const generation=++liveConnectionGeneration;
   const status = document.getElementById("liveStatus");
   const container = document.getElementById("liveVideoContainer");
   const roomInput = document.getElementById("liveRoomName");
@@ -2000,32 +2334,24 @@ async function connectKonekteLive(mode,isHost=false) {
       throw new Error("Sesyon ou fini. Tanpri rekonekte.");
     }
 
-    const controller=new AbortController();
-    const timeout=setTimeout(()=>controller.abort(),15000);
-    let tokenResponse,tokenData;
-    try{
-      tokenResponse=await fetch(
-        SUPABASE_URL+"/functions/v1/LIVEKIT-TOKEN",
-        {
-          method:"POST",
-          headers:{
-            "Content-Type":"application/json",
-            "Authorization":"Bearer "+sessionData.session.access_token,
-            "apikey":SUPABASE_KEY
-          },
-          body:JSON.stringify({roomName}),
-          signal:controller.signal
-        }
-      );
-      tokenData=await tokenResponse.json().catch(()=>({}));
-    }catch(fetchError){
-      if(fetchError.name==="AbortError")throw new Error("Koneksyon LIVE la pran twòp tan. Eseye ankò.");
-      throw fetchError;
-    }finally{clearTimeout(timeout);}
+    const tokenResponse = await fetch(
+      "https://xkbinssfdlbszngdcnay.supabase.co/functions/v1/LIVEKIT-TOKEN",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + sessionData.session.access_token,
+          "apikey": SUPABASE_KEY
+        },
+        body: JSON.stringify({ roomName })
+      }
+    );
 
-    if(!tokenResponse.ok)throw new Error(tokenData.error||"Nou pa kapab jwenn token LIVE la.");
-    if(!tokenData?.serverUrl||!tokenData?.token)throw new Error("Sèvè a pa voye enfòmasyon LIVE ki nesesè yo.");
-    if(generation!==liveConnectionGeneration)throw new Error("Demann LIVE sa a anile.");
+    const tokenData = await tokenResponse.json();
+
+    if (!tokenResponse.ok) {
+      throw new Error(tokenData.error || "Nou pa kapab jwenn token LIVE la.");
+    }
 
     if (!liveKitClient) {
       liveKitClient = await import("https://esm.sh/livekit-client@2");
@@ -2101,9 +2427,7 @@ currentLiveRoomName = roomName;
   konekteLiveIsHost = false;
   currentLiveRoomName = null;
 
-  status.textContent = "Erè: " + (error.message||"Yon erè enkoni rive.");
-}finally{
-  liveConnecting=false;
+  status.textContent = "Erè: " + error.message;
 }
 }
 
@@ -2387,77 +2711,87 @@ async function sendLiveComment() {
   }
 }
 
-/* CHAJMAN KADO LIVE YO */
-async function loadLiveGifts() {
-  if (!currentUser || !db || !currentLiveRoomName) return;
+/* ANIMASYON KADO: evènman yo soti nan bazdone a pou tout moun nan menm LIVE la. */
+function showLiveGiftAnimation(item,gift,senderName,isAdminGift){
+  const overlay=el("liveGiftOverlay");
+  if(!overlay||!gift)return;
+  const node=document.createElement("div");
+  const code=String(gift.code||"").toLowerCase().replace(/[^a-z0-9_-]/g,"");
+  node.className="live-gift-float gift-"+code;
+  const icon=document.createElement("span");icon.className="gift-icon";icon.textContent=gift.icon||"🎁";
+  const copy=document.createElement("span");copy.className="gift-copy";
+  copy.textContent=(isAdminGift?"Kado gratis administratè: ":"")+senderName+" voye "+(gift.name||"yon kado")+" x"+item.quantity;
+  const sub=document.createElement("small");sub.textContent=isAdminGift?"Kado espesyal KONEKTE":"Kado LIVE";
+  copy.appendChild(sub);node.append(icon,copy);overlay.appendChild(node);
+  window.setTimeout(()=>node.remove(),3400);
+}
 
-  try {
-    const room = await getCurrentLiveRoom();
+/* CHAJMAN KADO LIVE PEYE AK GRATIS */
+async function loadLiveGifts(){
+  if(!currentUser||!db||!currentLiveRoomName)return;
+  try{
+    const room=await getCurrentLiveRoom();
+    if(!room?.id)return;
+    if(liveGiftSeenRoom!==room.id){liveGiftSeenIds=new Set();liveGiftSeenRoom=room.id;liveGiftHasSnapshot=false;}
 
-    const { data, error } = await db
-      .from("live_gifts")
-      .select("id,sender_id,gift_id,quantity,total_coins,created_at")
-      .eq("room_id", room.id)
-      .order("created_at", { ascending: false })
-      .limit(30);
+    const [paidResult,freeResult]=await Promise.all([
+      db.from("live_gifts")
+        .select("id,sender_id,receiver_id,gift_id,quantity,total_coins,created_at")
+        .eq("room_id",room.id).order("created_at",{ascending:false}).limit(30),
+      db.from("admin_live_gifts")
+        .select("id,admin_id,receiver_id,gift_id,quantity,created_at")
+        .eq("room_id",room.id).order("created_at",{ascending:false}).limit(30)
+    ]);
+    if(paidResult.error)throw paidResult.error;
+    if(freeResult.error)throw freeResult.error;
 
-    if (error) throw error;
+    const events=[
+      ...(paidResult.data||[]).map(x=>({...x,_isAdminGift:false,_senderId:x.sender_id})),
+      ...(freeResult.data||[]).map(x=>({...x,_isAdminGift:true,_senderId:x.admin_id}))
+    ].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
 
-    const target = document.getElementById("liveGiftFeed");
-    if (!target) return;
-
-    target.innerHTML = "";
-
-    if (!data || data.length === 0) {
-      target.innerHTML =
-        '<p class="muted">Poko gen kado.</p>';
+    const target=el("liveGiftFeed");
+    if(!target)return;
+    target.replaceChildren();
+    if(!events.length){
+      target.innerHTML='<p class="muted">Poko gen kado.</p>';
+      liveGiftHasSnapshot=true;
       return;
     }
 
-    const giftIds = [...new Set(data.map(item => item.gift_id))];
-    const senderIds = [...new Set(data.map(item => item.sender_id))];
+    const giftIds=[...new Set(events.map(x=>x.gift_id))];
+    const userIds=[...new Set(events.flatMap(x=>[x._senderId,x.receiver_id]).filter(Boolean))];
+    const [giftsResult,profilesResult]=await Promise.all([
+      db.from("virtual_gifts").select("id,code,name,icon").in("id",giftIds),
+      db.from("profiles").select("id,full_name,username").in("id",userIds)
+    ]);
+    if(giftsResult.error)throw giftsResult.error;
+    if(profilesResult.error)throw profilesResult.error;
+    const giftMap=Object.fromEntries((giftsResult.data||[]).map(g=>[g.id,g]));
+    const profileMap=Object.fromEntries((profilesResult.data||[]).map(p=>[p.id,p.full_name||p.username||"Manm KONEKTE"]));
 
-    const { data: gifts, error: giftsError } = await db
-      .from("virtual_gifts")
-      .select("id,name,icon")
-      .in("id", giftIds);
-
-    if (giftsError) throw giftsError;
-
-    const { data: profiles, error: profilesError } = await db
-      .from("profiles")
-      .select("id,full_name")
-      .in("id", senderIds);
-
-    if (profilesError) throw profilesError;
-
-    const giftMap = {};
-    (gifts || []).forEach(gift => {
-      giftMap[gift.id] = gift;
-    });
-
-    const profileMap = {};
-    (profiles || []).forEach(profile => {
-      profileMap[profile.id] =
-        profile.full_name || "Manm KONEKTE";
-    });
-
-    data.forEach(item => {
-      const gift = giftMap[item.gift_id];
-      if (!gift) return;
-
-      const line = document.createElement("p");
-
-      line.textContent =
-        (gift.icon || "🎁") + " " +
-        (profileMap[item.sender_id] || "Manm KONEKTE") +
-        " voye " + gift.name +
-        " x" + item.quantity;
-
+    // Premye chajman an make ansyen kado yo kòm deja wè; nouvo yo anime yon sèl fwa.
+    const firstSnapshot=!liveGiftHasSnapshot;
+    events.forEach(item=>{
+      const gift=giftMap[item.gift_id];
+      if(!gift)return;
+      const senderName=profileMap[item._senderId]||(item._isAdminGift?"Administratè":"Manm KONEKTE");
+      const receiverName=profileMap[item.receiver_id]||"Animatè";
+      const line=document.createElement("p");
+      line.textContent=item._isAdminGift
+        ? `${gift.icon||"🎁"} ${senderName} bay ${receiverName} ${gift.name||"Kado"} x${item.quantity} — GRATIS`
+        : `${gift.icon||"🎁"} ${senderName} voye ${gift.name||"Kado"} x${item.quantity}`;
       target.appendChild(line);
+      if(!liveGiftSeenIds.has(item.id)){
+        if(!firstSnapshot)showLiveGiftAnimation(item,gift,senderName,item._isAdminGift);
+        liveGiftSeenIds.add(item.id);
+      }
     });
-  } catch (error) {
-    console.error("LOAD LIVE GIFTS:", error);
+    liveGiftHasSnapshot=true;
+    // Kenbe memwa deduplikasyon an limite.
+    if(liveGiftSeenIds.size>300)liveGiftSeenIds=new Set([...liveGiftSeenIds].slice(-150));
+  }catch(error){
+    console.error("LOAD LIVE GIFTS:",error);
   }
 }
 
@@ -2488,8 +2822,7 @@ async function sendLiveGift() {
       throw new Error("Antre nan yon LIVE anvan ou voye kado.");
     }
 
-    if(!pendingGiftIdempotencyKey)pendingGiftIdempotencyKey=crypto.randomUUID();
-    const idempotencyKey=pendingGiftIdempotencyKey;
+    const idempotencyKey = crypto.randomUUID();
 
     const { data, error } = await db.rpc("send_live_gift", {
       p_room_name: currentLiveRoomName,
@@ -2503,7 +2836,6 @@ async function sendLiveGift() {
       throw new Error("Nou pa kapab voye kado a.");
     }
 
-    pendingGiftIdempotencyKey=null;
     if (status) {
       status.textContent =
         "🎁 Kado voye avèk siksè! " +
