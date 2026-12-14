@@ -1697,30 +1697,39 @@ el("chatInput").addEventListener("keydown",event=>{
   }
 });
 
-/* DEKONEKTE */
+  /* DEKONEKTE */
 async function signOut(){
-  if(chatRefreshTimer)clearInterval(chatRefreshTimer);
-  if(notificationRefreshTimer)clearInterval(notificationRefreshTimer);
-  if(groupChatRefreshTimer)clearInterval(groupChatRefreshTimer);
+  // Kite LIVE la anvan nou fèmen sesyon an
+  await leaveKonekteLive();
 
-  chatRefreshTimer=null;
-  notificationRefreshTimer=null;
-  groupChatRefreshTimer=null;
-  currentChatUser=null;
-  currentGroup=null;
+  // Sispann tout rafrechisman otomatik
+  if(chatRefreshTimer) clearInterval(chatRefreshTimer);
+  if(notificationRefreshTimer) clearInterval(notificationRefreshTimer);
+  if(groupChatRefreshTimer) clearInterval(groupChatRefreshTimer);
 
-  const {error}=await db.auth.signOut();
-  if(error)return alert(error.message);
+  chatRefreshTimer = null;
+  notificationRefreshTimer = null;
+  groupChatRefreshTimer = null;
 
-  currentUser=null;
-  currentProfile=null;
+  currentChatUser = null;
+  currentGroup = null;
+
+  const { error } = await db.auth.signOut();
+
+  if(error){
+    alert(error.message);
+    return;
+  }
+
+  currentUser = null;
+  currentProfile = null;
 
   el("profileBox").classList.add("hidden");
   el("authBox").classList.remove("hidden");
   el("adminPanel").classList.add("hidden");
   el("groupChatPanel").classList.add("hidden");
 
-  setMessage("authMessage","Ou dekonekte.");
+  setMessage("authMessage", "Ou dekonekte.");
   show("home");
 }
 
