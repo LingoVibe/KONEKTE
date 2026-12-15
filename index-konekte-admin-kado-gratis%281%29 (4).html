@@ -2411,9 +2411,10 @@ async function connectKonekteLive(mode,isHost=false) {
     }
 
     if (isHost) {
-      await registerPublicLive(roomName, mode);
-      konekteLiveIsHost = true;
-currentLiveRoomName = roomName;
+  await registerPublicLive(roomName, mode);
+  konekteLiveIsHost = true;
+  currentLiveRoomName = roomName;
+  startLiveHeartbeat();
 } else {
   konekteLiveIsHost = false;
   currentLiveRoomName = roomName;
@@ -2452,13 +2453,19 @@ function startKonekteLive(mode) {
 async function leaveKonekteLive() {
   try {
     // Sispann rafrechisman kòmantè ak kado
-    if (liveChatRefreshTimer) {
-      clearInterval(liveChatRefreshTimer);
-      liveChatRefreshTimer = null;
-    }
+if (liveChatRefreshTimer) {
+  clearInterval(liveChatRefreshTimer);
+  liveChatRefreshTimer = null;
+}
 
-    liveChatLoading = false;
-    liveGiftLoading = false;
+// Sispann HEARTBEAT LIVE
+if (liveHeartbeatTimer) {
+  clearInterval(liveHeartbeatTimer);
+  liveHeartbeatTimer = null;
+}
+
+liveChatLoading = false;
+liveGiftLoading = false;
 
     // Dekonekte LiveKit
     if (konekteLiveRoom) {
@@ -2506,9 +2513,12 @@ async function loadPublicLives(){
   target.innerHTML =
     '<p class="muted">Ap chèche LIVE piblik yo...</p>';
 
-  const {data,error} = await db.from("live_rooms")
-    .select("id,room_name,user_id,host_name,mode,created_at")
-    .order("created_at",{ascending:false})
+  const activeSince = new Date(Date.now() - 180000).toISOString();
+
+const {data,error} = await db.from("live_rooms")
+    .select("id,room_name,user_id,host_name,mode,created_at,last_seen_at")
+    .gte("last_seen_at",activeSince)
+    .order("last_seen_at",{ascending:false})
     .limit(50);
 
   if(error){
@@ -2594,7 +2604,35 @@ async function registerPublicLive(roomName, mode){
     if(error) throw error;
   }
 }
+/* HEARTBEAT LIVE: siy aktivite animatè a */
+async function updateLiveHeartbeat(){
+  if(!konekteLiveIsHost || !currentUser || !currentLiveRoomName || !db){
+    return;
+  }
 
+  const {error} = await db.from("live_rooms")
+    .update({
+      last_seen_at:new Date().toISOString()
+    })
+    .eq("room_name",currentLiveRoomName)
+    .eq("user_id",currentUser.id);
+
+  if(error){
+    console.error("Erè heartbeat LIVE:",error);
+  }
+}
+
+function startLiveHeartbeat(){
+  if(liveHeartbeatTimer){
+    clearInterval(liveHeartbeatTimer);
+  }
+
+  updateLiveHeartbeat();
+
+  liveHeartbeatTimer = setInterval(()=>{
+    updateLiveHeartbeat();
+  },30000);
+  }
 /* CHÈCHE CHANM LIVE LA */
 async function getCurrentLiveRoom() {
   if (!currentLiveRoomName || !db) {
