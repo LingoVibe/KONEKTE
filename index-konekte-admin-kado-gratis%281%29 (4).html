@@ -2655,6 +2655,31 @@ if (liveHeartbeatTimer) {
   liveHeartbeatTimer = null;
 }
 
+// NETWAYE SISTÈM LIKE LIVE
+if(liveLikeChannel && db){
+  try {
+    await db.removeChannel(liveLikeChannel);
+  } catch(error) {
+    console.warn("Erè retire kanal Like LIVE:", error);
+  }
+
+  liveLikeChannel = null;
+}
+
+liveLikeCount = 0;
+liveLikeLastTapAt = 0;
+renderLiveLikeCount();
+
+const likeBar = document.getElementById("liveLikeBar");
+if(likeBar){
+  likeBar.style.display = "none";
+}
+
+const likeOverlay = document.getElementById("liveLikeOverlay");
+if(likeOverlay){
+  likeOverlay.innerHTML = "";
+}
+    
 liveChatLoading = false;
 liveGiftLoading = false;
 
