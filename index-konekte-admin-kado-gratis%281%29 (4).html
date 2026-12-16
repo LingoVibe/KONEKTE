@@ -2560,7 +2560,15 @@ async function connectKonekteLive(mode,isHost=false) {
   konekteLiveIsHost = false;
   currentLiveRoomName = roomName;
     }
+    // KONEKTE SISTÈM LIKE LIVE
+    await startLiveLikeUpdates(roomName);
 
+    const likeBar = document.getElementById("liveLikeBar");
+    if(likeBar){
+      likeBar.style.display = "flex";
+    }
+
+    setupLiveLikeTap();
     await loadPublicLives();
     startLiveChatRefresh();
     status.textContent =
