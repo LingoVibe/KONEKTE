@@ -573,27 +573,100 @@ let liveGiftLoading=false;
 let liveGiftSeenIds=new Set();
 let liveGiftSeenRoom=null;
 let liveGiftHasSnapshot=false;
-  
-if(window.supabase){
-  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let liveLikeChannel = null;
+let liveLikeCount = 0;
+let liveLikeLastTapAt = 0;
+
+/* KONEKTE LIVE LIKES AK SUPABASE REALTIME */
+
+function renderLiveLikeCount(){
+  const counter = document.getElementById("liveLikeCount");
+
+  if(counter){
+    counter.textContent = liveLikeCount.toLocaleString();
+  }
 }
 
-function el(id){return document.getElementById(id)}
+async function startLiveLikeUpdates(roomName){
+  if(!db || !roomName) return;
 
-function escapeHTML(value){
-  return String(value??"").replace(/[&<>"']/g,c=>({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  }[c]));
+  if(liveLikeChannel){
+    await db.removeChannel(liveLikeChannel);
+    liveLikeChannel = null;
+  }
+
+  liveLikeCount = 0;
+  liveLikeLastTapAt = 0;
+  renderLiveLikeCount();
+
+  // Abòne ak Realtime anvan nou chaje kantite Like yo
+  liveLikeChannel = db
+    .channel("live-likes-" + roomName)
+    .on(
+      "postgres_changes",
+      {
+        event: "*",
+        schema: "public",
+        table: "live_like_counts",
+        filter: "room_name=eq." + roomName
+      },
+      (payload) => {
+        if(payload.new && payload.new.total_likes !== undefined){
+          liveLikeCount = Number(payload.new.total_likes);
+          renderLiveLikeCount();
+        }
+      }
+    )
+    .subscribe((status) => {
+      if(status === "CHANNEL_ERROR"){
+        console.error("Erè koneksyon Realtime Like LIVE.");
+      }
+    });
+
+  // Chaje kantite Like ki deja egziste
+  const {data, error} = await db
+    .from("live_like_counts")
+    .select("total_likes")
+    .eq("room_name", roomName)
+    .maybeSingle();
+
+  if(error){
+    console.error("Erè chajman Like LIVE:", error);
+  } else {
+    liveLikeCount = Number(data?.total_likes || 0);
+    renderLiveLikeCount();
+  }
 }
+/* VOYE YON LIKE NAN SUPABASE */
 
-function avatarURL(url){
-  return url||"https://placehold.co/100x100/20294B/55D9F5?text=K";
+async function sendLiveLike(){
+  if(!db || !currentLiveRoomName || !konekteLiveRoom){
+    return;
+  }
+
+  const now = Date.now();
+
+  if(now - liveLikeLastTapAt < 260){
+    return;
+  }
+
+  liveLikeLastTapAt = now;
+
+  const {data, error} = await db.rpc("add_live_like", {
+    p_room_name: currentLiveRoomName
+  });
+
+  if(error){
+    console.warn("Like LIVE pa anrejistre:", error.message);
+    return;
+  }
+
+  if(data !== null && data !== undefined){
+    liveLikeCount = Number(data);
+    renderLiveLikeCount();
+  }
 }
-
-function setMessage(id,message){
-  if(el(id))el(id).textContent=message;
-}
-
 /* NAVIGASYON */
 function show(section){
   document.querySelectorAll("main section").forEach(s=>s.classList.remove("active"));
