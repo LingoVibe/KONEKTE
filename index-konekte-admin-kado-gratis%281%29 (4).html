@@ -734,6 +734,48 @@ async function sendLiveLike(){
     renderLiveLikeCount();
   }
 }
+/* ANIMASYON TI KE LIVE */
+function showLiveFloatingHeart(event){
+  const overlay = document.getElementById("liveLikeOverlay");
+
+  if(!overlay) return;
+
+  const heart = document.createElement("span");
+  heart.className = "live-floating-heart";
+  heart.textContent = "❤️";
+
+  const x = event.clientX;
+  const y = event.clientY;
+
+  heart.style.left = x + "px";
+  heart.style.top = y + "px";
+
+  overlay.appendChild(heart);
+
+  setTimeout(() => {
+    heart.remove();
+  }, 1400);
+}
+
+/* AKTIVE KLIK LIKE SOU EKRAN LIVE */
+function setupLiveLikeTap(){
+  const container = document.getElementById("liveVideoContainer");
+
+  if(!container || container.dataset.liveLikeBound === "true"){
+    return;
+  }
+
+  container.dataset.liveLikeBound = "true";
+
+  container.addEventListener("click", (event) => {
+    if(!konekteLiveRoom || !currentLiveRoomName){
+      return;
+    }
+
+    showLiveFloatingHeart(event);
+    sendLiveLike();
+  });
+}
 /* NAVIGASYON */
 function show(section){
   document.querySelectorAll("main section").forEach(s=>s.classList.remove("active"));
