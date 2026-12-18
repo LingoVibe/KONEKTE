@@ -138,7 +138,7 @@ small{color:var(--muted)}
 
 /* ANIMASYON KADO LIVE: menm efè a parèt sou tout ekran ki ap rafrechi LIVE la */
 #liveGiftOverlay{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden}
-  
+
 /* KONEKTE LIVE LIKE BAR */
 #liveLikeBar{
   display:flex;
@@ -343,7 +343,7 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
     </button>
 
 <div id="liveVideoContainer"></div>
-    
+
 <!-- KONTÈ LIKE LIVE -->
 <div id="liveLikeBar" style="display:none;">
   <span>❤️</span>
@@ -361,4 +361,2776 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
   id="leaveLiveButton"
   style="display:none"
   onclick="leaveKonekteLive()">
-  Kite LIVE l
+  Kite LIVE la
+</button>
+
+<hr>
+
+<h3>💬 Kòmantè LIVE</h3>
+<div id="liveComments" class="live-comments">
+  <p class="muted">Poko gen kòmantè.</p>
+</div>
+
+<div class="live-chat-controls">
+  <input id="liveCommentInput"
+    type="text"
+    maxlength="1000"
+    placeholder="Ekri yon kòmantè...">
+
+  <button type="button"
+    id="sendLiveCommentButton"
+    onclick="sendLiveComment()">
+    Voye
+  </button>
+</div>
+
+<p id="liveChatStatus" class="muted"></p>
+
+<hr>
+<h3>🎁 Voye yon kado LIVE</h3>
+<select id="liveGiftSelect">
+  <option value="heart">❤️ Kè — 5 pyès</option>
+  <option value="rose">🌹 Roz — 10 pyès</option>
+  <option value="tulip">🌷 Tulip — 15 pyès</option>
+  <option value="flower">💐 Flè — 25 pyès</option>
+  <option value="cake">🎂 Gato — 30 pyès</option>
+  <option value="chocolate">🍫 Chokola — 40 pyès</option>
+  <option value="star">⭐ Etwal — 50 pyès</option>
+  <option value="teddy">🧸 Teddy — 75 pyès</option>
+  <option value="gift">🎁 Kado — 100 pyès</option>
+  <option value="diamond">💎 Dyaman — 100 pyès</option>
+  <option value="crown">👑 Kouwòn — 500 pyès</option>
+  <option value="rocket">🚀 Wòkèt — 1,000 pyès</option>
+  <option value="sports_car">🏎️ Machin espò — 2,000 pyès</option>
+  <option value="lion">🦁 Lyon — 5,000 pyès</option>
+  <option value="world">🌍 Mond lan — 10,000 pyès</option>
+</select> 
+    <button type="button" onclick="sendLiveGift()">
+  🎁 Voye kado
+</button>
+
+<div id="liveGiftFeed">
+  <p class="muted">Poko gen kado.</p>
+</div>
+
+</div>
+</section>
+
+
+<section id="videos">
+  <div class="card">
+    <h2>🎬 Videyo KONEKTE</h2>
+    <p class="muted">Pataje moman ou yo ak kominote a. Chwazi yon videyo, prepare l, epi pibliye l.</p>
+    <button type="button" onclick="openVideoEditor()">＋ Kreye / Edit videyo</button>
+    <button type="button" class="secondary" onclick="loadVideos()">🔄 Actualiser videyo yo</button>
+  </div>
+  <div id="videoEditor" class="card hidden">
+    <div class="row"><h3>✂️ Editè videyo</h3><button type="button" class="secondary" onclick="closeVideoEditor()">Fèmen</button></div>
+    <label for="videoFileInput">Chwazi videyo nan telefòn ou</label>
+    <input id="videoFileInput" type="file" accept="video/*" onchange="prepareVideoFile(this.files?.[0])">
+    <div id="videoEditorArea" class="hidden">
+      <div class="video-preview-wrap">
+        <video id="videoEditorPreview" playsinline controls></video>
+        <div id="videoEditorOverlay" class="video-overlay-text"></div>
+      </div>
+      <label for="videoStart">Koupe kòmansman (segonn)</label>
+      <input id="videoStart" type="number" min="0" step="0.1" value="0" onchange="validateVideoTrim()">
+      <label for="videoEnd">Koupe fen (segonn)</label>
+      <input id="videoEnd" type="number" min="0" step="0.1" value="0" onchange="validateVideoTrim()">
+      <label for="videoText">Tèks sou videyo a (opsyonèl)</label>
+      <input id="videoText" maxlength="80" placeholder="Ekri yon ti mesaj..." oninput="updateVideoOverlay()">
+      <label for="videoFilter">Filtè</label>
+      <select id="videoFilter" onchange="updateVideoFilter()">
+        <option value="none">Orijinal</option><option value="grayscale(1)">Nwa ak blan</option><option value="sepia(.75)">Vintage</option><option value="contrast(1.2) saturate(1.2)">Vivan</option><option value="brightness(1.12) saturate(.85)">Klè</option>
+      </select>
+      <p class="video-hint">Editè a ekspòte videyo a sou aparèy ou anvan li voye l. Kenbe paj la ouvè pandan ekspòtasyon an. Limit: 100 MB ak 3 minit.</p>
+      <div class="row"><button type="button" class="secondary" id="videoExportButton" onclick="exportEditedVideo()">⚙️ Aplike edit yo</button><button type="button" id="videoPublishButton" onclick="publishVideo()">🚀 Pibliye videyo</button></div>
+      <p id="videoEditorStatus" class="muted"></p>
+    </div>
+  </div>
+  <div class="card">
+    <h3>🌍 Videyo kominote a</h3>
+    <div id="videosFeed"><p class="muted">Videyo yo ap parèt isit la.</p></div>
+  </div>
+</section>
+
+<section id="community">
+  <div class="card">
+    <h2>✍️ Pibliye yon mesaj</h2>
+    <textarea id="postInput" maxlength="5000" placeholder="Kisa ou ta renmen pataje ak lemonn?"></textarea>
+    <button type="button" onclick="publish()">Pibliye</button>
+  </div>
+
+  <!-- GWOU P KONEKTE -->
+  <div class="card">
+    <h2>👥 Gwoup KONEKTE</h2>
+    <p class="muted">Kreye yon gwoup piblik oswa antre nan gwoup lòt moun.</p>
+    <input id="groupName" maxlength="80" placeholder="Non gwoup la">
+    <textarea id="groupDescription" maxlength="500" placeholder="Dekri gwoup la..."></textarea>
+    <button type="button" id="createGroupButton" onclick="createGroup()">➕ Kreye gwoup</button>
+    <hr>
+    <div class="row">
+      <strong>🌍 Gwoup ki disponib yo</strong>
+      <button type="button" class="secondary" onclick="loadGroups()">Actualiser</button>
+    </div>
+    <div id="groupsList"><p class="muted">Gwoup yo ap parèt isit la.</p></div>
+  </div>
+
+  <div id="groupChatPanel" class="chat-panel hidden">
+    <div class="chat-header">
+      <strong id="groupChatTitle">Mesaj gwoup</strong>
+      <button type="button" class="secondary" onclick="closeGroupChat()">Fèmen</button>
+    </div>
+    <div id="groupChatMessages" class="chat-messages">
+      <p class="muted">Mesaj gwoup yo ap parèt isit la.</p>
+    </div>
+    <div class="chat-send-row">
+      <input id="groupChatInput" maxlength="3000" placeholder="Ekri mesaj ou...">
+      <button type="button" id="sendGroupChatButton" onclick="sendGroupMessage()">Voye</button>
+    </div>
+    <p id="groupChatStatus" class="muted" style="padding:0 12px"></p>
+  </div>
+
+ <div class="card">
+  <h2>🌍 Dekouvri manm yo</h2>
+  <input
+    id="memberSearch"
+    type="search"
+    placeholder="🔎 Chèche selon non oswa username..."
+    oninput="searchMembers()"
+  >
+  <button type="button" class="secondary" onclick="loadMembers()">Actualiser manm yo</button>
+  <div id="membersList"><p class="muted">Chèche manm yo...</p></div>
+</div>
+
+  <div id="memberProfileView" class="card hidden"></div>
+
+  <div id="privateChatPanel" class="chat-panel hidden">
+    <div class="chat-header">
+      <strong id="chatTitle">Mesaj prive</strong>
+      <button type="button" class="secondary" onclick="closePrivateChat()">Fèmen</button>
+    </div>
+    <div id="chatMessages" class="chat-messages">
+      <p class="muted">Chaje mesaj yo...</p>
+    </div>
+    <div class="chat-send-row">
+      <input id="chatInput" maxlength="5000" placeholder="Ekri mesaj ou...">
+      <button type="button" id="sendChatButton" onclick="sendPrivateMessage()">Voye</button>
+    </div>
+    <p id="chatStatus" class="muted" style="padding:0 12px"></p>
+  </div>
+
+  <h2>📰 Piblikasyon kominote a</h2>
+  <div id="posts"><p class="muted">Chaje piblikasyon yo...</p></div>
+</section>
+
+<section id="profile">
+  <div id="authBox" class="card">
+    <h2 id="authTitle">Kreye kont ou</h2>
+  <div id="registerFields"><input id="authName" placeholder="Non konplè"></div>
+    <input id="authEmail" type="email" placeholder="Adrès imel">
+    <input id="authPassword" type="password" placeholder="Modpas">
+    <div class="row">
+      <button type="button" id="authSubmit" onclick="handleAuth()">Kreye kont</button>
+      <button type="button" class="secondary" onclick="setAuthMode()">Mwen deja gen kont</button>
+    </div>
+    <button type="button" class="secondary" onclick="sendPasswordReset()">Mot de passe oublié ?</button>
+    <div id="authMessage" class="muted"></div>
+    <div id="resetBox" class="hidden">
+      <hr>
+      <h3>Chwazi nouvo modpas</h3>
+      <input id="newPassword" type="password" placeholder="Nouvo modpas">
+      <button type="button" onclick="updateRecoveredPassword()">Sove nouvo modpas</button>
+    </div>
+  </div>
+
+  <div id="profileBox" class="hidden">
+    <div class="card">
+      <img id="profileCover" class="cover" alt="Foto kouvèti">
+      <img id="profileAvatar" class="avatar" style="width:85px;height:85px;margin-top:-35px;border:3px solid #55D9F5" alt="Foto pwofil">
+      <h2 id="profileHeading">Pwofil mwen</h2>
+      <div class="stats">
+        <div><strong id="followerCount">0</strong><small>Abòne</small><br><button type="button" class="secondary" onclick="loadFollowList('followers')">Gade</button></div>
+        <div><strong id="followingCount">0</strong><small>Ap swiv</small><br><button type="button" class="secondary" onclick="loadFollowList('following')">Gade</button></div>
+      </div>
+      <div id="followList" class="hidden"></div>
+      <hr>
+      <h3>🔐 Sekirite kont mwen</h3>
+      <button type="button" class="secondary" onclick="loadBlockedUsers()">🚫 Moun mwen bloke yo</button>
+      <div id="blockedUsersList"></div>
+      <hr>
+      <label>Foto pwofil</label>
+      <input id="avatarFile" type="file" accept="image/*">
+      <label>Foto kouvèti</label>
+      <input id="coverFile" type="file" accept="image/*">
+      <input id="profileName" placeholder="Non konplè">
+      <input id="profileUsername" placeholder="Non itilizatè (username)">
+      <textarea id="profileBio" maxlength="300" placeholder="Pale de tèt ou..."></textarea>
+      <p id="profileEmail" class="muted"></p>
+      <button type="button" onclick="saveProfile()">Sove modifikasyon yo</button>
+      <button type="button" class="danger" onclick="signOut()">Dekonekte</button>
+      <p id="profileMessage" class="muted"></p>
+    </div>
+
+    <div id="adminPanel" class="card hidden">
+      <h2>🛡️ Panèl Administratè KONEKTE</h2>
+      <p class="muted">Zòn sa a rezève pou administratè ki otorize yo.</p>
+      <button type="button" onclick="loadAdminReports()">🔄 Actualiser rapò yo</button>
+      <div id="adminReportsList"><p class="muted">Rapò yo ap parèt isit la.</p></div>
+      <hr>
+      <h3>🎁 Bay kado LIVE gratis</h3>
+      <p class="muted">Kado sa yo gratis. Yo pa retire pyès epi yo pa kreye kredi oswa revni pou kreyatè a.</p>
+      <button type="button" class="secondary" id="refreshAdminGiftOptions" onclick="loadAdminGiftControls()">🔄 Chaje manm, LIVE ak kado</button>
+      <label for="adminGiftRoom">LIVE kote w ap voye kado a</label>
+      <select id="adminGiftRoom"><option value="">Chwazi yon LIVE...</option></select>
+      <label for="adminGiftRecipient">Manm k ap resevwa kado a</label>
+      <select id="adminGiftRecipient"><option value="">Chwazi yon manm...</option></select>
+      <label for="adminGiftCode">Kado</label>
+      <select id="adminGiftCode"><option value="">Chwazi yon kado...</option></select>
+      <label for="adminGiftQuantity">Kantite</label>
+      <input id="adminGiftQuantity" type="number" min="1" max="100" step="1" value="1" inputmode="numeric">
+      <button type="button" id="adminGrantGiftButton" onclick="grantAdminFreeGift()">🎁 Voye kado gratis</button>
+      <p id="adminGiftStatus" class="muted" aria-live="polite"></p>
+      <hr>
+      <h3>📋 Istwa kado gratis administratè yo</h3>
+      <button type="button" class="secondary" onclick="loadAdminFreeGiftHistory()">Actualiser istwa a</button>
+      <div id="adminFreeGiftHistory"><p class="muted">Istwa kado yo ap parèt isit la.</p></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<nav>
+  <button type="button" class="active" data-section="home" onclick="show('home')">🏠 Akèy</button>
+  <button type="button" data-section="live" onclick="show('live')">🔴 LIVE</button>
+  <button type="button" data-section="videos" onclick="show('videos')">🎬 Videyo</button>
+  <button type="button" data-section="community" onclick="show('community')">🌍 Kominote</button>
+  <button type="button" data-section="profile" onclick="show('profile')">👤 Pwofil</button>
+</nav>
+
+<script>
+/* KONFIGIRASYON SUPABASE */
+const SUPABASE_URL="https://xkbinssfdlbszngdcnay.supabase.co";
+const SUPABASE_KEY="sb_publishable_YORv8MzQpeUJIEDA-Cwx3g_98hWKQZJ";
+
+  let db=null;
+let currentUser=null;
+let currentProfile=null;
+let authMode="register";
+let currentChatUser=null;
+let chatRefreshTimer=null;
+let notificationRefreshTimer=null;
+let chatLoading=false;
+
+let currentGroup=null;
+let groupChatRefreshTimer=null;
+let groupChatLoading=false;
+
+// VARYAB LIVE
+let konekteLiveRoom=null;
+let liveKitClient=null;
+let konekteLiveIsHost=false;
+let currentLiveRoomName=null;
+let liveChatRefreshTimer=null;
+let liveHeartbeatTimer=null;
+let liveChatLoading=false;
+let liveGiftLoading=false;
+let liveGiftSeenIds=new Set();
+let liveGiftSeenRoom=null;
+let liveGiftHasSnapshot=false;
+
+let liveLikeChannel = null;
+let liveLikeCount = 0;
+let liveLikeLastTapAt = 0;
+
+/* KONEKTE LIVE LIKES AK SUPABASE REALTIME */
+
+function renderLiveLikeCount(){
+  const counter = document.getElementById("liveLikeCount");
+
+  if(counter){
+    counter.textContent = liveLikeCount.toLocaleString();
+  }
+}
+
+async function startLiveLikeUpdates(roomName){
+  if(!db || !roomName) return;
+
+  if(liveLikeChannel){
+    await db.removeChannel(liveLikeChannel);
+    liveLikeChannel = null;
+  }
+
+  liveLikeCount = 0;
+  liveLikeLastTapAt = 0;
+  renderLiveLikeCount();
+
+  // Abòne ak Realtime anvan nou chaje kantite Like yo
+  liveLikeChannel = db
+    .channel("live-likes-" + roomName)
+    .on(
+      "postgres_changes",
+      {
+        event: "*",
+        schema: "public",
+        table: "live_like_counts",
+        filter: "room_name=eq." + roomName
+      },
+      (payload) => {
+        if(payload.new && payload.new.total_likes !== undefined){
+          liveLikeCount = Number(payload.new.total_likes);
+          renderLiveLikeCount();
+        }
+      }
+    )
+    .subscribe((status) => {
+      if(status === "CHANNEL_ERROR"){
+        console.error("Erè koneksyon Realtime Like LIVE.");
+      }
+    });
+
+  // Chaje kantite Like ki deja egziste
+  const {data, error} = await db
+    .from("live_like_counts")
+    .select("total_likes")
+    .eq("room_name", roomName)
+    .maybeSingle();
+
+  if(error){
+    console.error("Erè chajman Like LIVE:", error);
+  } else {
+    liveLikeCount = Number(data?.total_likes || 0);
+    renderLiveLikeCount();
+  }
+}
+/* VOYE YON LIKE NAN SUPABASE */
+
+async function sendLiveLike(){
+  if(!db || !currentLiveRoomName || !konekteLiveRoom){
+    return;
+  }
+
+  const now = Date.now();
+
+  if(now - liveLikeLastTapAt < 260){
+    return;
+  }
+
+  liveLikeLastTapAt = now;
+
+  const {data, error} = await db.rpc("add_live_like", {
+    p_room_name: currentLiveRoomName
+  });
+
+  if(error){
+    console.warn("Like LIVE pa anrejistre:", error.message);
+    return;
+  }
+
+  if(data !== null && data !== undefined){
+    liveLikeCount = Number(data);
+    renderLiveLikeCount();
+  }
+}
+/* ANIMASYON TI KE LIVE */
+function showLiveFloatingHeart(event){
+  const overlay = document.getElementById("liveLikeOverlay");
+
+  if(!overlay) return;
+
+  const heart = document.createElement("span");
+  heart.className = "live-floating-heart";
+  heart.textContent = "❤️";
+
+  const x = event.clientX;
+  const y = event.clientY;
+
+  heart.style.left = x + "px";
+  heart.style.top = y + "px";
+
+  overlay.appendChild(heart);
+
+  setTimeout(() => {
+    heart.remove();
+  }, 1400);
+}
+
+/* AKTIVE KLIK LIKE SOU EKRAN LIVE */
+function setupLiveLikeTap(){
+  const container = document.getElementById("liveVideoContainer");
+
+  if(!container || container.dataset.liveLikeBound === "true"){
+    return;
+  }
+
+  container.dataset.liveLikeBound = "true";
+
+  container.addEventListener("click", (event) => {
+    if(!konekteLiveRoom || !currentLiveRoomName){
+      return;
+    }
+
+    showLiveFloatingHeart(event);
+    sendLiveLike();
+  });
+}
+/* NAVIGASYON */
+function show(section){
+  document.querySelectorAll("main section").forEach(s=>s.classList.remove("active"));
+  el(section)?.classList.add("active");
+
+  document.querySelectorAll("nav button").forEach(b=>{
+    b.classList.toggle("active",b.dataset.section===section);
+  });
+
+  if(section==="videos")loadVideos();
+
+  if(section==="community"){
+    loadPosts();
+    loadMembers();
+    loadGroups();
+  }
+
+  if(section==="profile"&&currentUser)loadFollowStats();
+
+if(section==="live") loadPublicLives();
+}
+
+/* KESYON JOUNEN AN */
+function vote(answer){
+  setMessage("voteResult","Mèsi paske ou patisipe! Repons ou: "+answer);
+}
+
+/* KONEKSYON AK ENSKRIPSYON */
+function setAuthMode(){
+  authMode=authMode==="register"?"login":"register";
+  el("authTitle").textContent=authMode==="register"?"Kreye kont ou":"Konekte sou kont ou";
+  el("authSubmit").textContent=authMode==="register"?"Kreye kont":"Konekte";
+  el("registerFields").classList.toggle("hidden",authMode==="login");
+  setMessage("authMessage","");
+}
+
+async function handleAuth(){
+  if(!db)return setMessage("authMessage","Sèvis koneksyon an pa chaje.");
+
+  const email=el("authEmail").value.trim();
+  const password=el("authPassword").value;
+  const name=el("authName").value.trim();
+
+  if(!email||!password)return setMessage("authMessage","Tanpri antre imel ak modpas ou.");
+  if(password.length<6)return setMessage("authMessage","Modpas la dwe gen omwen 6 karaktè.");
+
+  setMessage("authMessage","Tanpri tann...");
+
+  try{
+    let result;
+    if(authMode==="register"){
+      if(!name)return setMessage("authMessage","Tanpri antre non ou.");
+      result=await db.auth.signUp({email,password,options:{data:{full_name:name}}});
+    }else{
+      result=await db.auth.signInWithPassword({email,password});
+    }
+
+    if(result.error)return setMessage("authMessage","Erè: "+result.error.message);
+
+    if(authMode==="register"&&!result.data.session){
+      setMessage("authMessage","Kont lan kreye. Verifye imel ou pou konfime kont lan.");
+    }else{
+      currentUser=result.data.user;
+      await showUser();
+    }
+  }catch(error){
+    setMessage("authMessage","Erè koneksyon: "+error.message);
+  }
+}
+
+/* REKIPERASYON MODPAS */
+async function sendPasswordReset(){
+  if(!db)return setMessage("authMessage","Sèvis koneksyon an pa disponib.");
+  const email=el("authEmail").value.trim();
+  if(!email)return setMessage("authMessage","Antre imel ou an premye.");
+
+  const {error}=await db.auth.resetPasswordForEmail(email,{
+    redirectTo:location.origin+location.pathname+"?reset=1"
+  });
+
+  setMessage("authMessage",error?"Erè: "+error.message:"Nou voye yon lyen pou chanje modpas ou. Verifye imel ou.");
+}
+
+async function updateRecoveredPassword(){
+  const password=el("newPassword").value;
+  if(!password||password.length<6)return alert("Modpas la dwe gen omwen 6 karaktè.");
+
+  const {error}=await db.auth.updateUser({password});
+  if(error)return alert("Erè: "+error.message);
+
+  alert("Nouvo modpas ou anrejistre.");
+  history.replaceState({},document.title,location.pathname);
+  el("resetBox").classList.add("hidden");
+}
+
+/* CHAJMAN ITILIZATÈ */
+async function showUser(){
+  if(!currentUser)return;
+
+  el("authBox").classList.add("hidden");
+  el("profileBox").classList.remove("hidden");
+  el("welcomeUser").textContent="Byenveni, "+(currentUser.user_metadata?.full_name||currentUser.email);
+  el("profileEmail").textContent="Imel: "+currentUser.email;
+
+  await loadProfile();
+  await loadNotifications();
+  await loadFollowStats();
+
+  if(notificationRefreshTimer)clearInterval(notificationRefreshTimer);
+  notificationRefreshTimer=setInterval(loadNotifications,20000);
+}
+
+/* PWOFIL AK WÒL ADMIN */
+/* TELECHAJE FOTO PWOFIL */
+async function uploadProfileImage(file,bucket){
+  if(!file)return null;
+  if(!file.type.startsWith("image/"))throw new Error("Chwazi yon fichye imaj.");
+
+  const ext=(file.name.split(".").pop()||"jpg").toLowerCase();
+  const path=currentUser.id+"/"+Date.now()+"."+ext;
+
+  const {error}=await db.storage.from(bucket).upload(path,file,{
+    upsert:true,contentType:file.type
+  });
+  if(error)throw error;
+
+  const {data}=db.storage.from(bucket).getPublicUrl(path);
+  return data.publicUrl;
+}
+
+/* SOVE PWOFIL */
+/* PIBLIKASYON */
+async function publish(){
+  if(!currentUser)return alert("Tanpri konekte pou w pibliye.");
+  const content=el("postInput").value.trim();
+  if(!content)return alert("Ekri yon mesaj anvan ou pibliye.");
+
+  const {error}=await db.from("posts").insert({user_id:currentUser.id,content});
+  if(error)return alert("Erè piblikasyon: "+error.message);
+
+  el("postInput").value="";
+  await loadPosts();
+}
+
+/* SISTÈM GWOU P KONEKTE */
+
+/* Kreye yon gwoup piblik epi ajoute kreyatè a kòm admin. */
+async function createGroup(){
+  if(!currentUser)return alert("Konekte pou w kreye yon gwoup.");
+
+  const name=el("groupName").value.trim();
+  const description=el("groupDescription").value.trim();
+
+  if(!name)return alert("Tanpri antre non gwoup la.");
+
+  const button=el("createGroupButton");
+  button.disabled=true;
+  button.textContent="Ap kreye...";
+
+  try{
+    const {data:group,error}=await db.from("groups").insert({
+      name,
+      description,
+      creator_id:currentUser.id,
+      is_private:false
+    }).select("id,name").single();
+
+    if(error)throw error;
+
+    const {error:memberError}=await db.from("group_members").insert({
+      group_id:group.id,
+      user_id:currentUser.id,
+      role:"admin"
+    });
+
+    if(memberError){
+      alert("Gwoup la kreye, men ajoute w kòm manm pa reyisi: "+memberError.message);
+      await loadGroups();
+      return;
+    }
+
+    el("groupName").value="";
+    el("groupDescription").value="";
+    alert("Gwoup ou a kreye avèk siksè! Ou se administratè gwoup la.");
+    await loadGroups();
+  }catch(error){
+    alert("Erè pandan kreyasyon gwoup la: "+error.message);
+  }finally{
+    button.disabled=false;
+    button.textContent="➕ Kreye gwoup";
+  }
+}
+
+/* Chaje gwoup piblik yo. */
+async function loadGroups(){
+  const target=el("groupsList");
+  if(!target||!db)return;
+
+  if(!currentUser){
+    target.innerHTML='<p class="muted">Konekte pou w wè epi antre nan gwoup yo.</p>';
+    return;
+  }
+
+  target.innerHTML='<p class="muted">Ap chaje gwoup yo...</p>';
+
+  const {data:groups,error}=await db.from("groups")
+    .select("id,name,description,creator_id,created_at,is_private")
+    .eq("is_private",false)
+    .order("created_at",{ascending:false})
+    .limit(50);
+
+  if(error){
+    target.textContent="Erè chajman gwoup yo: "+error.message;
+    return;
+  }
+
+  if(!groups?.length){
+    target.innerHTML='<p class="muted">Pa gen gwoup piblik pou kounye a. Ou ka kreye premye gwoup la!</p>';
+    return;
+  }
+
+  const {data:members,error:memberError}=await db.from("group_members")
+    .select("group_id,user_id")
+    .eq("user_id",currentUser.id);
+
+  if(memberError){
+    target.textContent="Erè chajman manm gwoup yo: "+memberError.message;
+    return;
+  }
+
+  const myGroupIds=new Set((members||[]).map(m=>m.group_id));
+  target.innerHTML="";
+
+  groups.forEach(group=>{
+    const isMember=myGroupIds.has(group.id);
+    const card=document.createElement("div");
+    card.className="group-card";
+
+    const title=document.createElement("h3");
+    title.textContent="👥 "+group.name;
+
+    const description=document.createElement("p");
+    description.className="muted";
+    description.textContent=group.description||"Pa gen deskripsyon pou gwoup sa a.";
+
+    const status=document.createElement("p");
+    status.className="muted";
+    status.textContent=isMember?"✅ Ou deja manm gwoup sa a.":"Gwoup piblik";
+
+    const action=document.createElement("button");
+    action.textContent=isMember?"💬 Louvri gwoup la":"➕ Antre nan gwoup";
+    action.className=isMember?"secondary":"";
+    action.onclick=()=>isMember
+      ?openGroupChat(group.id,group.name)
+      :joinGroup(group.id);
+
+    card.append(title,description,status,action);
+    target.append(card);
+  });
+}
+
+/* Antre nan yon gwoup. */
+async function joinGroup(groupId){
+  if(!currentUser)return alert("Konekte pou w antre nan gwoup.");
+
+  const {error}=await db.from("group_members").insert({
+    group_id:groupId,
+    user_id:currentUser.id,
+    role:"member"
+  });
+
+  if(error){
+    if(error.code==="23505"){
+      alert("Ou deja manm gwoup sa a.");
+    }else{
+      alert("Erè pandan ou ap antre nan gwoup la: "+error.message);
+    }
+    await loadGroups();
+    return;
+  }
+
+  alert("Ou antre nan gwoup la avèk siksè!");
+  await loadGroups();
+}
+
+/* Louvri konvèsasyon gwoup la. */
+async function openGroupChat(groupId,groupName){
+  if(!currentUser)return alert("Konekte pou w ouvri gwoup la.");
+
+  const {data:membership,error}=await db.from("group_members")
+    .select("id")
+    .eq("group_id",groupId)
+    .eq("user_id",currentUser.id)
+    .maybeSingle();
+
+  if(error||!membership){
+    return alert("Ou dwe manm gwoup sa a pou w li mesaj li yo.");
+  }
+
+  currentGroup={id:groupId,name:groupName};
+  el("groupChatTitle").textContent="👥 "+groupName;
+  el("groupChatPanel").classList.remove("hidden");
+  setMessage("groupChatStatus","Ap ouvri konvèsasyon an...");
+
+  if(groupChatRefreshTimer)clearInterval(groupChatRefreshTimer);
+
+  await loadGroupMessages();
+
+  groupChatRefreshTimer=setInterval(()=>{
+    if(currentGroup&&!groupChatLoading)loadGroupMessages();
+  },5000);
+
+  el("groupChatPanel").scrollIntoView({behavior:"smooth",block:"center"});
+}
+
+/* Chaje mesaj gwoup yo ak non moun ki voye yo. */
+async function loadGroupMessages(){
+  if(!currentUser||!currentGroup||groupChatLoading)return;
+
+  groupChatLoading=true;
+
+  try{
+    const groupId=currentGroup.id;
+
+    const {data:messages,error}=await db.from("group_messages")
+      .select("id,group_id,user_id,content,created_at")
+      .eq("group_id",groupId)
+      .order("created_at",{ascending:true})
+      .limit(200);
+
+    if(error){
+      setMessage("groupChatStatus","Erè mesaj gwoup: "+error.message);
+      return;
+    }
+
+    const userIds=[...new Set((messages||[]).map(m=>m.user_id))];
+    let profileMap={};
+
+    if(userIds.length){
+      const {data:profiles,error:profileError}=await db.from("profiles")
+        .select("id,full_name,username")
+        .in("id",userIds);
+
+      if(profileError){
+        setMessage("groupChatStatus","Mesaj yo chaje, men non manm yo pa disponib.");
+      }else{
+        profileMap=Object.fromEntries((profiles||[]).map(p=>[p.id,p]));
+      }
+    }
+
+    const box=el("groupChatMessages");
+    box.innerHTML="";
+
+    (messages||[]).forEach(message=>{
+      const bubble=document.createElement("div");
+      bubble.className="chat-bubble "+
+        (message.user_id===currentUser.id?"chat-mine":"chat-theirs");
+
+      const person=profileMap[message.user_id]||{};
+      const name=document.createElement("strong");
+      name.textContent=message.user_id===currentUser.id
+        ?"Ou"
+        :(person.full_name||person.username||"Manm");
+
+      const content=document.createElement("div");
+      content.textContent=message.content;
+
+      const time=document.createElement("small");
+      time.className="chat-time";
+      time.textContent=new Date(message.created_at).toLocaleString();
+
+      bubble.append(name,content,time);
+      box.append(bubble);
+    });
+
+    if(!messages?.length){
+      box.innerHTML='<p class="muted">Pa gen mesaj ankò. Kòmanse konvèsasyon gwoup la!</p>';
+    }
+
+    box.scrollTop=box.scrollHeight;
+    setMessage("groupChatStatus","Mesaj yo rafrechi otomatikman pandan gwoup la ouvè.");
+  }catch(error){
+    setMessage("groupChatStatus","Erè: "+error.message);
+  }finally{
+    groupChatLoading=false;
+  }
+}
+
+/* Voye mesaj nan gwoup la. */
+async function sendGroupMessage(){
+  if(!currentUser||!currentGroup)return alert("Ouvri yon gwoup anvan ou voye mesaj.");
+
+  const input=el("groupChatInput");
+  const content=input.value.trim();
+  if(!content)return;
+
+  const button=el("sendGroupChatButton");
+  button.disabled=true;
+
+  try{
+    const {error}=await db.from("group_messages").insert({
+      group_id:currentGroup.id,
+      user_id:currentUser.id,
+      content
+    });
+
+    if(error)throw error;
+
+    input.value="";
+    setMessage("groupChatStatus","Mesaj ou a voye avèk siksè.");
+    await loadGroupMessages();
+  }catch(error){
+    setMessage("groupChatStatus","Erè voye mesaj: "+error.message);
+  }finally{
+    button.disabled=false;
+  }
+}
+
+/* Fèmen konvèsasyon gwoup la. */
+function closeGroupChat(){
+  currentGroup=null;
+
+  if(groupChatRefreshTimer){
+    clearInterval(groupChatRefreshTimer);
+    groupChatRefreshTimer=null;
+  }
+
+  el("groupChatPanel").classList.add("hidden");
+  el("groupChatMessages").innerHTML="";
+  setMessage("groupChatStatus","");
+}
+
+el("groupChatInput").addEventListener("keydown",event=>{
+  if(event.key==="Enter"){
+    event.preventDefault();
+    sendGroupMessage();
+  }
+});
+
+/* CHAJMAN PIBLIKASYON, LIKE AK KÒMANTÈ */
+/* LIKE */
+async function toggleLike(postId){
+  if(!currentUser)return alert("Konekte pou w renmen yon piblikasyon.");
+
+  const {data:existing,error}=await db.from("likes")
+    .select("id").eq("post_id",postId).eq("user_id",currentUser.id).maybeSingle();
+
+  if(error)return alert(error.message);
+
+  const result=existing
+    ?await db.from("likes").delete().eq("id",existing.id)
+    :await db.from("likes").insert({post_id:postId,user_id:currentUser.id});
+
+  if(result.error){
+    if(result.error.message.includes("Entèraksyon sa a pa otorize akoz blokaj")){
+      return alert("🚫 Ou pa kapab renmen piblikasyon moun sa a akoz yon blokaj.");
+    }
+    return alert("Erè: "+result.error.message);
+  }
+
+  await loadPosts();
+}
+
+/* KÒMANTÈ */
+async function addComment(postId,content){
+  if(!currentUser)return alert("Konekte pou w kòmante.");
+  content=content.trim();
+  if(!content)return alert("Ekri kòmantè a anvan.");
+
+  const {error}=await db.from("comments").insert({
+    post_id:postId,user_id:currentUser.id,content
+  });
+
+  if(error){
+    if(error.message.includes("Entèraksyon sa a pa otorize akoz blokaj")){
+      return alert("🚫 Ou pa kapab kòmante sou piblikasyon moun sa a akoz yon blokaj.");
+    }
+    return alert("Erè kòmantè: "+error.message);
+  }
+  await loadPosts();
+}
+
+/* PATAJ */
+async function sharePost(post){
+  const url=location.origin+location.pathname+"#community";
+  const data={
+    title:"KONEKTE – Vwa Mond lan",
+    text:post.content+"\n\nPataje sou KONEKTE 🌍",
+    url
+  };
+
+  try{
+    if(navigator.share)await navigator.share(data);
+    else if(navigator.clipboard){
+      await navigator.clipboard.writeText(data.text+"\n"+url);
+      alert("Piblikasyon an kopye.");
+    }else alert(url);
+  }catch(error){
+    if(error.name!=="AbortError")alert("Pataj pa disponib sou aparèy sa a.");
+  }
+}
+
+/* DEKOUVRI MANM YO */
+let allKonekteMembers = [];
+
+function searchMembers(){
+  const input = el("memberSearch");
+  const query = (input?.value || "").trim().toLowerCase();
+
+  const filtered = allKonekteMembers.filter(p =>
+    (p.full_name || "").toLowerCase().includes(query) ||
+    (p.username || "").toLowerCase().includes(query)
+  );
+
+  renderMembers(filtered);
+}
+
+function renderMembers(profiles){
+  const target = el("membersList");
+  target.innerHTML = "";
+
+  if(!profiles.length){
+    target.innerHTML =
+      '<p class="muted">Pa gen manm ki koresponn ak rechèch sa a.</p>';
+    return;
+  }
+
+  profiles.forEach(profile => {
+    const card = document.createElement("div");
+    card.className = "card member";
+
+    const img = document.createElement("img");
+    img.className = "avatar";
+    img.src = avatarURL(profile.avatar_url);
+
+    const info = document.createElement("div");
+    info.className = "member-info";
+
+    const title = document.createElement("strong");
+    title.textContent = profile.full_name || "Manm KONEKTE";
+
+    const username = document.createElement("small");
+    username.textContent = profile.username
+      ? "@" + profile.username
+      : "Pa gen username";
+
+    info.append(title, username);
+
+    const view = document.createElement("button");
+    view.className = "secondary";
+    view.textContent = "Gade pwofil";
+    view.onclick = () => viewMemberProfile(profile.id);
+
+    card.append(img, info, view);
+
+    if(currentUser){
+      const follow = document.createElement("button");
+      follow.textContent = profile.isFollowing ? "Ap swiv" : "Swiv";
+      follow.className = profile.isFollowing ? "secondary" : "";
+      follow.onclick = () => toggleFollow(profile.id);
+      card.append(follow);
+    }
+
+    target.append(card);
+  });
+}
+
+async function loadMembers(){
+  if(!db)return;
+
+  const target = el("membersList");
+  target.innerHTML = '<p class="muted">Ap chèche manm yo...</p>';
+
+  try{
+    const {data:profiles,error} = await db.from("profiles")
+      .select("id,full_name,username,bio,avatar_url")
+      .order("created_at",{ascending:false})
+      .limit(100);
+
+    if(error)throw error;
+
+    let visible = (profiles || []).filter(
+      p => p.id !== currentUser?.id
+    );
+
+    if(currentUser){
+      const [myBlocks,blocksAgainstMe] = await Promise.all([
+        db.from("user_blocks")
+          .select("blocked_id")
+          .eq("blocker_id",currentUser.id),
+
+        db.from("user_blocks")
+          .select("blocker_id")
+          .eq("blocked_id",currentUser.id)
+      ]);
+
+      if(myBlocks.error)throw myBlocks.error;
+      if(blocksAgainstMe.error)throw blocksAgainstMe.error;
+
+      const blockedIds = new Set([
+        ...(myBlocks.data || []).map(b => b.blocked_id),
+        ...(blocksAgainstMe.data || []).map(b => b.blocker_id)
+      ]);
+
+      visible = visible.filter(p => !blockedIds.has(p.id));
+    }
+
+    const ids = visible.map(p => p.id);
+
+    const [followersResult,followingResult] = await Promise.all([
+      db.from("follows")
+        .select("follower_id,following_id")
+        .in("following_id",ids),
+
+      db.from("follows")
+        .select("follower_id,following_id")
+        .in("follower_id",ids)
+    ]);
+
+    if(followersResult.error)throw followersResult.error;
+    if(followingResult.error)throw followingResult.error;
+
+    const relations = [
+      ...(followersResult.data || []),
+      ...(followingResult.data || [])
+    ];
+
+    allKonekteMembers = visible.map(profile => ({
+      ...profile,
+      followers: relations.filter(
+        f => f.following_id === profile.id
+      ).length,
+      following: relations.filter(
+        f => f.follower_id === profile.id
+      ).length,
+      isFollowing: relations.some(
+        f => f.follower_id === currentUser?.id &&
+             f.following_id === profile.id
+      )
+    }));
+
+    searchMembers();
+
+  }catch(error){
+    target.textContent = "Erè rechèch manm yo: " + error.message;
+  }
+}
+
+/* PWOFIL YON LÒT MANM */
+async function viewMemberProfile(memberId){
+  show("community");
+  const panel=el("memberProfileView");
+  panel.classList.remove("hidden");
+  panel.innerHTML="<p>Ap chaje pwofil la...</p>";
+
+  const {data:p,error}=await db.from("profiles").select("*").eq("id",memberId).maybeSingle();
+  if(error||!p){
+    panel.innerHTML="<p>Pwofil sa a pa disponib.</p>";
+    return;
+  }
+
+  if(currentUser&&memberId===currentUser.id){
+    panel.innerHTML="<p>Sa se pwòp pwofil ou.</p>";
+    return;
+  }
+
+  const [{count:followers},{count:following},{data:relation},{data:myBlock}]=await Promise.all([
+    db.from("follows").select("*",{count:"exact",head:true}).eq("following_id",memberId),
+    db.from("follows").select("*",{count:"exact",head:true}).eq("follower_id",memberId),
+    currentUser?db.from("follows").select("id").eq("follower_id",currentUser.id).eq("following_id",memberId).maybeSingle():Promise.resolve({data:null}),
+    currentUser?db.from("user_blocks").select("id").eq("blocker_id",currentUser.id).eq("blocked_id",memberId).maybeSingle():Promise.resolve({data:null})
+  ]);
+
+  const isFollowing=!!relation;
+  const isBlocked=!!myBlock;
+
+  panel.innerHTML=`
+    <button type="button" class="secondary" onclick="el('memberProfileView').classList.add('hidden')">← Fèmen pwofil</button>
+    <img class="cover" src="${escapeHTML(p.cover_url||"https://placehold.co/700x180/20294B/55D9F5?text=KONEKTE")}" alt="Kouvèti">
+    <div class="row" style="margin-top:10px">
+      <img class="avatar" style="width:75px;height:75px" src="${escapeHTML(avatarURL(p.avatar_url))}" alt="Avatar">
+      <div><strong>${escapeHTML(p.full_name||"Manm KONEKTE")}</strong><p class="muted">@${escapeHTML(p.username||"manm")}</p></div>
+    </div>
+    <p>${escapeHTML(p.bio||"Manm kominote KONEKTE.")}</p>
+    <div class="stats">
+      <div><strong>${followers||0}</strong><small>Abòne</small></div>
+      <div><strong>${following||0}</strong><small>Ap swiv</small></div>
+    </div>
+    ${currentUser?(
+      isBlocked
+      ?`<p>🚫 Ou bloke manm sa a.</p><button type="button" class="secondary" onclick="unblockUser('${p.id}')">Debloke manm sa a</button>`
+      :`<div class="row">
+          <button type="button" id="memberFollowButton" class="${isFollowing?"secondary":""}" onclick="toggleFollow('${p.id}')">${isFollowing?"Ap swiv":"Swiv"}</button>
+          <button type="button" onclick="openPrivateChat('${p.id}')">💬 Voye mesaj prive</button>
+        </div>
+        <div class="row">
+          <button type="button" class="secondary" onclick="blockUser('${p.id}')">🚫 Bloke</button>
+          <button type="button" class="secondary" onclick="reportUser('${p.id}')">⚠️ Rapòte</button>
+        </div>`
+    ):"<p class='muted'>Konekte pou swiv oswa voye mesaj.</p>"}
+  `;
+}
+
+/* BLOKE YON MANM */
+async function blockUser(memberId){
+  if(!currentUser)return alert("Tanpri konekte anvan.");
+  if(!confirm("Èske ou vle bloke manm sa a?"))return;
+
+  const {error}=await db.from("user_blocks").insert({
+    blocker_id:currentUser.id,blocked_id:memberId
+  });
+  if(error)return alert("Erè: "+error.message);
+
+  if(currentChatUser&&currentChatUser.id===memberId)closePrivateChat();
+
+  alert("Ou bloke manm sa a avèk siksè.");
+  await viewMemberProfile(memberId);
+  await loadBlockedUsers();
+  await loadMembers();
+}
+
+/* DEBLOKE YON MANM */
+async function unblockUser(memberId){
+  if(!currentUser)return;
+  const {error}=await db.from("user_blocks").delete()
+    .eq("blocker_id",currentUser.id).eq("blocked_id",memberId);
+
+  if(error)return alert("Erè: "+error.message);
+  alert("Ou debloke manm sa a.");
+  await viewMemberProfile(memberId);
+  await loadBlockedUsers();
+  await loadMembers();
+}
+
+/* MONTRE MOUN MWEN BLOKE YO */
+async function loadBlockedUsers(){
+  if(!currentUser)return alert("Tanpri konekte.");
+  const panel=el("blockedUsersList");
+  panel.innerHTML="<p>Ap chaje...</p>";
+
+  const {data:blocks,error}=await db.from("user_blocks")
+    .select("blocked_id").eq("blocker_id",currentUser.id);
+
+  if(error){
+    panel.innerHTML="<p>Erè: "+escapeHTML(error.message)+"</p>";
+    return;
+  }
+
+  if(!blocks||!blocks.length){
+    panel.innerHTML="<p>Ou poko bloke okenn manm.</p>";
+    return;
+  }
+
+  const ids=blocks.map(b=>b.blocked_id);
+  const {data:people,error:profileError}=await db.from("profiles")
+    .select("id,full_name,username").in("id",ids);
+
+  if(profileError){
+    panel.innerHTML="<p>Erè: "+escapeHTML(profileError.message)+"</p>";
+    return;
+  }
+
+  panel.innerHTML=(people||[]).map(p=>`
+    <div class="row">
+      <span>${escapeHTML(p.full_name||p.username||"Manm KONEKTE")}</span>
+      <button type="button" class="secondary" onclick="unblockUser('${p.id}')">Debloke</button>
+    </div>
+  `).join("");
+}
+
+/* RAPÒTE YON MANM */
+async function reportUser(memberId){
+  if(!currentUser)return alert("Tanpri konekte.");
+  const reason=prompt("Poukisa ou vle rapòte manm sa a?");
+  if(!reason||!reason.trim())return;
+
+  const {error}=await db.from("reports").insert({
+    reporter_id:currentUser.id,
+    reported_user_id:memberId,
+    report_type:"profile",
+    reason:reason.trim()
+  });
+
+  if(error)return alert("Erè: "+error.message);
+  alert("Mèsi. Rapò ou a voye avèk siksè.");
+}
+
+/* PANÈL ADMINISTRATE */
+async function loadAdminReports(){
+  if(!currentUser||currentProfile?.role!=="admin")return;
+  const box=el("adminReportsList");
+  if(!box)return;
+
+  box.innerHTML='<p class="muted">Ap chaje rapò yo...</p>';
+
+  const {data:reports,error}=await db.from("reports")
+    .select("id,reporter_id,reported_user_id,report_type,reason,details,created_at,status")
+    .order("created_at",{ascending:false});
+
+  if(error){
+    box.textContent="Erè chajman rapò yo: "+error.message;
+    return;
+  }
+
+  if(!reports||!reports.length){
+    box.innerHTML='<p class="muted">Pa gen rapò pou kounye a.</p>';
+    return;
+  }
+
+  const ids=[...new Set(reports.flatMap(r=>[r.reporter_id,r.reported_user_id]).filter(Boolean))];
+  const {data:profiles,error:profileError}=await db.from("profiles")
+    .select("id,full_name,username").in("id",ids);
+
+  if(profileError){
+    box.textContent="Erè chajman pwofil: "+profileError.message;
+    return;
+  }
+
+  const profileMap=Object.fromEntries((profiles||[]).map(p=>[p.id,p]));
+  box.innerHTML="";
+
+  reports.forEach(report=>{
+    const reporter=profileMap[report.reporter_id]||{};
+    const reported=profileMap[report.reported_user_id]||{};
+    const card=document.createElement("div");
+    card.className="admin-report";
+
+    const title=document.createElement("h3");
+    title.textContent="⚠️ Rapò sou "+(reported.full_name||reported.username||"Manm");
+
+    const from=document.createElement("p");
+    from.textContent="Rapòte pa: "+(reporter.full_name||reporter.username||"Manm");
+
+    const reason=document.createElement("p");
+    reason.textContent="Rezon: "+(report.reason||"Pa gen rezon bay.");
+
+    const type=document.createElement("p");
+    type.textContent="Kalite rapò: "+(report.report_type||"Pa presize");
+
+    const date=document.createElement("p");
+    date.className="muted";
+    date.textContent="Dat: "+(report.created_at?new Date(report.created_at).toLocaleString():"Pa disponib");
+
+    const status=document.createElement("p");
+    const isResolved=report.status==="resolved";
+    status.className=isResolved?"status-resolved":"status-pending";
+    status.textContent="Estati: "+(isResolved?"Rezoud":"An atant");
+
+    card.append(title,from,reason,type,date,status);
+
+    if(report.details){
+      const details=document.createElement("p");
+      details.textContent="Detay: "+report.details;
+      card.append(details);
+    }
+
+    if(!isResolved){
+      const button=document.createElement("button");
+      button.textContent="✅ Make rapò a rezoud";
+      button.onclick=()=>resolveReport(report.id);
+      card.append(button);
+    }else{
+      const done=document.createElement("p");
+      done.className="muted";
+      done.textContent="✅ Rapò sa a deja rezoud.";
+      card.append(done);
+    }
+    box.append(card);
+  });
+}
+
+/* MAKE YON RAPÒ REZOUD */
+async function resolveReport(reportId){
+  if(!currentUser||currentProfile?.role!=="admin")return alert("Ou pa gen otorizasyon.");
+  if(!confirm("Èske ou vle make rapò sa a kòm rezoud?"))return;
+
+  const {error}=await db.from("reports").update({status:"resolved"}).eq("id",reportId);
+  if(error)return alert("Erè pandan chanjman estati rapò a: "+error.message);
+
+  alert("Rapò a make kòm rezoud avèk siksè.");
+  await loadAdminReports();
+}
+
+/* SWIV AK DE-SWIV */
+async function toggleFollow(memberId){
+  if(!currentUser)return alert("Konekte pou w swiv manm yo.");
+  if(memberId===currentUser.id)return;
+
+  const {data:existing,error}=await db.from("follows")
+    .select("id").eq("follower_id",currentUser.id)
+    .eq("following_id",memberId).maybeSingle();
+
+  if(error)return alert(error.message);
+
+  const result=existing
+    ?await db.from("follows").delete().eq("id",existing.id)
+    :await db.from("follows").insert({follower_id:currentUser.id,following_id:memberId});
+
+  if(result.error)return alert("Erè: "+result.error.message);
+
+  await loadMembers();
+  await loadFollowStats();
+
+  if(!el("memberProfileView").classList.contains("hidden")){
+    await viewMemberProfile(memberId);
+  }
+  await loadNotifications();
+}
+
+/* ESTATISTIK ABÒNMAN */
+async function loadFollowStats(){
+  if(!currentUser)return;
+
+  const [{count:a},{count:b}]=await Promise.all([
+    db.from("follows").select("*",{count:"exact",head:true}).eq("following_id",currentUser.id),
+    db.from("follows").select("*",{count:"exact",head:true}).eq("follower_id",currentUser.id)
+  ]);
+
+  el("followerCount").textContent=a||0;
+  el("followingCount").textContent=b||0;
+}
+
+/* LIS ABÒNMAN YO */
+async function loadFollowList(type){
+  if(!currentUser)return;
+  const box=el("followList");
+  box.classList.remove("hidden");
+  box.innerHTML="<p>Ap chaje lis la...</p>";
+
+  const column=type==="followers"?"following_id":"follower_id";
+  const other=type==="followers"?"follower_id":"following_id";
+
+  const {data:relations,error}=await db.from("follows")
+    .select(other).eq(column,currentUser.id);
+
+  if(error){box.textContent=error.message;return;}
+
+  const ids=(relations||[]).map(r=>r[other]);
+  if(!ids.length){
+    box.innerHTML="<p class='muted'>Lis sa a vid.</p>";
+    return;
+  }
+
+  const {data:profiles,error:profileError}=await db.from("profiles")
+    .select("id,full_name,username,avatar_url").in("id",ids);
+
+  if(profileError){box.textContent=profileError.message;return;}
+
+  box.innerHTML="<h3>"+(type==="followers"?"Moun k ap swiv mwen":"Moun mwen ap swiv")+"</h3>";
+
+  (profiles||[]).forEach(p=>{
+    const line=document.createElement("div");
+    line.className="member";
+
+    const img=document.createElement("img");
+    img.className="avatar";
+    img.src=avatarURL(p.avatar_url);
+
+    const name=document.createElement("strong");
+    name.textContent=p.full_name||p.username||"Manm";
+
+    const btn=document.createElement("button");
+    btn.className="secondary";
+    btn.textContent="Gade pwofil";
+    btn.onclick=()=>viewMemberProfile(p.id);
+
+    line.append(img,name,btn);
+    box.append(line);
+  });
+}
+
+/* NOTIFIKASYON */
+async function loadNotifications(){
+  if(!currentUser)return;
+
+  const {data,error}=await db.from("notifications")
+    .select("id,recipient_id,actor_id,message,created_at,is_read,post_id,type")
+    .eq("recipient_id",currentUser.id)
+    .order("created_at",{ascending:false}).limit(30);
+
+  if(error){
+    setMessage("notificationList","Erè: "+error.message);
+    return;
+  }
+
+  const unread=(data||[]).filter(n=>!n.is_read).length;
+  el("notificationCount").textContent=unread;
+  const box=el("notificationList");
+
+  if(!data?.length){
+    box.innerHTML='<p class="muted">Pa gen notifikasyon.</p>';
+    return;
+  }
+
+  box.innerHTML="";
+  data.forEach(n=>{
+    const item=document.createElement("div");
+    item.className="notification"+(!n.is_read?" unread":"");
+    item.textContent=n.message+" · "+new Date(n.created_at).toLocaleString();
+    item.onclick=()=>openNotification(n);
+    box.append(item);
+  });
+}
+
+function toggleNotifications(){
+  el("notificationPanel").classList.toggle("hidden");
+  if(!el("notificationPanel").classList.contains("hidden"))loadNotifications();
+}
+
+async function openNotification(n){
+  if(!n.is_read){
+    await db.from("notifications").update({is_read:true})
+      .eq("id",n.id).eq("recipient_id",currentUser.id);
+  }
+
+  el("notificationPanel").classList.add("hidden");
+  if(n.type==="follow"&&n.actor_id)await viewMemberProfile(n.actor_id);
+  else show("community");
+
+  await loadNotifications();
+}
+
+/* MESAJ PRIVE */
+async function openPrivateChat(memberId){
+  if(!currentUser)return alert("Konekte pou w voye mesaj prive.");
+  if(memberId===currentUser.id)return alert("Ou pa ka voye mesaj bay tèt ou.");
+
+  const {data:myBlock,error:blockError}=await db.from("user_blocks")
+    .select("id").eq("blocker_id",currentUser.id)
+    .eq("blocked_id",memberId).maybeSingle();
+
+  if(blockError)return alert("Erè verifikasyon sekirite: "+blockError.message);
+  if(myBlock)return alert("Ou bloke manm sa a. Debloke li anvan ou voye mesaj.");
+
+  const {data:person,error}=await db.from("profiles")
+    .select("id,full_name,username").eq("id",memberId).maybeSingle();
+
+  if(error||!person)return alert("Nou pa jwenn pwofil moun sa a.");
+
+  currentChatUser=person;
+  el("chatTitle").textContent="💬 "+(person.full_name||person.username||"Mesaj prive");
+  el("privateChatPanel").classList.remove("hidden");
+  el("chatInput").value="";
+
+  await loadPrivateMessages();
+  if(chatRefreshTimer)clearInterval(chatRefreshTimer);
+
+  chatRefreshTimer=setInterval(()=>{
+    if(currentChatUser&&!chatLoading)loadPrivateMessages();
+  },5000);
+
+  el("privateChatPanel").scrollIntoView({behavior:"smooth",block:"center"});
+}
+
+/* CHAJMAN MESAJ PRIVE YO */
+/* VOYE MESAJ PRIVE */
+async function sendPrivateMessage(){
+  if(!currentUser||!currentChatUser)return;
+  const input=el("chatInput");
+  const content=input.value.trim();
+  if(!content)return;
+
+  el("sendChatButton").disabled=true;
+
+  const {error}=await db.from("messages").insert({
+    sender_id:currentUser.id,
+    recipient_id:currentChatUser.id,
+    content
+  });
+
+  el("sendChatButton").disabled=false;
+
+  if(error){
+    if(error.message.includes("Ou pa kapab voye mesaj bay moun sa a.")){
+      setMessage("chatStatus","🚫 Ou pa kapab voye mesaj bay moun sa a.");
+    }else{
+      setMessage("chatStatus","Erè voye mesaj: "+error.message);
+    }
+    return;
+  }
+
+  input.value="";
+  setMessage("chatStatus","Mesaj ou a voye avèk siksè.");
+  await loadPrivateMessages();
+}
+
+/* FÈMEN CHAT PRIVE */
+function closePrivateChat(){
+  currentChatUser=null;
+  if(chatRefreshTimer){
+    clearInterval(chatRefreshTimer);
+    chatRefreshTimer=null;
+  }
+  el("privateChatPanel").classList.add("hidden");
+  setMessage("chatStatus","");
+}
+
+el("chatInput").addEventListener("keydown",event=>{
+  if(event.key==="Enter"){
+    event.preventDefault();
+    sendPrivateMessage();
+  }
+});
+
+  /* DEKONEKTE */
+async function signOut(){
+  // Kite LIVE la anvan nou fèmen sesyon an
+  await leaveKonekteLive();
+
+  // Sispann tout rafrechisman otomatik
+  if(chatRefreshTimer) clearInterval(chatRefreshTimer);
+  if(notificationRefreshTimer) clearInterval(notificationRefreshTimer);
+  if(groupChatRefreshTimer) clearInterval(groupChatRefreshTimer);
+
+  chatRefreshTimer = null;
+  notificationRefreshTimer = null;
+  groupChatRefreshTimer = null;
+
+  currentChatUser = null;
+  currentGroup = null;
+
+  const { error } = await db.auth.signOut();
+
+  if(error){
+    alert(error.message);
+    return;
+  }
+
+  currentUser = null;
+  currentProfile = null;
+
+  el("profileBox").classList.add("hidden");
+  el("authBox").classList.remove("hidden");
+  el("adminPanel").classList.add("hidden");
+  el("groupChatPanel").classList.add("hidden");
+
+  setMessage("authMessage", "Ou dekonekte.");
+  show("home");
+}
+
+/* INISYALIZASYON */
+async function initializeAuth(){
+  if(!db){
+    alert("Supabase pa chaje. Verifye koneksyon entènèt la ak kle Supabase la.");
+    return;
+  }
+
+  if(new URLSearchParams(location.search).get("reset")==="1"){
+    el("resetBox").classList.remove("hidden");
+  }
+
+  const {data:{session},error}=await db.auth.getSession();
+  if(error)console.error("Erè sesyon:",error.message);
+
+  if(session?.user){
+    currentUser=session.user;
+    await showUser();
+  }
+
+  db.auth.onAuthStateChange(async(event,session)=>{
+    if(event==="PASSWORD_RECOVERY"){
+      el("resetBox").classList.remove("hidden");
+      show("profile");
+    }
+
+    if(event==="SIGNED_OUT"){
+      currentUser=null;
+      currentProfile=null;
+
+      if(chatRefreshTimer)clearInterval(chatRefreshTimer);
+      if(notificationRefreshTimer)clearInterval(notificationRefreshTimer);
+      if(groupChatRefreshTimer)clearInterval(groupChatRefreshTimer);
+
+      chatRefreshTimer=null;
+      notificationRefreshTimer=null;
+      groupChatRefreshTimer=null;
+      currentChatUser=null;
+      currentGroup=null;
+
+      el("adminPanel").classList.add("hidden");
+      el("profileBox").classList.add("hidden");
+      el("authBox").classList.remove("hidden");
+      el("groupChatPanel").classList.add("hidden");
+    }
+  });
+}
+
+/* =========================================
+   KOREKSYON KONEKTE – VÈSYON AMELYORE
+   Mete blòk sa a anvan initializeAuth();
+========================================= */
+
+/* Kreye pwofil otomatikman si li poko egziste.
+   Pa janm ranplase wòl admin yon manm ki deja genyen. */
+async function loadProfile(){
+  if(!currentUser||!db)return;
+
+  let {data,error}=await db.from("profiles")
+    .select("id,full_name,username,bio,avatar_url,cover_url,role")
+    .eq("id",currentUser.id).maybeSingle();
+
+  if(error){
+    setMessage("profileMessage","Erè pwofil: "+error.message);
+    return;
+  }
+
+  if(!data){
+    const {data:created,error:createError}=await db.from("profiles")
+      .insert({
+        id:currentUser.id,
+        full_name:currentUser.user_metadata?.full_name||currentUser.email||"Nouvo manm",
+        role:"user"
+      })
+      .select("id,full_name,username,bio,avatar_url,cover_url,role")
+      .single();
+
+    if(createError){
+      setMessage("profileMessage","Pwofil la poko kreye: "+createError.message);
+      return;
+    }
+    data=created;
+  }
+
+  currentProfile=data;
+  el("profileName").value=data.full_name||currentUser.user_metadata?.full_name||"";
+  el("profileUsername").value=data.username||"";
+  el("profileBio").value=data.bio||"";
+  el("profileHeading").textContent=data.full_name||"Pwofil mwen";
+  el("profileAvatar").src=avatarURL(data.avatar_url);
+  el("profileCover").src=data.cover_url||"https://placehold.co/700x180/20294B/55D9F5?text=KONEKTE";
+
+  const isAdmin=data.role==="admin";
+  el("adminPanel").classList.toggle("hidden",!isAdmin);
+  if(isAdmin){
+    await loadAdminReports();
+    await loadAdminGiftControls();
+    await loadAdminFreeGiftHistory();
+  }
+}
+
+/* CHAJMAN OPSYON KADO GRATIS ADMIN */
+async function loadAdminGiftControls(){
+  if(!currentUser||currentProfile?.role!=="admin"||!db)return;
+  const roomSelect=el("adminGiftRoom");
+  const recipientSelect=el("adminGiftRecipient");
+  const giftSelect=el("adminGiftCode");
+  if(!roomSelect||!recipientSelect||!giftSelect)return;
+
+  setMessage("adminGiftStatus","Ap chaje LIVE, manm ak kado yo...");
+  try{
+    const [roomsResult,profilesResult,giftsResult]=await Promise.all([
+      db.from("live_rooms").select("id,room_name,host_name,created_at").order("created_at",{ascending:false}).limit(50),
+      db.from("profiles").select("id,full_name,username").order("full_name",{ascending:true}).limit(500),
+      db.from("virtual_gifts").select("code,name,icon,coin_price").eq("is_active",true).order("coin_price",{ascending:true})
+    ]);
+    if(roomsResult.error)throw roomsResult.error;
+    if(profilesResult.error)throw profilesResult.error;
+    if(giftsResult.error)throw giftsResult.error;
+
+    const fill=(select,placeholder,items,labelFn,valueFn)=>{
+      select.replaceChildren(new Option(placeholder,""));
+      (items||[]).forEach(item=>select.add(new Option(labelFn(item),valueFn(item))));
+    };
+    fill(roomSelect,"Chwazi yon LIVE...",roomsResult.data,
+      r=>`${r.room_name} — ${r.host_name||"Animatè"}`,r=>r.room_name);
+    fill(recipientSelect,"Chwazi yon manm...",profilesResult.data,
+      p=>`${p.full_name||p.username||"Manm"}${p.username?" (@"+p.username+")":""}`,p=>p.id);
+    fill(giftSelect,"Chwazi yon kado...",giftsResult.data,
+      g=>`${g.icon||"🎁"} ${g.name} — ${Number(g.coin_price).toLocaleString()} pyès (gratis pou admin)`,g=>g.code);
+    setMessage("adminGiftStatus","Opsyon yo pare. Chwazi LIVE, manm ak kado a.");
+  }catch(error){
+    console.error("ADMIN GIFT OPTIONS:",error);
+    setMessage("adminGiftStatus","Erè chajman opsyon yo: "+error.message);
+  }
+}
+
+/* BAY YON KADO GRATIS: otorizasyon final la fèt nan RPC Supabase la. */
+async function grantAdminFreeGift(){
+  if(!currentUser||currentProfile?.role!=="admin"||!db){
+    setMessage("adminGiftStatus","Aksyon sa a rezève pou administratè.");
+    return;
+  }
+  const roomName=el("adminGiftRoom").value;
+  const receiverId=el("adminGiftRecipient").value;
+  const giftCode=el("adminGiftCode").value;
+  const quantity=Number(el("adminGiftQuantity").value);
+  if(!roomName||!receiverId||!giftCode)return setMessage("adminGiftStatus","Chwazi LIVE, manm ak kado a.");
+  if(!Number.isInteger(quantity)||quantity<1||quantity>100)return setMessage("adminGiftStatus","Kantite a dwe ant 1 ak 100.");
+
+  const button=el("adminGrantGiftButton");
+  if(button)button.disabled=true;
+  setMessage("adminGiftStatus","Ap voye kado gratis la...");
+  try{
+    const {data,error}=await db.rpc("send_admin_live_gift",{
+      p_room_name:roomName,
+      p_receiver_id:receiverId,
+      p_gift_code:giftCode,
+      p_quantity:quantity
+    });
+    if(error)throw error;
+    if(!data?.success)throw new Error("Supabase pa konfime kado a.");
+    setMessage("adminGiftStatus",`✅ ${data.gift_name||"Kado a"} x${Number(data.quantity||quantity)} voye gratis. Pa gen pyès ki retire ni kredi ki kreye.`);
+    await loadAdminFreeGiftHistory();
+    if(currentLiveRoomName===roomName)await loadLiveGifts();
+  }catch(error){
+    console.error("ADMIN FREE GIFT:",error);
+    setMessage("adminGiftStatus","Erè: "+error.message);
+  }finally{
+    if(button)button.disabled=false;
+  }
+}
+
+/* ISTWA KADO GRATIS ADMIN: li nan tab admin_live_gifts. */
+async function loadAdminFreeGiftHistory(){
+  if(!currentUser||currentProfile?.role!=="admin"||!db)return;
+  const box=el("adminFreeGiftHistory");
+  if(!box)return;
+  box.textContent="Ap chaje istwa a...";
+  try{
+    const {data,error}=await db.from("admin_live_gifts")
+      .select("id,admin_id,receiver_id,room_id,gift_id,quantity,created_at")
+      .order("created_at",{ascending:false}).limit(50);
+    if(error)throw error;
+    if(!data?.length){box.innerHTML='<p class="muted">Pa gen kado gratis ki anrejistre ankò.</p>';return;}
+    const userIds=[...new Set(data.flatMap(x=>[x.admin_id,x.receiver_id]))];
+    const giftIds=[...new Set(data.map(x=>x.gift_id))];
+    const [usersResult,giftsResult]=await Promise.all([
+      db.from("profiles").select("id,full_name,username").in("id",userIds),
+      db.from("virtual_gifts").select("id,name,icon").in("id",giftIds)
+    ]);
+    if(usersResult.error)throw usersResult.error;
+    if(giftsResult.error)throw giftsResult.error;
+    const users=Object.fromEntries((usersResult.data||[]).map(x=>[x.id,x.full_name||x.username||"Manm"]));
+    const gifts=Object.fromEntries((giftsResult.data||[]).map(x=>[x.id,x]));
+    box.replaceChildren();
+    data.forEach(item=>{
+      const card=document.createElement("div");card.className="admin-report";
+      const gift=gifts[item.gift_id]||{};
+      const title=document.createElement("strong");
+      title.textContent=`${gift.icon||"🎁"} ${users[item.admin_id]||"Admin"} bay ${users[item.receiver_id]||"Manm"}: ${gift.name||"Kado"} x${item.quantity}`;
+      const date=document.createElement("small");date.textContent=new Date(item.created_at).toLocaleString();
+      card.append(title,date);box.append(card);
+    });
+  }catch(error){
+    console.error("ADMIN FREE GIFT HISTORY:",error);
+    box.textContent="Erè chajman istwa a: "+error.message;
+  }
+}
+
+/* Sove pwofil san modifye wòl admin lan. */
+async function saveProfile(){
+  if(!currentUser)return alert("Konekte anvan.");
+
+  try{
+    setMessage("profileMessage","Ap anrejistre...");
+
+    let avatar=currentProfile?.avatar_url||null;
+    let cover=currentProfile?.cover_url||null;
+
+    if(el("avatarFile").files[0]){
+      avatar=await uploadProfileImage(el("avatarFile").files[0],"avatars");
+    }
+    if(el("coverFile").files[0]){
+      cover=await uploadProfileImage(el("coverFile").files[0],"covers");
+    }
+
+    const username=el("profileUsername").value.trim();
+    if(username&&!/^[a-zA-Z0-9._]+$/.test(username)){
+      throw new Error("Username dwe gen lèt, chif, pwen oswa underscore sèlman.");
+    }
+
+    const profile={
+      full_name:el("profileName").value.trim(),
+      username:username||null,
+      bio:el("profileBio").value.trim(),
+      avatar_url:avatar,
+      cover_url:cover
+    };
+
+    const {error}=await db.from("profiles")
+      .update(profile)
+      .eq("id",currentUser.id);
+
+    if(error)throw error;
+
+    await db.auth.updateUser({data:{full_name:profile.full_name}});
+    await loadProfile();
+    setMessage("profileMessage","Pwofil ou anrejistre avèk siksè.");
+  }catch(error){
+    setMessage("profileMessage","Erè: "+error.message);
+  }
+}
+
+/* VIDEYO KONEKTE: edit lokal, upload Supabase, feed ak pataj */
+let videoOriginalFile=null, videoWorkingFile=null, videoObjectUrl=null, videoDuration=0;
+let videoExportBusy=false;
+function openVideoEditor(){
+  if(!currentUser){show('profile');setMessage('authMessage','Konekte pou kreye epi pibliye videyo.');return;}
+  el('videoEditor')?.classList.remove('hidden');
+  el('videoEditor')?.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function closeVideoEditor(){
+  el('videoEditor')?.classList.add('hidden');
+  const v=el('videoEditorPreview'); if(v){v.pause();v.removeAttribute('src');v.load();}
+  if(videoObjectUrl){URL.revokeObjectURL(videoObjectUrl);videoObjectUrl=null;}
+  videoOriginalFile=null;videoWorkingFile=null;videoDuration=0;
+  el('videoFileInput').value='';el('videoEditorArea').classList.add('hidden');
+  setMessage('videoEditorStatus','');
+}
+function setVideoPreview(file){
+  if(videoObjectUrl)URL.revokeObjectURL(videoObjectUrl);
+  videoObjectUrl=URL.createObjectURL(file);
+  const v=el('videoEditorPreview');v.src=videoObjectUrl;v.load();
+}
+function prepareVideoFile(file){
+  if(!file)return;
+  if(!currentUser){setMessage('videoEditorStatus','Ou dwe konekte anvan ou pibliye.');return;}
+  if(!file.type.startsWith('video/')){setMessage('videoEditorStatus','Fòma fichye sa a pa yon videyo.');return;}
+  if(file.size>100*1024*1024){setMessage('videoEditorStatus','Videyo a depase limit 100 MB. Chwazi yon videyo ki pi piti.');return;}
+  videoOriginalFile=file;videoWorkingFile=file;
+  el('videoText').value='';el('videoFilter').value='none';el('videoEditorOverlay').textContent='';
+  setVideoPreview(file);
+  const v=el('videoEditorPreview');
+  v.onloadedmetadata=()=>{
+    videoDuration=v.duration||0;
+    if(!Number.isFinite(videoDuration)||videoDuration<=0){setMessage('videoEditorStatus','Nou pa ka li dire videyo sa a.');return;}
+    el('videoStart').value='0';el('videoEnd').value=Math.min(videoDuration,180).toFixed(1);
+    el('videoStart').max=videoDuration;el('videoEnd').max=videoDuration;
+    el('videoEditorArea').classList.remove('hidden');setMessage('videoEditorStatus',videoDuration>180?'Videyo a long. Chwazi yon pati ki pa depase 3 minit.':'Videyo pare. Ou ka koupe l, mete tèks oswa chwazi yon filtè.');
+  };
+  v.onerror=()=>setMessage('videoEditorStatus','Navigatè a pa kapab louvri videyo sa a. Eseye MP4.');
+}
+function validateVideoTrim(){
+  const start=Number(el('videoStart').value),end=Number(el('videoEnd').value);
+  if(start<0||end>videoDuration||end<=start||end-start<1||end-start>180){setMessage('videoEditorStatus','Tan koupe a pa valab. Chwazi ant 1 segonn ak 3 minit.');return false;}
+  setMessage('videoEditorStatus',`Pati chwazi a: ${(end-start).toFixed(1)} segonn.`);return true;
+}
+function updateVideoOverlay(){el('videoEditorOverlay').textContent=el('videoText').value.trim();}
+function updateVideoFilter(){const v=el('videoEditorPreview');if(v)v.style.filter=el('videoFilter').value;}
+function videoRecorderMime(){return ['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||'';}
+async function exportEditedVideo(){
+  if(!videoOriginalFile||!validateVideoTrim())return;
+  if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){setMessage('videoEditorStatus','Navigatè sa a pa sipòte ekspòtasyon editè a. Ou ka itilize editè videyo telefòn ou, epi chwazi fichye final la.');return;}
+  if(videoExportBusy)return;videoExportBusy=true;
+  const btn=el('videoExportButton');btn.disabled=true;
+  const status=el('videoEditorStatus');
+  const v=el('videoEditorPreview');const start=Number(el('videoStart').value),end=Number(el('videoEnd').value);
+  let drawRaf=0,checkRaf=0,recorder=null,stream=null,sourceStream=null;
+  try{
+    const canvas=document.createElement('canvas');
+    const maxW=1280,ratio=Math.min(1,maxW/(v.videoWidth||1280));
+    canvas.width=Math.max(2,Math.round((v.videoWidth||720)*ratio));canvas.height=Math.max(2,Math.round((v.videoHeight||1280)*ratio));
+    const ctx=canvas.getContext('2d');
+    stream=canvas.captureStream(30);
+    if(v.captureStream){sourceStream=v.captureStream();sourceStream.getAudioTracks().forEach(t=>stream.addTrack(t));}
+    const mime=videoRecorderMime();recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);
+    const chunks=[];recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
+    const stopped=new Promise((resolve,reject)=>{recorder.onstop=resolve;recorder.onerror=()=>reject(new Error('Ekspòtasyon videyo a echwe.'));});
+    const draw=()=>{
+      if(recorder.state!=='recording')return;
+      ctx.save();ctx.filter=el('videoFilter').value||'none';ctx.drawImage(v,0,0,canvas.width,canvas.height);ctx.restore();
+      const overlay=el('videoText').value.trim();if(overlay){ctx.save();ctx.filter='none';ctx.textAlign='center';ctx.textBaseline='top';ctx.font=`bold ${Math.max(24,canvas.width*.055)}px Arial`;ctx.lineWidth=5;ctx.strokeStyle='rgba(0,0,0,.8)';ctx.fillStyle='#fff';ctx.strokeText(overlay,canvas.width/2,canvas.height*.1,canvas.width*.9);ctx.fillText(overlay,canvas.width/2,canvas.height*.1,canvas.width*.9);ctx.restore();}
+      drawRaf=requestAnimationFrame(draw);
+    };
+    v.pause();if(Math.abs(v.currentTime-start)>0.05){v.currentTime=start;await new Promise((resolve,reject)=>{let timer=setTimeout(()=>reject(new Error('Videyo a pran twòp tan pou prepare.')),5000);const done=()=>{clearTimeout(timer);resolve();};v.addEventListener('seeked',done,{once:true});});}
+    recorder.start(250);draw();await v.play();
+    status.textContent='Ap ekspòte videyo a... tanpri pa fèmen paj la.';
+    await new Promise((resolve,reject)=>{let timer=setTimeout(()=>reject(new Error('Ekspòtasyon an depase tan limit la.')),Math.min(240000,(end-start)*2500+15000));const check=()=>{if(v.currentTime>=end||v.ended){clearTimeout(timer);v.pause();resolve();}else if(recorder.state==='recording'){checkRaf=requestAnimationFrame(check);}};check();});
+    cancelAnimationFrame(drawRaf);cancelAnimationFrame(checkRaf);recorder.stop();await stopped;
+    const blob=new Blob(chunks,{type:recorder.mimeType||'video/webm'});
+    if(!blob.size)throw new Error('Fichye ekspòte a vid.');
+    videoWorkingFile=new File([blob],`konekte-${Date.now()}.${blob.type.includes('mp4')?'mp4':'webm'}`,{type:blob.type});
+    setVideoPreview(videoWorkingFile);v.style.filter='none';el('videoEditorOverlay').textContent='';
+    status.textContent='Edit yo aplike! Peze “Pibliye videyo” pou pataje l.';
+  }catch(err){status.textContent='Erè editè: '+err.message;}
+  finally{if(drawRaf)cancelAnimationFrame(drawRaf);if(checkRaf)cancelAnimationFrame(checkRaf);try{if(recorder&&recorder.state!=='inactive')recorder.stop();}catch(e){};if(stream)stream.getTracks().forEach(t=>t.stop());if(sourceStream)sourceStream.getTracks().forEach(t=>t.stop());v.pause();btn.disabled=false;videoExportBusy=false;}
+}
+async function publishVideo(){
+  if(!currentUser){setMessage('videoEditorStatus','Konekte pou pibliye videyo.');show('profile');return;}
+  if(!videoWorkingFile){setMessage('videoEditorStatus','Chwazi yon videyo anvan.');return;}
+  const start=Number(el('videoStart').value),end=Number(el('videoEnd').value);
+  const editsRequested=Boolean(el('videoText').value.trim())||el('videoFilter').value!=='none'||start>0.05||Math.abs(end-videoDuration)>0.2;
+  if(editsRequested&&videoWorkingFile===videoOriginalFile){setMessage('videoEditorStatus','Ou chwazi edit videyo a. Peze “Aplike edit yo” anvan ou pibliye l.');return;}
+  const btn=el('videoPublishButton');btn.disabled=true;
+  try{
+    const ext=(videoWorkingFile.name.split('.').pop()||'mp4').toLowerCase().replace(/[^a-z0-9]/g,'');
+    const path=`${currentUser.id}/${Date.now()}-${crypto.randomUUID?crypto.randomUUID():'video'}.${ext}`;
+    setMessage('videoEditorStatus','Ap voye videyo a sou KONEKTE...');
+    const {error:uploadError}=await db.storage.from('videos').upload(path,videoWorkingFile,{contentType:videoWorkingFile.type||'video/mp4',upsert:false,cacheControl:'3600'});
+    if(uploadError)throw uploadError;
+    const {data:urlData}=db.storage.from('videos').getPublicUrl(path);
+    const caption=el('videoText').value.trim();
+    const {error:insertError}=await db.from('video_posts').insert({user_id:currentUser.id,video_url:urlData.publicUrl,storage_path:path,caption});
+    if(insertError){await db.storage.from('videos').remove([path]);throw insertError;}
+    setMessage('videoEditorStatus','Videyo ou pibliye avèk siksè!');
+    closeVideoEditor();await loadVideos();
+  }catch(err){setMessage('videoEditorStatus','Erè piblikasyon: '+err.message);}
+  finally{btn.disabled=false;}
+}
+async function loadVideos(){
+  const target=el('videosFeed');if(!target||!db)return;
+  target.innerHTML='<p class="muted">Ap chaje videyo yo...</p>';
+  const {data:videos,error}=await db.from('video_posts').select('id,user_id,video_url,caption,created_at').order('created_at',{ascending:false}).limit(40);
+  if(error){target.textContent='Erè: '+error.message+' — verifye tab video_posts ak règ RLS yo.';return;}
+  if(!videos?.length){target.innerHTML='<p class="muted">Poko gen videyo. Se ou menm ki ka premye moun ki pibliye youn!</p>';return;}
+  const ids=[...new Set(videos.map(v=>v.user_id))];const {data:profiles}=await db.from('profiles').select('id,full_name,username,avatar_url').in('id',ids);
+  const map=Object.fromEntries((profiles||[]).map(p=>[p.id,p]));target.innerHTML='';
+  videos.forEach(item=>{
+    const author=map[item.user_id]||{};const card=document.createElement('article');card.className='video-card';
+    const title=document.createElement('div');title.className='video-meta';
+    const img=document.createElement('img');img.className='avatar';img.src=avatarURL(author.avatar_url);img.alt='';
+    const who=document.createElement('strong');who.textContent=author.full_name||author.username||'Manm KONEKTE';
+    const date=document.createElement('small');date.textContent=new Date(item.created_at).toLocaleString();
+    const info=document.createElement('div');info.style.minWidth='0';info.append(who,date);title.append(img,info);
+    const video=document.createElement('video');video.src=item.video_url;video.controls=true;video.playsInline=true;video.preload='metadata';
+    const caption=document.createElement('p');caption.className='post-content';caption.textContent=item.caption||'';
+    const actions=document.createElement('div');actions.className='video-actions';
+    const share=document.createElement('button');share.type='button';share.className='secondary';share.textContent='↗ Pataje';share.onclick=()=>shareVideo(item.video_url,item.caption||'Videyo sou KONEKTE');
+    actions.append(share);card.append(title,video,caption,actions);target.append(card);
+  });
+}
+async function shareVideo(url,title){
+  try{if(navigator.share){await navigator.share({title,text:title,url});}else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);alert('Lyen videyo a kopye. Ou ka pataje l.');}else{prompt('Kopye lyen videyo sa a:',url);}}
+  catch(err){if(err.name!=='AbortError')alert('Pa kapab pataje lyen an: '+err.message);}
+}
+
+
+/* Chaje non otè ak non tout moun ki kòmante yo. */
+async function loadPosts(){
+  if(!db)return;
+  const target=el("posts");
+  if(!target)return;
+
+  target.innerHTML='<p class="muted">Ap chaje piblikasyon yo...</p>';
+
+  const {data:posts,error}=await db.from("posts")
+    .select("id,user_id,content,created_at")
+    .order("created_at",{ascending:false}).limit(50);
+
+  if(error){
+    target.textContent="Erè: "+error.message;
+    return;
+  }
+
+  if(!posts?.length){
+    target.innerHTML='<p class="muted">Pa gen piblikasyon pou kounye a.</p>';
+    return;
+  }
+
+  const postIds=posts.map(p=>p.id);
+
+  const [{data:comments,error:commentError},
+         {data:likes,error:likeError}]=await Promise.all([
+    db.from("comments")
+      .select("id,post_id,user_id,content,created_at")
+      .in("post_id",postIds)
+      .order("created_at",{ascending:true}),
+    db.from("likes")
+      .select("id,post_id,user_id")
+      .in("post_id",postIds)
+  ]);
+
+  if(commentError||likeError){
+    target.textContent="Erè pandan chajman kòmantè oswa J'aime yo.";
+    return;
+  }
+
+  const userIds=[...new Set([
+    ...posts.map(p=>p.user_id),
+    ...(comments||[]).map(c=>c.user_id)
+  ].filter(Boolean))];
+
+  let profiles=[];
+  if(userIds.length){
+    const result=await db.from("profiles")
+      .select("id,full_name,username,avatar_url")
+      .in("id",userIds);
+
+    if(result.error){
+      target.textContent="Erè chajman pwofil yo: "+result.error.message;
+      return;
+    }
+    profiles=result.data||[];
+  }
+
+  const profileMap=Object.fromEntries(profiles.map(p=>[p.id,p]));
+  target.innerHTML="";
+
+  posts.forEach(post=>{
+    const author=profileMap[post.user_id]||{};
+    const postComments=(comments||[]).filter(c=>c.post_id===post.id);
+    const postLikes=(likes||[]).filter(l=>l.post_id===post.id);
+    const liked=postLikes.some(l=>l.user_id===currentUser?.id);
+
+    const card=document.createElement("article");
+    card.className="post";
+
+    const head=document.createElement("div");
+    head.className="post-head";
+
+    const avatar=document.createElement("img");
+    avatar.className="avatar";
+    avatar.src=avatarURL(author.avatar_url);
+
+    const authorBox=document.createElement("div");
+    const name=document.createElement("strong");
+    name.textContent=author.full_name||author.username||"Manm KONEKTE";
+
+    const date=document.createElement("small");
+    date.textContent=new Date(post.created_at).toLocaleString();
+
+    authorBox.append(name,date);
+    head.append(avatar,authorBox);
+
+    const content=document.createElement("p");
+    content.className="post-content";
+    content.textContent=post.content;
+
+    const actions=document.createElement("div");
+    actions.className="post-actions";
+
+    const like=document.createElement("button");
+    like.className="secondary";
+    like.textContent=(liked?"❤️ ":"🤍 ")+postLikes.length+" J'aime";
+    like.onclick=()=>toggleLike(post.id);
+
+    const share=document.createElement("button");
+    share.className="secondary";
+    share.textContent="↗ Pataje";
+    share.onclick=()=>sharePost(post);
+
+    actions.append(like,share);
+    card.append(head,content,actions);
+
+    postComments.forEach(comment=>{
+      const cp=document.createElement("div");
+      cp.className="comment";
+      const person=profileMap[comment.user_id]||{};
+      cp.textContent=(person.full_name||person.username||"Manm")+": "+comment.content;
+      card.append(cp);
+    });
+
+    if(currentUser){
+      const form=document.createElement("div");
+      form.className="comment-input";
+
+      const input=document.createElement("input");
+      input.placeholder="Ekri yon kòmantè...";
+      input.maxLength=2000;
+
+      const send=document.createElement("button");
+      send.textContent="Voye";
+      send.onclick=()=>addComment(post.id,input.value);
+
+      form.append(input,send);
+      card.append(form);
+    }
+
+    target.append(card);
+  });
+}
+
+/* Pi bon jesyon erè pou chat prive a. */
+async function loadPrivateMessages(){
+  if(!currentUser||!currentChatUser||chatLoading)return;
+  chatLoading=true;
+
+  try{
+    const myId=currentUser.id;
+    const otherId=currentChatUser.id;
+    const filter=`and(sender_id.eq.${myId},recipient_id.eq.${otherId}),and(sender_id.eq.${otherId},recipient_id.eq.${myId})`;
+
+    const {data:messages,error}=await db.from("messages")
+      .select("id,sender_id,recipient_id,content,created_at,is_read")
+      .or(filter)
+      .order("created_at",{ascending:true})
+      .limit(200);
+
+    if(error){
+      setMessage("chatStatus","Erè mesaj: "+error.message);
+      return;
+    }
+
+    const box=el("chatMessages");
+    box.innerHTML="";
+
+    (messages||[]).forEach(m=>{
+      const bubble=document.createElement("div");
+      bubble.className="chat-bubble "+
+        (m.sender_id===myId?"chat-mine":"chat-theirs");
+
+      const content=document.createElement("div");
+      content.textContent=m.content;
+
+      const time=document.createElement("small");
+      time.className="chat-time";
+      time.textContent=new Date(m.created_at).toLocaleString();
+
+      bubble.append(content,time);
+      box.append(bubble);
+    });
+
+    if(!messages?.length){
+      box.innerHTML='<p class="muted">Pa gen mesaj ankò. Kòmanse konvèsasyon an!</p>';
+    }
+
+    box.scrollTop=box.scrollHeight;
+
+    await db.from("messages").update({is_read:true})
+      .eq("sender_id",otherId)
+      .eq("recipient_id",myId)
+      .eq("is_read",false);
+
+    setMessage("chatStatus","Mesaj yo rafrechi otomatikman pandan chat la ouvè.");
+  }catch(error){
+    setMessage("chatStatus","Erè chat: "+error.message);
+  }finally{
+    chatLoading=false;
+  }
+}
+async function connectKonekteLive(mode,isHost=false) {
+  const status = document.getElementById("liveStatus");
+  const container = document.getElementById("liveVideoContainer");
+  const roomInput = document.getElementById("liveRoomName");
+
+  try {
+    if (!currentUser || !db) {
+      throw new Error("Tanpri konekte sou KONEKTE anvan ou antre nan LIVE.");
+    }
+
+    let roomName = roomInput.value.trim();
+
+    if (mode === "video" && !roomName) {
+      roomName = "konekte-" + currentUser.id.slice(0, 8);
+      roomInput.value = roomName;
+    }
+
+    if (!roomName) {
+      throw new Error("Ekri non LIVE ou vle antre ladan l.");
+    }
+
+    status.textContent = "Ap konekte ak LiveKit...";
+
+    const { data: sessionData, error: sessionError } =
+      await db.auth.getSession();
+
+    if (sessionError || !sessionData.session) {
+      throw new Error("Sesyon ou fini. Tanpri rekonekte.");
+    }
+
+    const tokenResponse = await fetch(
+      "https://xkbinssfdlbszngdcnay.supabase.co/functions/v1/LIVEKIT-TOKEN",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + sessionData.session.access_token,
+          "apikey": SUPABASE_KEY
+        },
+        body: JSON.stringify({ roomName })
+      }
+    );
+
+    const tokenData = await tokenResponse.json();
+
+    if (!tokenResponse.ok) {
+      throw new Error(tokenData.error || "Nou pa kapab jwenn token LIVE la.");
+    }
+
+    if (!liveKitClient) {
+      liveKitClient = await import("https://esm.sh/livekit-client@2");
+    }
+
+    if (konekteLiveRoom) {
+      await konekteLiveRoom.disconnect();
+    }
+
+    container.innerHTML = "";
+
+    const { Room, RoomEvent, Track } = liveKitClient;
+
+    const room = new Room();
+    konekteLiveRoom = room;
+
+    room.on(RoomEvent.TrackSubscribed, (track) => {
+      const element = track.attach();
+      element.autoplay = true;
+
+      if (element.tagName === "VIDEO") {
+        element.playsInline = true;
+      }
+
+      container.appendChild(element);
+    });
+
+    room.on(RoomEvent.TrackUnsubscribed, (track) => {
+      track.detach().forEach(element => element.remove());
+    });
+
+    await room.connect(tokenData.serverUrl, tokenData.token);
+    await room.localParticipant.setMicrophoneEnabled(isHost);
+
+    if (mode === "video" && isHost) {
+      await room.localParticipant.setCameraEnabled(true);
+
+      const camera = room.localParticipant
+        .getTrackPublication(Track.Source.Camera);
+
+      if (camera && camera.track) {
+        const video = camera.track.attach();
+        video.autoplay = true;
+        video.playsInline = true;
+        video.muted = true;
+        container.appendChild(video);
+      }
+    }
+
+    if (isHost) {
+  await registerPublicLive(roomName, mode);
+  konekteLiveIsHost = true;
+  currentLiveRoomName = roomName;
+  startLiveHeartbeat();
+} else {
+  konekteLiveIsHost = false;
+  currentLiveRoomName = roomName;
+    }
+    // KONEKTE SISTÈM LIKE LIVE
+    await startLiveLikeUpdates(roomName);
+
+    const likeBar = document.getElementById("liveLikeBar");
+    if(likeBar){
+      likeBar.style.display = "flex";
+    }
+
+    setupLiveLikeTap();
+    await loadPublicLives();
+    startLiveChatRefresh();
+    status.textContent =
+      "LIVE konekte! Non chan an: " + roomName;
+ document.getElementById("leaveLiveButton").style.display = "block";
+
+} catch (error) {
+  console.error("KONEKTE LIVE:", error);
+
+  if (konekteLiveRoom) {
+    await konekteLiveRoom.disconnect();
+    konekteLiveRoom = null;
+  }
+
+  konekteLiveIsHost = false;
+  currentLiveRoomName = null;
+
+  status.textContent = "Erè: " + error.message;
+}
+}
+
+function joinKonekteLive() {
+  connectKonekteLive("audio", false);
+}
+
+function startKonekteLive(mode) {
+  connectKonekteLive(mode, true);
+}
+
+  /* KITE LIVE */
+async function leaveKonekteLive() {
+  try {
+    // Sispann rafrechisman kòmantè ak kado
+if (liveChatRefreshTimer) {
+  clearInterval(liveChatRefreshTimer);
+  liveChatRefreshTimer = null;
+}
+
+// Sispann HEARTBEAT LIVE
+if (liveHeartbeatTimer) {
+  clearInterval(liveHeartbeatTimer);
+  liveHeartbeatTimer = null;
+}
+
+// NETWAYE SISTÈM LIKE LIVE
+if(liveLikeChannel && db){
+  try {
+    await db.removeChannel(liveLikeChannel);
+  } catch(error) {
+    console.warn("Erè retire kanal Like LIVE:", error);
+  }
+
+  liveLikeChannel = null;
+}
+
+liveLikeCount = 0;
+liveLikeLastTapAt = 0;
+renderLiveLikeCount();
+
+const likeBar = document.getElementById("liveLikeBar");
+if(likeBar){
+  likeBar.style.display = "none";
+}
+
+const likeOverlay = document.getElementById("liveLikeOverlay");
+if(likeOverlay){
+  likeOverlay.innerHTML = "";
+}
+
+liveChatLoading = false;
+liveGiftLoading = false;
+
+    // Dekonekte LiveKit
+    if (konekteLiveRoom) {
+      await konekteLiveRoom.disconnect();
+      konekteLiveRoom = null;
+    }
+
+    // Si se animatè a, retire LIVE la nan bazdone
+    if (konekteLiveIsHost && currentUser && currentLiveRoomName) {
+      const { error } = await db.from("live_rooms")
+        .delete()
+        .eq("room_name", currentLiveRoomName)
+        .eq("user_id", currentUser.id);
+
+      if (error) {
+        console.error("Erè lè LIVE ap fèmen:", error);
+      }
+    }
+
+    konekteLiveIsHost = false;
+    currentLiveRoomName = null;
+
+    document.getElementById("liveVideoContainer").innerHTML = "";
+
+    document.getElementById("liveStatus").textContent =
+      "Ou kite LIVE la.";
+
+    document.getElementById("leaveLiveButton").style.display = "none";
+
+  } catch (error) {
+    console.error("Erè lè w ap kite LIVE:", error);
+  }
+}
+async function loadPublicLives(){
+  const target = el("publicLivesList");
+
+  if(!target || !db) return;
+
+  if(!currentUser){
+    target.innerHTML =
+      '<p class="muted">Konekte pou w dekouvri LIVE piblik yo.</p>';
+    return;
+  }
+
+  target.innerHTML =
+    '<p class="muted">Ap chèche LIVE piblik yo...</p>';
+
+  const activeSince = new Date(Date.now() - 180000).toISOString();
+
+const {data,error} = await db.from("live_rooms")
+    .select("id,room_name,user_id,host_name,mode,created_at,last_seen_at")
+    .gte("last_seen_at",activeSince)
+    .order("last_seen_at",{ascending:false})
+    .limit(50);
+
+  if(error){
+    target.textContent =
+      "Erè chajman LIVE yo: " + error.message;
+    return;
+  }
+
+  if(!data || data.length === 0){
+    target.innerHTML =
+      '<p class="muted">Pa gen LIVE k ap fèt pou kounye a.</p>';
+    return;
+  }
+
+  target.innerHTML = "";
+
+  data.forEach(live => {
+    const card = document.createElement("div");
+    card.className = "group-card";
+
+    const title = document.createElement("h3");
+    title.textContent = "🔴 " + live.host_name;
+
+    const name = document.createElement("p");
+    name.textContent = "LIVE: " + live.room_name;
+
+    const mode = document.createElement("p");
+    mode.className = "muted";
+    mode.textContent =
+      live.mode === "video"
+        ? "📹 LIVE ak kamera"
+        : "🎙️ LIVE ak vwa";
+
+    const btn = document.createElement("button");
+    btn.textContent = "👥 Antre pou gade/ande LIVE";
+
+    btn.onclick = () => {
+      el("liveRoomName").value = live.room_name;
+      connectKonekteLive("audio", false);
+    };
+
+    card.append(title, name, mode, btn);
+    target.append(card);
+  });
+}
+async function registerPublicLive(roomName, mode){
+  const hostName =
+    currentProfile?.full_name ||
+    currentUser.user_metadata?.full_name ||
+    currentUser.email ||
+    "Manm KONEKTE";
+
+  const {data:existing,error:checkError} = await db
+    .from("live_rooms")
+    .select("id,user_id")
+    .eq("room_name",roomName)
+    .maybeSingle();
+
+  if(checkError) throw checkError;
+
+  if(existing && existing.user_id !== currentUser.id){
+    throw new Error("Non LIVE sa a deja itilize.");
+  }
+
+  if(existing){
+    const {error} = await db.from("live_rooms")
+      .update({
+        host_name:hostName,
+        mode:mode
+      })
+      .eq("id",existing.id);
+
+    if(error) throw error;
+  } else {
+    const {error} = await db.from("live_rooms")
+      .insert({
+        room_name:roomName,
+        user_id:currentUser.id,
+        host_name:hostName,
+        mode:mode
+      });
+
+    if(error) throw error;
+  }
+}
+/* HEARTBEAT LIVE: siy aktivite animatè a */
+async function updateLiveHeartbeat(){
+  if(!konekteLiveIsHost || !currentUser || !currentLiveRoomName || !db){
+    return;
+  }
+
+  const {error} = await db.from("live_rooms")
+    .update({
+      last_seen_at:new Date().toISOString()
+    })
+    .eq("room_name",currentLiveRoomName)
+    .eq("user_id",currentUser.id);
+
+  if(error){
+    console.error("Erè heartbeat LIVE:",error);
+  }
+}
+
+function startLiveHeartbeat(){
+  if(liveHeartbeatTimer){
+    clearInterval(liveHeartbeatTimer);
+  }
+
+  updateLiveHeartbeat();
+
+  liveHeartbeatTimer = setInterval(()=>{
+    updateLiveHeartbeat();
+  },30000);
+  }
+/* CHÈCHE CHANM LIVE LA */
+async function getCurrentLiveRoom() {
+  if (!currentLiveRoomName || !db) {
+    throw new Error("Ou poko antre nan yon LIVE.");
+  }
+
+  const { data, error } = await db
+    .from("live_rooms")
+    .select("id,user_id,room_name")
+    .eq("room_name", currentLiveRoomName)
+    .maybeSingle();
+
+  if (error) throw error;
+  if (!data) throw new Error("Chanm LIVE sa a pa disponib.");
+
+  return data;
+}
+
+/* CHAJMAN KÒMANTÈ LIVE YO */
+async function loadLiveComments() {
+  if (liveChatLoading || !currentUser || !db) return;
+
+  liveChatLoading = true;
+
+  try {
+    const room = await getCurrentLiveRoom();
+
+    const { data, error } = await db
+      .from("live_comments")
+      .select("id,user_id,content,created_at")
+      .eq("room_id", room.id)
+      .order("created_at", { ascending: true })
+      .limit(100);
+
+    if (error) throw error;
+
+    const target = document.getElementById("liveComments");
+    if (!target) return;
+
+    target.innerHTML = "";
+
+    if (!data || data.length === 0) {
+      target.innerHTML =
+        '<p class="muted">Poko gen kòmantè.</p>';
+      return;
+    }
+
+    const userIds = [...new Set(data.map(item => item.user_id))];
+
+    const { data: profiles, error: profileError } = await db
+      .from("profiles")
+      .select("id,full_name")
+      .in("id", userIds);
+
+    if (profileError) throw profileError;
+
+    const names = {};
+    (profiles || []).forEach(profile => {
+      names[profile.id] = profile.full_name || "Manm KONEKTE";
+    });
+
+    data.forEach(comment => {
+      const line = document.createElement("p");
+      const author = document.createElement("strong");
+      const message = document.createElement("span");
+
+      author.textContent = names[comment.user_id] + ": ";
+      message.textContent = comment.content;
+
+      line.append(author, message);
+      target.appendChild(line);
+    });
+  } catch (error) {
+    console.error("LIVE COMMENTS:", error);
+  } finally {
+    liveChatLoading = false;
+  }
+}
+
+/* VOYE KÒMANTÈ LIVE */
+async function sendLiveComment() {
+  const input = document.getElementById("liveCommentInput");
+  const status = document.getElementById("liveChatStatus");
+
+  if (!currentUser || !db) {
+    if (status) status.textContent = "Tanpri konekte anvan.";
+    return;
+  }
+
+  const content = input.value.trim();
+
+  if (!content) return;
+
+  if (content.length > 1000) {
+    if (status) status.textContent = "Kòmantè a twò long.";
+    return;
+  }
+
+  const button = document.getElementById("sendLiveCommentButton");
+  if (button) button.disabled = true;
+
+  try {
+    const room = await getCurrentLiveRoom();
+
+    const { error } = await db.from("live_comments").insert({
+      room_id: room.id,
+      user_id: currentUser.id,
+      content: content
+    });
+
+    if (error) throw error;
+
+    input.value = "";
+
+    if (status) status.textContent = "Kòmantè voye avèk siksè!";
+
+    await loadLiveComments();
+  } catch (error) {
+    console.error("SEND LIVE COMMENT:", error);
+    if (status) status.textContent = "Erè: " + error.message;
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+
+/* ANIMASYON KADO: evènman yo soti nan bazdone a pou tout moun nan menm LIVE la. */
+function showLiveGiftAnimation(item,gift,senderName,isAdminGift){
+  const overlay=el("liveGiftOverlay");
+  if(!overlay||!gift)return;
+  const node=document.createElement("div");
+  const code=String(gift.code||"").toLowerCase().replace(/[^a-z0-9_-]/g,"");
+  node.className="live-gift-float gift-"+code;
+  const icon=document.createElement("span");icon.className="gift-icon";icon.textContent=gift.icon||"🎁";
+  const copy=document.createElement("span");copy.className="gift-copy";
+  copy.textContent=(isAdminGift?"Kado gratis administratè: ":"")+senderName+" voye "+(gift.name||"yon kado")+" x"+item.quantity;
+  const sub=document.createElement("small");sub.textContent=isAdminGift?"Kado espesyal KONEKTE":"Kado LIVE";
+  copy.appendChild(sub);node.append(icon,copy);overlay.appendChild(node);
+  window.setTimeout(()=>node.remove(),3400);
+}
+
+/* CHAJMAN KADO LIVE PEYE AK GRATIS */
+async function loadLiveGifts(){
+  if(!currentUser||!db||!currentLiveRoomName)return;
+  try{
+    const room=await getCurrentLiveRoom();
+    if(!room?.id)return;
+    if(liveGiftSeenRoom!==room.id){liveGiftSeenIds=new Set();liveGiftSeenRoom=room.id;liveGiftHasSnapshot=false;}
+
+    const [paidResult,freeResult]=await Promise.all([
+      db.from("live_gifts")
+        .select("id,sender_id,receiver_id,gift_id,quantity,total_coins,created_at")
+        .eq("room_id",room.id).order("created_at",{ascending:false}).limit(30),
+      db.from("admin_live_gifts")
+        .select("id,admin_id,receiver_id,gift_id,quantity,created_at")
+        .eq("room_id",room.id).order("created_at",{ascending:false}).limit(30)
+    ]);
+    if(paidResult.error)throw paidResult.error;
+    if(freeResult.error)throw freeResult.error;
+
+    const events=[
+      ...(paidResult.data||[]).map(x=>({...x,_isAdminGift:false,_senderId:x.sender_id})),
+      ...(freeResult.data||[]).map(x=>({...x,_isAdminGift:true,_senderId:x.admin_id}))
+    ].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+
+    const target=el("liveGiftFeed");
+    if(!target)return;
+    target.replaceChildren();
+    if(!events.length){
+      target.innerHTML='<p class="muted">Poko gen kado.</p>';
+      liveGiftHasSnapshot=true;
+      return;
+    }
+
+    const giftIds=[...new Set(events.map(x=>x.gift_id))];
+    const userIds=[...new Set(events.flatMap(x=>[x._senderId,x.receiver_id]).filter(Boolean))];
+    const [giftsResult,profilesResult]=await Promise.all([
+      db.from("virtual_gifts").select("id,code,name,icon").in("id",giftIds),
+      db.from("profiles").select("id,full_name,username").in("id",userIds)
+    ]);
+    if(giftsResult.error)throw giftsResult.error;
+    if(profilesResult.error)throw profilesResult.error;
+    const giftMap=Object.fromEntries((giftsResult.data||[]).map(g=>[g.id,g]));
+    const profileMap=Object.fromEntries((profilesResult.data||[]).map(p=>[p.id,p.full_name||p.username||"Manm KONEKTE"]));
+
+    // Premye chajman an make ansyen kado yo kòm deja wè; nouvo yo anime yon sèl fwa.
+    const firstSnapshot=!liveGiftHasSnapshot;
+    events.forEach(item=>{
+      const gift=giftMap[item.gift_id];
+      if(!gift)return;
+      const senderName=profileMap[item._senderId]||(item._isAdminGift?"Administratè":"Manm KONEKTE");
+      const receiverName=profileMap[item.receiver_id]||"Animatè";
+      const line=document.createElement("p");
+      line.textContent=item._isAdminGift
+        ? `${gift.icon||"🎁"} ${senderName} bay ${receiverName} ${gift.name||"Kado"} x${item.quantity} — GRATIS`
+        : `${gift.icon||"🎁"} ${senderName} voye ${gift.name||"Kado"} x${item.quantity}`;
+      target.appendChild(line);
+      if(!liveGiftSeenIds.has(item.id)){
+        if(!firstSnapshot)showLiveGiftAnimation(item,gift,senderName,item._isAdminGift);
+        liveGiftSeenIds.add(item.id);
+      }
+    });
+    liveGiftHasSnapshot=true;
+    // Kenbe memwa deduplikasyon an limite.
+    if(liveGiftSeenIds.size>300)liveGiftSeenIds=new Set([...liveGiftSeenIds].slice(-150));
+  }catch(error){
+    console.error("LOAD LIVE GIFTS:",error);
+  }
+}
+
+/* VOYE KADO LIVE */
+async function sendLiveGift() {
+  if (liveGiftLoading) return;
+
+  const select = document.getElementById("liveGiftSelect");
+  const status = document.getElementById("liveChatStatus");
+
+  if (!currentUser || !db) {
+    if (status) status.textContent = "Tanpri konekte anvan.";
+    return;
+  }
+
+  const giftCode = select.value;
+
+  liveGiftLoading = true;
+
+  const buttons = document.querySelectorAll(
+    'button[onclick="sendLiveGift()"]'
+  );
+
+  buttons.forEach(button => button.disabled = true);
+
+  try {
+    if (!currentLiveRoomName) {
+      throw new Error("Antre nan yon LIVE anvan ou voye kado.");
+    }
+
+    const idempotencyKey = crypto.randomUUID();
+
+    const { data, error } = await db.rpc("send_live_gift", {
+      p_room_name: currentLiveRoomName,
+      p_gift_code: giftCode,
+      p_quantity: 1,
+      p_idempotency_key: idempotencyKey
+    });
+
+    if (error) throw error;
+    if (!data || !data.success) {
+      throw new Error("Nou pa kapab voye kado a.");
+    }
+
+    if (status) {
+      status.textContent =
+        "🎁 Kado voye avèk siksè! " +
+        data.total_coins + " pyès depanse.";
+    }
+
+    await loadLiveGifts();
+
+  } catch (error) {
+    console.error("SEND LIVE GIFT:", error);
+    if (status) status.textContent = "Erè: " + error.message;
+  } finally {
+    liveGiftLoading = false;
+    buttons.forEach(button => button.disabled = false);
+  }
+}
+
+/* RAFRECHI KÒMANTÈ AK KADO YO */
+function startLiveChatRefresh() {
+  if (liveChatRefreshTimer) {
+    clearInterval(liveChatRefreshTimer);
+  }
+
+  loadLiveComments();
+  loadLiveGifts();
+
+  liveChatRefreshTimer = setInterval(() => {
+    if (konekteLiveRoom && currentLiveRoomName) {
+      loadLiveComments();
+      loadLiveGifts();
+    }
+  }, 5000);
+        }
+initializeAuth();
+</script>
+</body>
+</html>
