@@ -2032,9 +2032,12 @@ async function loadProfile(){
   const isAdmin=data.role==="admin";
   el("adminPanel").classList.toggle("hidden",!isAdmin);
   if(isAdmin){
-    await loadAdminReports();
-    await loadAdminGiftControls();
-    await loadAdminFreeGiftHistory();
+    if(isAdmin){
+  await loadAdminReports();
+  await loadAdminGiftControls();
+  await loadAdminFreeGiftHistory();
+  await loadAdminMembers();
+    }
   }
 }
 
