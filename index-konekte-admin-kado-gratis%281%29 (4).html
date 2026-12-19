@@ -2020,7 +2020,217 @@ async function loadProfile(){
     }
     data=created;
   }
+/* =====================================
+   JESYON ADMINISTRATÈ KONEKTE
+===================================== */
 
+window.KONEKTE_ADMIN_PRIMARY_ID =
+  "bacca174-78da-4dda-bd91-83758fb6a300";
+
+window.KONEKTE_ADMIN_MEMBER_CACHE = [];
+
+
+/* CHARGE LIS MANM YO */
+async function loadAdminMembers(){
+
+  const status = document.getElementById("adminMembersStatus");
+  const list = document.getElementById("adminMembersList");
+
+  if(!currentUser || !db || !currentProfile ||
+     currentProfile.role !== "admin"){
+    if(status) status.textContent =
+      "Ou pa gen otorizasyon pou wè lis sa a.";
+    return;
+  }
+
+  if(status) status.textContent = "Ap chaje lis manm yo...";
+  if(list) list.replaceChildren();
+
+  const {data,error} = await db
+    .from("profiles")
+    .select("id,full_name,username,role")
+    .order("full_name",{ascending:true})
+    .limit(500);
+
+  if(error){
+    if(status) status.textContent =
+      "Erè pandan chajman: " + error.message;
+    return;
+  }
+
+  window.KONEKTE_ADMIN_MEMBER_CACHE = data || [];
+
+  filterAdminMembers();
+
+  if(status){
+    status.textContent =
+      (data || []).length + " manm jwenn.";
+  }
+}
+
+
+/* CHÈCHE MANM YO */
+function filterAdminMembers(){
+
+  const input = document.getElementById("adminMemberSearch");
+  const query = (input?.value || "").trim().toLowerCase();
+
+  const members = window.KONEKTE_ADMIN_MEMBER_CACHE || [];
+
+  const filtered = members.filter(member => {
+    const name = (member.full_name || "").toLowerCase();
+    const username = (member.username || "").toLowerCase();
+
+    return name.includes(query) || username.includes(query);
+  });
+
+  renderAdminMembers(filtered);
+}
+
+
+/* AFICHE LIS MANM YO */
+function renderAdminMembers(members){
+
+  const list = document.getElementById("adminMembersList");
+  if(!list) return;
+
+  list.replaceChildren();
+
+  if(!members.length){
+    const empty = document.createElement("p");
+    empty.className = "muted";
+    empty.textContent = "Pa gen manm ki koresponn ak rechèch la.";
+    list.appendChild(empty);
+    return;
+  }
+
+  members.forEach(member => {
+
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const name = document.createElement("strong");
+    name.textContent = member.full_name || "Manm KONEKTE";
+
+    const username = document.createElement("p");
+    username.className = "muted";
+    username.textContent = member.username
+      ? "@" + member.username
+      : "Pa gen username";
+
+    const role = document.createElement("p");
+    role.textContent = member.role === "admin"
+      ? "🛡️ Administratè"
+      : "👤 Manm";
+
+    card.append(name, username, role);
+
+    if(member.role !== "admin"){
+
+      const grantButton = document.createElement("button");
+      grantButton.type = "button";
+      grantButton.textContent = "➕ Bay wòl admin";
+
+      grantButton.onclick = () =>
+        changeAdminRole(member.id, "admin", grantButton);
+
+      card.appendChild(grantButton);
+
+    } else if(
+      currentUser.id === window.KONEKTE_ADMIN_PRIMARY_ID &&
+      member.id !== window.KONEKTE_ADMIN_PRIMARY_ID
+    ){
+
+      const removeButton = document.createElement("button");
+      removeButton.type = "button";
+      removeButton.textContent = "Retire wòl admin";
+
+      removeButton.onclick = () =>
+        changeAdminRole(member.id, "user", removeButton);
+
+      card.appendChild(removeButton);
+    }
+
+    list.appendChild(card);
+  });
+}
+
+
+/* CHANJE WÒL MANM */
+async function changeAdminRole(targetId,newRole,button){
+
+  if(!currentUser || !currentProfile ||
+     currentProfile.role !== "admin"){
+    alert("Ou pa gen otorizasyon pou fè aksyon sa a.");
+    return;
+  }
+
+  if(!["admin","user"].includes(newRole)){
+    alert("Wòl sa a pa valab.");
+    return;
+  }
+
+  if(
+    targetId === window.KONEKTE_ADMIN_PRIMARY_ID &&
+    newRole !== "admin"
+  ){
+    alert("Ou pa kapab retire wòl prensipal administratè a.");
+    return;
+  }
+
+  if(
+    newRole === "user" &&
+    currentUser.id !== window.KONEKTE_ADMIN_PRIMARY_ID
+  ){
+    alert("Se administratè prensipal la sèlman ki kapab retire wòl yon lòt administratè.");
+    return;
+  }
+
+  const target = (window.KONEKTE_ADMIN_MEMBER_CACHE || [])
+    .find(member => member.id === targetId);
+
+  if(!target){
+    alert("Manm sa a pa nan lis la. Rafrechi lis la.");
+    return;
+  }
+
+  const actionText = newRole === "admin"
+    ? "bay wòl administratè"
+    : "retire wòl administratè";
+
+  const memberName = target.full_name || "manm sa a";
+
+  if(!confirm(
+    "Èske ou sèten ou vle " + actionText +
+    " pou " + memberName + "?"
+  )){
+    return;
+  }
+
+  if(button) button.disabled = true;
+
+  const status = document.getElementById("adminMembersStatus");
+
+  if(status) status.textContent = "Ap verifye aksyon an...";
+
+  const {error} = await db.rpc("set_profile_admin_role",{
+    p_target_user_id: targetId,
+    p_new_role: newRole
+  });
+
+  if(error){
+    if(status) status.textContent =
+      "Chanjman an pa fèt: " + error.message;
+
+    if(button) button.disabled = false;
+    return;
+  }
+
+  if(status) status.textContent =
+    "Chanjman an konfime. Lis la ap rafrechi...";
+
+  await loadAdminMembers();
+}
   currentProfile=data;
   el("profileName").value=data.full_name||currentUser.user_metadata?.full_name||"";
   el("profileUsername").value=data.username||"";
