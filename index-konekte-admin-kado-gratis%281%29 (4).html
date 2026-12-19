@@ -571,7 +571,31 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
       <button type="button" class="danger" onclick="signOut()">Dekonekte</button>
       <p id="profileMessage" class="muted"></p>
     </div>
+<hr>
+<h3>🛡️ Jesyon Administratè</h3>
 
+<p class="muted">
+  Chèche manm KONEKTE yo epi jere aksè administratè yo.
+</p>
+
+<input
+  type="text"
+  id="adminMemberSearch"
+  placeholder="Chèche non oswa username..."
+  oninput="filterAdminMembers()"
+>
+
+<button type="button" onclick="loadAdminMembers()">
+  🔄 Rafrechi lis manm yo
+</button>
+
+<p id="adminMembersStatus" class="muted" aria-live="polite">
+  Lis manm yo ap parèt isit la.
+</p>
+
+<div id="adminMembersList">
+  <p class="muted">Ap tann lis manm yo...</p>
+</div>
     <div id="adminPanel" class="card hidden">
       <h2>🛡️ Panèl Administratè KONEKTE</h2>
       <p class="muted">Zòn sa a rezève pou administratè ki otorize yo.</p>
