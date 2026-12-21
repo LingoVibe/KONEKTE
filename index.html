@@ -350,6 +350,21 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
   <strong id="liveLikeCount">0</strong>
   <span>Like</span>
 </div>
+<!-- KONTWÒL MIKWO, PATAJ AK KANTITE MOUN SOU LIVE -->
+<div id="liveControlBar" style="display:none;">
+  <span id="liveViewerCount">👥 0 moun</span>
+
+  <button type="button" class="secondary"
+    id="liveMicButton" style="display:none;"
+    onclick="toggleLiveMicrophone()">
+    🔇 Etenn mikwo
+  </button>
+
+  <button type="button" class="secondary"
+    onclick="shareKonekteLive()">
+    🔗 Pataje LIVE
+  </button>
+</div>
 
 <!-- KOTE TI KÈ YO AP ANIME -->
 <div id="liveLikeOverlay" aria-hidden="true"></div>
