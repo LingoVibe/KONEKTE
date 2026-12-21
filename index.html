@@ -614,6 +614,12 @@ const SUPABASE_URL="https://xkbinssfdlbszngdcnay.supabase.co";
 const SUPABASE_KEY="sb_publishable_YORv8MzQpeUJIEDA-Cwx3g_98hWKQZJ";
 
   let db=null;
+// KONEKTE SUPABASE
+if (window.supabase && window.supabase.createClient) {
+  db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+} else {
+  console.error("Supabase JS pa chaje.");
+}
 let currentUser=null;
 let currentProfile=null;
 let authMode="register";
