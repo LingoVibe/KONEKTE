@@ -779,6 +779,28 @@ function setupLiveLikeTap(){
     showLiveFloatingHeart(event);
     sendLiveLike();
   });
+}/* AKTIVE KLIK LIKE SOU EKRAN LIVE */
+function setupLiveLikeTap(){
+  const container = document.getElementById("liveVideoContainer");
+
+  if(!container || container.dataset.liveLikeBound === "true"){
+    return;
+  }
+
+  container.dataset.liveLikeBound = "true";
+
+  container.addEventListener("click", (event) => {
+    if(!konekteLiveRoom || !currentLiveRoomName){
+      return;
+    }
+
+    showLiveFloatingHeart(event);
+    sendLiveLike();
+  });
+
+}/* ZOUTI DOM KONEKTE */
+function el(id){
+  return document.getElementById(id);
 }
 /* NAVIGASYON */
 function show(section){
