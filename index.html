@@ -794,6 +794,7 @@ function setupLiveLikeTap(){
     showLiveFloatingHeart(event);
     sendLiveLike();
   });
+
 }/* AKTIVE KLIK LIKE SOU EKRAN LIVE */
 function setupLiveLikeTap(){
   const container = document.getElementById("liveVideoContainer");
@@ -2619,9 +2620,12 @@ async function connectKonekteLive(mode, isHost = false) {
     container.innerHTML = "";
 
     const { Room, RoomEvent, Track } = liveKitClient;
-    const room = new Room();
-    konekteLiveRoom = room;
+const room = new Room();
+konekteLiveRoom = room;
 
+// AJOU KANTITE MOUN SOU LIVE
+room.on(RoomEvent.ParticipantConnected, updateLiveViewerCount);
+room.on(RoomEvent.ParticipantDisconnected, updateLiveViewerCount);
     room.on(RoomEvent.TrackSubscribed, (track) => {
       const element = track.attach();
       element.autoplay = true;
@@ -2665,6 +2669,21 @@ async function connectKonekteLive(mode, isHost = false) {
       konekteLiveIsHost = false;
       currentLiveRoomName = roomName;
     }
+// AKTIVE KONTWÒL LIVE YO
+const liveControlBar = document.getElementById("liveControlBar");
+const liveMicButton = document.getElementById("liveMicButton");
+
+if (liveControlBar) {
+  liveControlBar.style.display = "flex";
+}
+
+if (liveMicButton) {
+  liveMicButton.style.display = isHost ? "inline-flex" : "none";
+  liveMicButton.textContent = "🔇 Etenn mikwo";
+  liveMicButton.setAttribute("aria-pressed", "true");
+}
+
+updateLiveViewerCount();
 
     await startLiveLikeUpdates(roomName);
 
@@ -2711,7 +2730,84 @@ async function connectKonekteLive(mode, isHost = false) {
     konekteLiveIsHost = false;
     currentLiveRoomName = null;
 
+// KACHE KONTWÒL SI KONEKSYON LIVE LA ECHWE
+const liveControlBar = document.getElementById("liveControlBar");
+const liveMicButton = document.getElementById("liveMicButton");
+const liveViewerCount = document.getElementById("liveViewerCount");
+
+if (liveControlBar) liveControlBar.style.display = "none";
+if (liveMicButton) liveMicButton.style.display = "none";
+if (liveViewerCount) liveViewerCount.textContent = "👥 0 moun";
     status.textContent = "Erè: " + error.message;
+  }
+}
+/* KONTWÒL MIKWO, PATAJ AK KANTITE MOUN SOU LIVE */
+
+function updateLiveViewerCount() {
+  const counter = document.getElementById("liveViewerCount");
+  if (!counter) return;
+
+  const total = konekteLiveRoom
+    ? konekteLiveRoom.remoteParticipants.size + 1
+    : 0;
+
+  counter.textContent = "👥 " + total.toLocaleString() + " moun";
+}
+
+async function toggleLiveMicrophone() {
+  if (!konekteLiveRoom || !konekteLiveIsHost) {
+    alert("Se animatè LIVE la sèlman ki ka kontwole mikwo sa a.");
+    return;
+  }
+
+  const button = document.getElementById("liveMicButton");
+
+  try {
+    const nextEnabled =
+      !konekteLiveRoom.localParticipant.isMicrophoneEnabled;
+
+    await konekteLiveRoom.localParticipant.setMicrophoneEnabled(nextEnabled);
+
+    if (button) {
+      button.textContent = nextEnabled
+        ? "🔇 Etenn mikwo"
+        : "🎙️ Limen mikwo";
+
+      button.setAttribute("aria-pressed", String(nextEnabled));
+    }
+  } catch (error) {
+    console.error("Erè mikwo LIVE:", error);
+    alert("Verifye pèmisyon mikwo telefòn ou.");
+  }
+}
+
+async function shareKonekteLive() {
+  const roomName = currentLiveRoomName || "";
+
+  const shareText = roomName
+    ? "Vin gade LIVE mwen sou KONEKTE: " + roomName
+    : "Vin konekte sou KONEKTE – Vwa Mond lan!";
+
+  try {
+    if (navigator.share) {
+      await navigator.share({
+        title: "KONEKTE LIVE",
+        text: shareText,
+        url: window.location.href
+      });
+    } else if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(
+        shareText + " " + window.location.href
+      );
+      alert("Mesaj pataj la kopye!");
+    } else {
+      alert(shareText + " " + window.location.href);
+    }
+  } catch (error) {
+    if (error.name !== "AbortError") {
+      console.error("Erè pataj LIVE:", error);
+      alert("Pataj la pa reyisi. Eseye ankò.");
+    }
   }
 }
 
@@ -2766,6 +2862,22 @@ if(likeOverlay){
 liveChatLoading = false;
 liveGiftLoading = false;
 
+// NETWAYE KONTWÒL LIVE YO
+const liveControlBar = document.getElementById("liveControlBar");
+const liveMicButton = document.getElementById("liveMicButton");
+const liveViewerCount = document.getElementById("liveViewerCount");
+
+if (liveControlBar) {
+  liveControlBar.style.display = "none";
+}
+
+if (liveMicButton) {
+  liveMicButton.style.display = "none";
+}
+
+if (liveViewerCount) {
+  liveViewerCount.textContent = "👥 0 moun";
+}
     // Dekonekte LiveKit
     if (konekteLiveRoom) {
       await konekteLiveRoom.disconnect();
