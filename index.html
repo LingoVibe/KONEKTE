@@ -155,7 +155,41 @@ small{color:var(--muted)}
   font-size:15px;
   box-shadow:0 4px 15px rgba(0,0,0,.2);
 }
+/* KONTWÒL EKRAN LIVE */
+#liveControlBar{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  flex-wrap:wrap;
+  margin:12px auto;
+  padding:10px;
+  border:1px solid rgba(85,217,245,.25);
+  border-radius:16px;
+  background:rgba(32,41,75,.92);
+}
 
+#liveControlBar button{
+  width:auto;
+  margin:0;
+  padding:10px 14px;
+}
+
+#liveViewerCount{
+  color:#F5F6FF;
+  font-weight:800;
+  padding:8px 12px;
+  border-radius:20px;
+  background:#2A3561;
+}
+
+@media(max-width:480px){
+  #liveControlBar{gap:7px}
+  #liveControlBar button{
+    font-size:13px;
+    padding:9px 11px;
+  }
+}
 /* KOTE KÈ YO AP ANIME */
 #liveLikeOverlay{
   position:fixed;
