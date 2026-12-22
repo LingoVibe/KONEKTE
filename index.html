@@ -852,6 +852,15 @@ function setupLiveLikeTap(){
 function el(id){
   return document.getElementById(id);
 }
+
+/* MESAJ ESTATI POU EKRAN YO */
+function setMessage(id, message){
+  const element = el(id);
+  if(element){
+    element.textContent = message || "";
+  }
+}
+
 /* NAVIGASYON */
 function show(section){
   document.querySelectorAll("main section").forEach(s=>s.classList.remove("active"));
