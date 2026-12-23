@@ -3490,20 +3490,48 @@ async function inviteKonekteMatchUI() {
       throw new Error("Se kreyatè LIVE la ki ka envite jwè.");
     }
 
-    const username = el("matchInviteUsername").value.trim();
+    const input = el("matchInviteUsername").value.trim();
 
-    if (!username) {
-      throw new Error("Antre username jwè a.");
+    if (!input) {
+      throw new Error("Antre username oswa non jwè a.");
     }
 
-    const { data: player, error: searchError } = await db
+    const hasAtPrefix = input.startsWith("@");
+    const username = input.replace(/^@/, "").trim();
+
+    let { data: players, error: searchError } = await db
       .from("profiles")
-      .select("id,username")
-      .eq("username", username)
-      .maybeSingle();
+      .select("id,username,full_name")
+      .ilike("username", username)
+      .limit(2);
 
     if (searchError) throw searchError;
-    if (!player) throw new Error("Nou pa jwenn username sa a.");
+
+    if ((!players || players.length === 0) && !hasAtPrefix) {
+      const result = await db
+        .from("profiles")
+        .select("id,username,full_name")
+        .ilike("full_name", input)
+        .limit(2);
+
+      if (result.error) throw result.error;
+      players = result.data;
+    }
+
+    if (!players || players.length === 0) {
+      throw new Error(
+        "Nou pa jwenn jwè sa a. Eseye avèk @username li."
+      );
+    }
+
+    if (players.length > 1) {
+      throw new Error(
+        "Gen plizyè moun ki gen non sa a. Itilize @username egzak la."
+      );
+    }
+
+    const player = players[0];
+
     if (player.id === currentUser.id) {
       throw new Error("Ou pa kapab envite tèt ou.");
     }
@@ -3521,12 +3549,16 @@ async function inviteKonekteMatchUI() {
     el("matchInviteUsername").value = "";
 
     if (status) {
-      status.textContent = "Envitasyon an voye! Li ekspire apre 2 minit.";
+      status.textContent =
+        "Envitasyon an voye! Li ekspire apre 2 minit.";
     }
 
   } catch (error) {
     console.error("INVITE MATCH:", error);
-    if (status) status.textContent = "Erè: " + error.message;
+
+    if (status) {
+      status.textContent = "Erè: " + error.message;
+    }
   }
 }
 
