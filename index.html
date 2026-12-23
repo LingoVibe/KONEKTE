@@ -461,7 +461,58 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
 <div id="liveGiftFeed">
   <p class="muted">Poko gen kado.</p>
 </div>
+<hr>
 
+<div id="liveMatchPanel" class="card">
+  <h3>⚔️ KONEKTE LIVE MATCH</h3>
+  <p class="muted">
+    Defye lòt kreyatè, jwe ansanm epi fè pwen ak kado.
+  </p>
+
+  <label for="matchParticipantLimit">Kantite patisipan</label>
+  <select id="matchParticipantLimit">
+    <option value="2">2 patisipan</option>
+    <option value="4">4 patisipan</option>
+  </select>
+
+  <label for="matchDuration">Dire Match la</label>
+  <select id="matchDuration">
+    <option value="10">10 minit</option>
+    <option value="15">15 minit</option>
+  </select>
+
+  <button type="button" onclick="createKonekteMatchUI()">
+    ⚔️ Kreye Match
+  </button>
+
+  <hr>
+
+  <h3>📩 Envite yon jwè</h3>
+  <input id="matchInviteUsername"
+    type="text"
+    placeholder="Non itilizatè jwè a">
+
+  <button type="button" onclick="inviteKonekteMatchUI()">
+    ➕ Voye envitasyon
+  </button>
+
+  <button type="button" class="secondary"
+    onclick="closeKonekteMatchInvitesUI()">
+    Fèmen envitasyon yo
+  </button>
+
+  <div id="matchInvitesArea"></div>
+  <div id="matchParticipantsArea"></div>
+
+  <button type="button" onclick="startKonekteMatchUI()">
+    🚀 Kòmanse Match
+  </button>
+
+  <div id="matchScoresArea"></div>
+  <div id="matchStatus" class="muted">
+    Pa gen Match aktif.
+  </div>
+</div>
 </div>
 </section>
 
@@ -3370,6 +3421,159 @@ function startLiveChatRefresh() {
     }
   }, 5000);
         }
+/* =====================================
+   KONEKTE LIVE MATCH - PREMYE FONKSYON
+===================================== */
+
+let currentKonekteMatchId = null;
+
+async function createKonekteMatchUI() {
+  const status = el("matchStatus");
+
+  try {
+    if (!db || !currentUser) {
+      throw new Error("Ou dwe konekte sou kont ou.");
+    }
+
+    if (!konekteLiveIsHost || !currentLiveRoomName) {
+      throw new Error("Ou dwe kòmanse LIVE kòm kreyatè anvan.");
+    }
+
+    const limit = Number(el("matchParticipantLimit").value);
+    const duration = Number(el("matchDuration").value);
+
+    if (![2, 4].includes(limit) || ![10, 15].includes(duration)) {
+      throw new Error("Chwa Match la pa valab.");
+    }
+
+    if (status) status.textContent = "Kreyasyon Match la ap fèt...";
+
+    const { data, error } = await db.rpc(
+      "create_konekte_match",
+      {
+        p_room_name: currentLiveRoomName,
+        p_participant_limit: limit,
+        p_duration_minutes: duration
+      }
+    );
+
+    if (error) throw error;
+
+    currentKonekteMatchId = data;
+
+    if (status) {
+      status.textContent = "Match kreye avèk siksè! Ou kapab envite jwè yo.";
+    }
+
+  } catch (error) {
+    console.error("CREATE MATCH:", error);
+    if (status) status.textContent = "Erè: " + error.message;
+  }
+}
+
+async function inviteKonekteMatchUI() {
+  const status = el("matchStatus");
+
+  try {
+    if (!currentKonekteMatchId) {
+      throw new Error("Kreye Match la anvan ou envite jwè.");
+    }
+
+    if (!konekteLiveIsHost) {
+      throw new Error("Se kreyatè LIVE la ki ka envite jwè.");
+    }
+
+    const username = el("matchInviteUsername").value.trim();
+
+    if (!username) {
+      throw new Error("Antre username jwè a.");
+    }
+
+    const { data: player, error: searchError } = await db
+      .from("profiles")
+      .select("id,username")
+      .eq("username", username)
+      .maybeSingle();
+
+    if (searchError) throw searchError;
+    if (!player) throw new Error("Nou pa jwenn username sa a.");
+    if (player.id === currentUser.id) {
+      throw new Error("Ou pa kapab envite tèt ou.");
+    }
+
+    const { error } = await db.rpc(
+      "invite_konekte_match_participant",
+      {
+        p_match_id: currentKonekteMatchId,
+        p_invitee_id: player.id
+      }
+    );
+
+    if (error) throw error;
+
+    el("matchInviteUsername").value = "";
+
+    if (status) {
+      status.textContent = "Envitasyon an voye! Li ekspire apre 2 minit.";
+    }
+
+  } catch (error) {
+    console.error("INVITE MATCH:", error);
+    if (status) status.textContent = "Erè: " + error.message;
+  }
+}
+
+async function closeKonekteMatchInvitesUI() {
+  const status = el("matchStatus");
+
+  try {
+    if (!currentKonekteMatchId || !konekteLiveIsHost) {
+      throw new Error("Se kreyatè Match la ki ka fèmen envitasyon yo.");
+    }
+
+    const { data, error } = await db.rpc(
+      "close_konekte_match_invites",
+      { p_match_id: currentKonekteMatchId }
+    );
+
+    if (error) throw error;
+
+    if (status) {
+      status.textContent = "Envitasyon yo fèmen. Kantite envitasyon anile: " + data;
+    }
+
+  } catch (error) {
+    console.error("CLOSE MATCH INVITES:", error);
+    if (status) status.textContent = "Erè: " + error.message;
+  }
+}
+
+async function startKonekteMatchUI() {
+  const status = el("matchStatus");
+
+  try {
+    if (!currentKonekteMatchId || !konekteLiveIsHost) {
+      throw new Error("Se kreyatè Match la ki ka kòmanse li.");
+    }
+
+    if (status) status.textContent = "Match la ap kòmanse...";
+
+    const { data, error } = await db.rpc(
+      "start_konekte_match",
+      { p_match_id: currentKonekteMatchId }
+    );
+
+    if (error) throw error;
+
+    if (status) {
+      status.textContent = "Match la kòmanse! Bon jwèt! ⚔️";
+    }
+
+  } catch (error) {
+    console.error("START MATCH:", error);
+    if (status) status.textContent = "Erè: " + error.message;
+  }
+}
 initializeAuth();
 </script>
 </body>
