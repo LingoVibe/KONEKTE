@@ -1019,9 +1019,13 @@ async function showUser(){
   await loadProfile();
   await loadNotifications();
   await loadFollowStats();
-
+await loadKonekteMatchInvitesUI();
   if(notificationRefreshTimer)clearInterval(notificationRefreshTimer);
   notificationRefreshTimer=setInterval(loadNotifications,20000);
+if(matchInviteRefreshTimer) clearInterval(matchInviteRefreshTimer);
+matchInviteRefreshTimer = setInterval(() => {
+  if(currentUser) loadKonekteMatchInvitesUI();
+}, 15000);
 }
 
 /* PWOFIL AK WÒL ADMIN */
@@ -3574,6 +3578,127 @@ async function startKonekteMatchUI() {
     if (status) status.textContent = "Erè: " + error.message;
   }
 }
+let matchInviteRefreshTimer = null;
+
+async function loadKonekteMatchInvitesUI() {
+  const area = el("matchInvitesArea");
+  if (!area || !currentUser || !db) return;
+
+  try {
+    const { data, error } = await db
+      .from("match_invites")
+      .select(`
+        id,
+        match_id,
+        expires_at,
+        match_sessions:match_sessions!match_invites_match_id_fkey(live_room_name, participant_limit, duration_minutes),
+        inviter:profiles!match_invites_inviter_id_fkey(username, full_name)
+      `)
+      .eq("invitee_id", currentUser.id)
+      .eq("status", "pending")
+      .gt("expires_at", new Date().toISOString())
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    area.replaceChildren();
+
+    const heading = document.createElement("h3");
+    heading.textContent = "📩 Envitasyon LIVE MATCH";
+    area.appendChild(heading);
+
+    if (!data || data.length === 0) {
+      const empty = document.createElement("p");
+      empty.className = "muted";
+      empty.textContent = "Ou pa gen envitasyon Match kounye a.";
+      area.appendChild(empty);
+      return;
+    }
+
+    data.forEach(invite => {
+      const card = document.createElement("div");
+      card.className = "post";
+
+      const info = document.createElement("p");
+      const inviterName =
+        invite.inviter?.username ||
+        invite.inviter?.full_name ||
+        "Yon kreyatè";
+
+      info.textContent =
+        inviterName + " envite w nan LIVE MATCH. " +
+        "Sal: " + (invite.match_sessions?.live_room_name || "LIVE") +
+        " | " + (invite.match_sessions?.participant_limit || 2) +
+        " jwè | " +
+        (invite.match_sessions?.duration_minutes || 10) +
+        " minit.";
+
+      const actions = document.createElement("div");
+      actions.className = "row";
+
+      const accept = document.createElement("button");
+      accept.type = "button";
+      accept.textContent = "✅ Aksepte";
+
+      accept.addEventListener("click", () => {
+        respondKonekteMatchInviteUI(invite.id, true);
+      });
+
+      const decline = document.createElement("button");
+      decline.type = "button";
+      decline.className = "danger";
+      decline.textContent = "❌ Refize";
+
+      decline.addEventListener("click", () => {
+        respondKonekteMatchInviteUI(invite.id, false);
+      });
+
+      actions.append(accept, decline);
+      card.append(info, actions);
+      area.appendChild(card);
+    });
+
+  } catch (error) {
+    console.error("LOAD MATCH INVITES:", error);
+    area.textContent = "Nou pa kapab chaje envitasyon yo kounye a.";
+  }
+}
+
+async function respondKonekteMatchInviteUI(inviteId, accept) {
+  try {
+    if (!currentUser || !db) {
+      throw new Error("Ou dwe konekte sou kont ou.");
+    }
+
+    const { data, error } = await db.rpc(
+      "respond_konekte_match_invite",
+      {
+        p_invite_id: inviteId,
+        p_accept: accept
+      }
+    );
+
+    if (error) throw error;
+
+    if (data === false) {
+      setMessage("matchStatus", "Envitasyon an ekspire oswa Match la pa disponib ankò.");
+    } else {
+      setMessage(
+        "matchStatus",
+        accept
+          ? "Ou aksepte envitasyon Match la! ⚔️"
+          : "Ou refize envitasyon Match la."
+      );
+    }
+
+    await loadKonekteMatchInvitesUI();
+
+  } catch (error) {
+    console.error("RESPOND MATCH INVITE:", error);
+    setMessage("matchStatus", "Erè: " + error.message);
+  }
+}
+
 initializeAuth();
 </script>
 </body>
