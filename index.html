@@ -288,6 +288,156 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
 .video-hint{font-size:12px;color:var(--muted);line-height:1.5}
 @media(max-width:520px){#videoEditorPreview{max-height:48vh}.video-card{padding:10px}}
 
+/* KONEKTE HOME REDESIGN */
+
+.home-hero {
+  background: linear-gradient(135deg, #20294B, #2A3561);
+  border: 1px solid #7657F6;
+  border-radius: 22px;
+  padding: 22px;
+  margin-bottom: 22px;
+  box-shadow: 0 8px 25px rgba(118, 87, 246, 0.18);
+}
+
+.home-label {
+  color: #55D9F5;
+  font-weight: 800;
+  letter-spacing: 1px;
+  font-size: 12px;
+}
+
+.home-hero h2 {
+  color: #F5F6FF;
+  margin: 12px 0;
+}
+
+.home-hero p {
+  color: #B9C3E8;
+}
+
+.home-section-heading {
+  margin: 22px 0 14px;
+}
+
+.home-section-heading h3 {
+  color: #F5F6FF;
+  margin-bottom: 5px;
+}
+
+.home-section-heading p {
+  color: #B9C3E8;
+  margin-top: 0;
+}
+
+.home-feature-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.home-feature {
+  min-height: 135px;
+  padding: 16px 10px;
+  border-radius: 18px;
+  border: 1px solid #7657F6;
+  background: linear-gradient(145deg, #20294B, #10152F);
+  color: #F5F6FF;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 8px;
+  text-align: left;
+}
+
+.home-feature span {
+  font-size: 27px;
+}
+
+.home-feature strong {
+  font-size: 15px;
+}
+
+.home-feature small {
+  color: #B9C3E8;
+  font-size: 12px;
+}
+
+.home-gift-banner {
+  background: linear-gradient(120deg, #7657F6, #303F83);
+  border: 1px solid #55D9F5;
+  border-radius: 20px;
+  padding: 18px;
+  margin: 20px 0;
+  color: #F5F6FF;
+}
+
+.home-gift-banner p {
+  color: #F5F6FF;
+}
+
+.home-menu-button {
+  width: 100%;
+  padding: 16px;
+  margin: 18px 0;
+  border-radius: 16px;
+  border: 1px solid #55D9F5;
+  background: #20294B;
+  color: #F5F6FF;
+  font-weight: bold;
+}
+
+/* KONEKTE CENTRAL MENU */
+
+.konekte-menu-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(5, 8, 25, 0.88);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 15px;
+}
+
+.konekte-menu-sheet {
+  width: 100%;
+  max-width: 500px;
+  background: #10152F;
+  border: 1px solid #7657F6;
+  border-radius: 24px;
+  padding: 22px;
+  color: #F5F6FF;
+  box-shadow: 0 0 30px rgba(118, 87, 246, 0.3);
+}
+
+.konekte-menu-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.konekte-menu-header h2 {
+  color: #55D9F5;
+}
+
+.konekte-menu-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.konekte-menu-grid button {
+  min-height: 65px;
+  border: 1px solid #7657F6;
+  border-radius: 15px;
+  background: #20294B;
+  color: #F5F6FF;
+  font-weight: bold;
+  padding: 12px;
+}
 </style>
 </head>
 <body>
@@ -307,17 +457,58 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
 
 <main>
 <section id="home" class="active">
-  <div class="card">
-    <h2>Byenveni sou KONEKTE 🌍</h2>
+
+  <div class="home-hero">
+    <p class="home-label">🌍 KONEKTE — VWA MON LAN</p>
+    <h2>Byenveni sou KONEKTE</h2>
     <p>Kote vwa moun rankontre, pataje epi konekte ak lemonn.</p>
     <p id="welcomeUser" class="muted">Konekte ak kominote a.</p>
-    <button type="button" onclick="show('community')">Dekouvri kominote a</button>
+    <button type="button" onclick="show('community')">
+      Dekouvri kominote a
+    </button>
   </div>
-  <div class="card">
-    <h3>🔴 LIVE PIBLIK</h3>
-    <p>Espas LIVE piblik la ap prepare.</p>
-    <button type="button" onclick="show('live')">Dekouvri LIVE</button>
+
+  <div class="home-section-heading">
+    <h3>Eksplore KONEKTE</h3>
+    <p>Tout sa ou bezwen, yon sèl kote.</p>
   </div>
+
+  <div class="home-feature-grid">
+
+    <button type="button" class="home-feature" onclick="show('live')">
+      <span>🔴</span>
+      <strong>LIVE</strong>
+      <small>Antre nan LIVE piblik</small>
+    </button>
+
+    <button type="button" class="home-feature" onclick="openKonekteMatchFromHome()">
+      <span>⚔️</span>
+      <strong>LIVE MATCH</strong>
+      <small>Defi lòt kreyatè</small>
+    </button>
+
+    <button type="button" class="home-feature" onclick="show('videos')">
+      <span>🎬</span>
+      <strong>Videyo</strong>
+      <small>Gade epi pataje</small>
+    </button>
+
+    <button type="button" class="home-feature" onclick="show('community')">
+      <span>👥</span>
+      <strong>Kominote</strong>
+      <small>Konekte ak moun</small>
+    </button>
+
+  </div>
+
+  <div class="home-gift-banner">
+    <h3>🎁 Mond KONEKTE a ap tann ou!</h3>
+    <p>Pataje moman ou yo, rankontre nouvo moun epi viv eksperyans LIVE.</p>
+    <button type="button" onclick="show('live')">
+      Dekouvri LIVE
+    </button>
+  </div>
+
   <div class="card">
     <h3>🗳️ Kesyon jounen an</h3>
     <p>Èske rezo sosyal yo fè mond lan pi pwòch?</p>
@@ -327,13 +518,20 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
     </div>
     <p id="voteResult" class="muted"></p>
   </div>
+
   <div class="card">
     <h3>🌟 Defi jounen an</h3>
     <p>Rakonte yon bèl eksperyans ki chanje lavi ou.</p>
-    <button type="button" onclick="show('community')">Pataje eksperyans mwen</button>
+    <button type="button" onclick="show('community')">
+      Pataje eksperyans mwen
+    </button>
   </div>
-</section>
 
+  <button type="button" class="home-menu-button" onclick="openKonekteMenu()">
+    ☰ Louvri meni KONEKTE
+  </button>
+
+</section>
 
 <section id="live">
   <div class="card">
@@ -699,13 +897,56 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
   </div>
 </section>
 </main>
+<!-- MENI SANTRAL KONEKTE -->
+<div id="konekteCentralMenu" class="konekte-menu-overlay" style="display:none;">
 
+  <div class="konekte-menu-sheet">
+
+    <div class="konekte-menu-header">
+      <h2>🌍 KONEKTE</h2>
+      <button type="button" onclick="closeKonekteMenu()">✕</button>
+    </div>
+
+    <p>Chwazi sa ou vle dekouvri.</p>
+
+    <div class="konekte-menu-grid">
+
+      <button type="button" onclick="show('live')">🔴 LIVE</button>
+
+      <button type="button" onclick="openKonekteMatchFromHome()">⚔️ LIVE MATCH</button>
+
+      <button type="button" onclick="show('videos')">🎬 Videyo</button>
+
+      <button type="button" onclick="show('community')">🌍 Kominote</button>
+
+      <button type="button" onclick="show('profile')">👤 Pwofil</button>
+
+    </div>
+
+    <button type="button" onclick="closeKonekteMenu()">Fèmen meni an</button>
+
+  </div>
+</div>
 <nav>
-  <button type="button" class="active" data-section="home" onclick="show('home')">🏠 Akèy</button>
-  <button type="button" data-section="live" onclick="show('live')">🔴 LIVE</button>
-  <button type="button" data-section="videos" onclick="show('videos')">🎬 Videyo</button>
-  <button type="button" data-section="community" onclick="show('community')">🌍 Kominote</button>
-  <button type="button" data-section="profile" onclick="show('profile')">👤 Pwofil</button>
+  <button type="button" class="active"
+    data-section="home" onclick="show('home')">
+    🏠 Akèy
+  </button>
+
+  <button type="button"
+    data-section="live" onclick="show('live')">
+    🔴 LIVE
+  </button>
+
+  <button type="button"
+    onclick="openKonekteMenu()">
+    ☰ Meni
+  </button>
+
+  <button type="button"
+    data-section="profile" onclick="show('profile')">
+    👤 Pwofil
+  </button>
 </nav>
 
 <script>
@@ -912,31 +1153,82 @@ function setMessage(id, message){
   }
 }
 
-/* NAVIGASYON */
+/* NAVIGASYON KONEKTE */
 function show(section){
-  document.querySelectorAll("main section").forEach(s=>s.classList.remove("active"));
+
+  if(typeof closeKonekteMenu === "function"){
+    closeKonekteMenu();
+  }
+
+  document.querySelectorAll("main section").forEach(s=>{
+    s.classList.remove("active");
+  });
+
   el(section)?.classList.add("active");
 
   document.querySelectorAll("nav button").forEach(b=>{
-    b.classList.toggle("active",b.dataset.section===section);
+    b.classList.toggle(
+      "active",
+      b.dataset.section === section
+    );
   });
 
-  if(section==="videos")loadVideos();
+  if(section === "videos"){
+    loadVideos();
+  }
 
-  if(section==="community"){
+  if(section === "community"){
     loadPosts();
     loadMembers();
     loadGroups();
   }
 
-  if(section==="profile"&&currentUser)loadFollowStats();
+  if(section === "profile" && currentUser){
+    loadFollowStats();
+  }
 
-if(section==="live") loadPublicLives();
+  if(section === "live"){
+    loadPublicLives();
+  }
 }
-
 /* KESYON JOUNEN AN */
 function vote(answer){
   setMessage("voteResult","Mèsi paske ou patisipe! Repons ou: "+answer);
+}
+/* KONEKTE CENTRAL MENU */
+
+function openKonekteMenu(){
+  const menu = document.getElementById("konekteCentralMenu");
+
+  if(menu){
+    menu.style.display = "flex";
+  }
+}
+
+function closeKonekteMenu(){
+  const menu = document.getElementById("konekteCentralMenu");
+
+  if(menu){
+    menu.style.display = "none";
+  }
+}
+
+/* OUVRI LIVE MATCH DEPI AKÈY */
+
+function openKonekteMatchFromHome(){
+
+  closeKonekteMenu();
+
+  show("live");
+
+  const matchPanel = document.getElementById("liveMatchPanel");
+
+  if(matchPanel){
+    matchPanel.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  }
 }
 
 /* KONEKSYON AK ENSKRIPSYON */
