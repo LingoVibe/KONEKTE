@@ -1053,7 +1053,7 @@ async function publish(){
   const content=el("postInput").value.trim();
   if(!content)return alert("Ekri yon mesaj anvan ou pibliye.");
 
-  const {error}=await db.from("posts").insert({user_id:currentUser.id,content});
+  const {error}=awaitñ db.from("posts").insert({user_id:currentUser.id,content});
   if(error)return alert("Erè piblikasyon: "+error.message);
 
   el("postInput").value="";
@@ -2029,7 +2029,8 @@ async function signOut(){
   if(chatRefreshTimer) clearInterval(chatRefreshTimer);
   if(notificationRefreshTimer) clearInterval(notificationRefreshTimer);
   if(groupChatRefreshTimer) clearInterval(groupChatRefreshTimer);
-
+if(matchInviteRefreshTimer) clearInterval(matchInviteRefreshTimer);
+matchInviteRefreshTimer = null;
   chatRefreshTimer = null;
   notificationRefreshTimer = null;
   groupChatRefreshTimer = null;
@@ -2086,14 +2087,16 @@ async function initializeAuth(){
       currentProfile=null;
 
       if(chatRefreshTimer)clearInterval(chatRefreshTimer);
-      if(notificationRefreshTimer)clearInterval(notificationRefreshTimer);
-      if(groupChatRefreshTimer)clearInterval(groupChatRefreshTimer);
+if(notificationRefreshTimer)clearInterval(notificationRefreshTimer);
+if(groupChatRefreshTimer)clearInterval(groupChatRefreshTimer);
+if(matchInviteRefreshTimer)clearInterval(matchInviteRefreshTimer);
 
-      chatRefreshTimer=null;
-      notificationRefreshTimer=null;
-      groupChatRefreshTimer=null;
-      currentChatUser=null;
-      currentGroup=null;
+chatRefreshTimer=null;
+notificationRefreshTimer=null;
+groupChatRefreshTimer=null;
+matchInviteRefreshTimer=null;
+currentChatUser=null;
+currentGroup=null;
 
       el("adminPanel").classList.add("hidden");
       el("profileBox").classList.add("hidden");
