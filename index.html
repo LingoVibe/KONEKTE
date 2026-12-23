@@ -1053,7 +1053,7 @@ async function publish(){
   const content=el("postInput").value.trim();
   if(!content)return alert("Ekri yon mesaj anvan ou pibliye.");
 
-  const {error}=awaitñ db.from("posts").insert({user_id:currentUser.id,content});
+  const {error}=await db.from("posts").insert({user_id:currentUser.id,content});
   if(error)return alert("Erè piblikasyon: "+error.message);
 
   el("postInput").value="";
