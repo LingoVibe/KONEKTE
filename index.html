@@ -737,6 +737,216 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
     margin: 0;
   }
 }
+
+/* ==================================
+   KONEKTE LIVE — EKRAN PRESKE PLEN
+================================== */
+
+@media (max-width: 600px) {
+
+  .live-broadcast-shell {
+    position: relative;
+    display: block;
+    width: 100%;
+    margin: 0 auto;
+    padding: 0;
+    gap: 0;
+    border: 0;
+    border-radius: 0;
+    background: #10152F;
+    overflow: hidden;
+  }
+
+  .live-stage {
+    position: relative;
+    width: 100%;
+    height: 88svh;
+    min-height: 560px;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    overflow: hidden;
+    background: #10152F;
+  }
+
+  #liveVideoContainer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    max-height: none;
+    display: block;
+    border: 0;
+    border-radius: 0;
+    overflow: hidden;
+    background: #000;
+  }
+
+  #liveVideoContainer video {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    max-height: none;
+    object-fit: cover;
+    border-radius: 0;
+  }
+
+  .live-stage-header {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    z-index: 10;
+    padding: 8px 12px;
+    border: 1px solid #7657F6;
+    border-radius: 14px;
+    background: rgba(16,21,47,.82);
+  }
+
+  #liveLikeBar {
+    position: absolute;
+    top: 65px;
+    left: 12px;
+    z-index: 12;
+    padding: 7px 12px;
+    border-radius: 20px;
+    background: rgba(16,21,47,.82);
+    color: #F5F6FF;
+  }
+
+  #liveControlBar {
+    position: absolute;
+    top: 65px;
+    right: 10px;
+    z-index: 15;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+    border-radius: 16px;
+    background: rgba(16,21,47,.82);
+  }
+
+  #liveControlBar button {
+    min-width: 42px;
+    padding: 8px;
+    border-radius: 12px;
+  }
+
+  #liveViewerCount {
+    color: #55D9F5;
+    font-size: 12px;
+    font-weight: bold;
+  }
+
+  #liveLikeOverlay,
+  #liveGiftOverlay {
+    position: absolute;
+    inset: 0;
+    z-index: 8;
+    pointer-events: none;
+  }
+
+  #leaveLiveButton {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 20;
+    padding: 7px 10px;
+    border-radius: 20px;
+  }
+
+  .live-chat-panel {
+    position: absolute;
+    left: 8px;
+    bottom: 12px;
+    z-index: 14;
+    width: calc(70% - 12px);
+    max-height: 34%;
+    padding: 8px;
+    margin: 0;
+    overflow: hidden;
+    border: 1px solid rgba(118,87,246,.65);
+    border-radius: 14px;
+    background: rgba(16,21,47,.82);
+    backdrop-filter: blur(6px);
+  }
+
+  .live-chat-panel h3 {
+    margin: 0 0 5px;
+    font-size: 13px;
+  }
+
+  .live-comments {
+    max-height: 100px;
+    overflow-y: auto;
+    font-size: 12px;
+  }
+
+  .live-chat-controls {
+    display: flex;
+    gap: 5px;
+    margin-top: 6px;
+  }
+
+  .live-chat-controls input {
+    min-width: 0;
+    width: 100%;
+    font-size: 12px;
+  }
+
+  .live-chat-controls button {
+    padding: 7px;
+    font-size: 12px;
+  }
+
+  .live-gift-dock {
+    position: absolute;
+    right: 8px;
+    bottom: 12px;
+    z-index: 14;
+    width: 28%;
+    max-height: 34%;
+    padding: 7px;
+    margin: 0;
+    overflow-y: auto;
+    border: 1px solid rgba(85,217,245,.65);
+    border-radius: 14px;
+    background: rgba(16,21,47,.88);
+    backdrop-filter: blur(6px);
+  }
+
+  .live-gift-dock h3 {
+    margin: 0 0 5px;
+    font-size: 12px;
+  }
+
+  .live-gift-dock > p {
+    display: none;
+  }
+
+  #coinWalletBalance {
+    font-size: 10px;
+    gap: 3px;
+  }
+
+  #liveGiftSelect,
+  .live-gift-dock button {
+    width: 100%;
+    min-width: 0;
+    margin-top: 5px;
+    padding: 7px 3px;
+    font-size: 11px;
+  }
+
+  #liveGiftFeed {
+    display: none;
+  }
+}
+
 </style>
 </head>
 <body>
