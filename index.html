@@ -994,16 +994,12 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
     Defye lòt kreyatè, jwe ansanm epi fè pwen ak kado.
   </p>
 
-  <label for="matchParticipantLimit">Kantite patisipan</label>
-  <select id="matchParticipantLimit">
-    <option value="2">2 patisipan</option>
-    <option value="4">4 patisipan</option>
-  </select>
-
   <label for="matchDuration">Dire Match la</label>
   <select id="matchDuration">
-    <option value="10">10 minit</option>
-    <option value="15">15 minit</option>
+    <option value="45" selected>45 minit</option>
+    <option value="60">60 minit</option>
+    <option value="90">90 minit</option>
+    <option value="120">120 minit</option>
   </select>
 
   <button type="button" onclick="createKonekteMatchUI()">
@@ -4068,9 +4064,9 @@ async function createKonekteMatchUI() {
     const limit = Number(el("matchParticipantLimit").value);
     const duration = Number(el("matchDuration").value);
 
-    if (![2, 4].includes(limit) || ![10, 15].includes(duration)) {
-      throw new Error("Chwa Match la pa valab.");
-    }
+    if (![2, 4].includes(limit) || ![45, 60, 90, 120].includes(duration)) {
+  throw new Error("Chwa Match la pa valab.");
+}
 
     if (status) status.textContent = "Kreyasyon Match la ap fèt...";
 
