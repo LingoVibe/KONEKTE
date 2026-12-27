@@ -4355,9 +4355,12 @@ async function loadLiveComments() {
       author.textContent = names[comment.user_id] + ": ";
       message.textContent = comment.content;
 
-      line.append(author, message);
+            line.append(author, message);
       target.appendChild(line);
     });
+
+    target.scrollTop = target.scrollHeight;
+
   } catch (error) {
     console.error("LIVE COMMENTS:", error);
   } finally {
