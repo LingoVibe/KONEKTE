@@ -3921,9 +3921,10 @@ updateLiveViewerCount();
       likeBar.style.display = "flex";
     }
 
-    setupLiveLikeTap();
-    await loadPublicLives();
-    startLiveChatRefresh();
+   setupLiveLikeTap();
+await loadPublicLives();
+startLiveChatRefresh();
+await startLiveCommentsRealtime();
 
     status.textContent = "LIVE konekte! Non chan an: " + roomName;
 
@@ -4090,6 +4091,17 @@ if(likeOverlay){
 
 liveChatLoading = false;
 liveGiftLoading = false;
+
+// NETWAYE KANAL KOMANTE LIVE REALTIME
+if (liveCommentsChannel && db) {
+  try {
+    await db.removeChannel(liveCommentsChannel);
+  } catch (error) {
+    console.warn("Erè retire kanal kòmantè LIVE:", error);
+  }
+
+  liveCommentsChannel = null;
+}
 
 // NETWAYE KONTWÒL LIVE YO
 const liveControlBar = document.getElementById("liveControlBar");
@@ -4349,6 +4361,48 @@ async function loadLiveComments() {
     console.error("LIVE COMMENTS:", error);
   } finally {
     liveChatLoading = false;
+  }
+}
+
+/* KONEKTE KÒMANTÈ LIVE AK SUPABASE REALTIME */
+async function startLiveCommentsRealtime() {
+  if (!db || !currentUser || !currentLiveRoomName) return;
+
+  try {
+    // Retire ansyen kanal la si li egziste
+    if (liveCommentsChannel) {
+      await db.removeChannel(liveCommentsChannel);
+      liveCommentsChannel = null;
+    }
+
+    // Jwenn ID chanm LIVE aktyèl la
+    const room = await getCurrentLiveRoom();
+
+    // Koute nouvo kòmantè pou chanm sa a sèlman
+    liveCommentsChannel = db
+      .channel("live-comments-" + room.id)
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "live_comments",
+          filter: "room_id=eq." + room.id
+        },
+        () => {
+          loadLiveComments();
+        }
+      )
+      .subscribe((status) => {
+        if (status === "SUBSCRIBED") {
+          console.log("LIVE COMMENTS REALTIME AKTIF!");
+        } else if (status === "CHANNEL_ERROR") {
+          console.error("Erè koneksyon LIVE COMMENTS REALTIME.");
+        }
+      });
+
+  } catch (error) {
+    console.error("LIVE COMMENTS REALTIME:", error);
   }
 }
 
