@@ -1229,7 +1229,11 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
     <button type="button" class="secondary" onclick="loadNotifications()">Actualiser</button>
   </div>
   <div id="notificationList" class="muted">Pa gen notifikasyon.</div>
+  <div id="matchInviteNotifications"></div>
 </div>
+
+<!-- KONEKTE GLOBAL LIVE MATCH INVITATIONS -->
+<div id="globalMatchInviteArea" class="hidden" aria-live="polite"></div>
 
 <main>
 <section id="home" class="active">
@@ -1639,7 +1643,15 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
 
   <div id="memberProfileView" class="card hidden"></div>
 
-  <div id="privateChatPanel" class="chat-panel hidden">
+<!-- ENVITASYON LIVE MATCH NAN BWAT MESAJ -->
+<div class="card">
+  <h3>📩 Envitasyon LIVE MATCH</h3>
+  <div id="matchInviteInboxArea">
+    <p class="muted">Envitasyon yo ap parèt isit la.</p>
+  </div>
+</div>
+
+<div id="privateChatPanel" class="chat-panel hidden">
     <div class="chat-header">
       <strong id="chatTitle">Mesaj prive</strong>
       <button type="button" class="secondary" onclick="closePrivateChat()">Fèmen</button>
@@ -2146,8 +2158,8 @@ async function showUser(){
   el("profileEmail").textContent="Imel: "+currentUser.email;
 
   await loadProfile();
-  await loadNotifications();
-  await loadFollowStats();
+await loadNotifications();
+await loadFollowStats();
 await loadKonekteMatchInvitesUI();
   if(notificationRefreshTimer)clearInterval(notificationRefreshTimer);
   notificationRefreshTimer=setInterval(loadNotifications,20000);
@@ -3174,11 +3186,19 @@ async function signOut(){
   if(chatRefreshTimer) clearInterval(chatRefreshTimer);
   if(notificationRefreshTimer) clearInterval(notificationRefreshTimer);
   if(groupChatRefreshTimer) clearInterval(groupChatRefreshTimer);
-if(matchInviteRefreshTimer) clearInterval(matchInviteRefreshTimer);
-matchInviteRefreshTimer = null;
+  if(matchInviteRefreshTimer) clearInterval(matchInviteRefreshTimer);
+
+  matchInviteRefreshTimer = null;
   chatRefreshTimer = null;
   notificationRefreshTimer = null;
   groupChatRefreshTimer = null;
+
+  // Netwaye envitasyon LIVE MATCH yo sou ekran an
+  const globalInviteArea = el("globalMatchInviteArea");
+  if(globalInviteArea){
+    globalInviteArea.classList.add("hidden");
+    globalInviteArea.replaceChildren();
+  }
 
   currentChatUser = null;
   currentGroup = null;
@@ -4817,9 +4837,18 @@ async function startKonekteMatchUI() {
 }
 let matchInviteRefreshTimer = null;
 
+
 async function loadKonekteMatchInvitesUI() {
-  const area = el("matchInvitesArea");
-  if (!area || !currentUser || !db) return;
+  if (!currentUser || !db) return;
+
+  const areas = [
+    el("matchInvitesArea"),
+    el("matchInviteInboxArea"),
+    el("globalMatchInviteArea"),
+    el("matchInviteNotifications")
+  ].filter(Boolean);
+
+  if (!areas.length) return;
 
   try {
     const { data, error } = await db
@@ -4827,77 +4856,160 @@ async function loadKonekteMatchInvitesUI() {
       .select(`
         id,
         match_id,
+        status,
+        created_at,
         expires_at,
-        match_sessions:match_sessions!match_invites_match_id_fkey(live_room_name, participant_limit, duration_minutes),
-        inviter:profiles!match_invites_inviter_id_fkey(username, full_name)
+        match_sessions:match_sessions!match_invites_match_id_fkey(
+          live_room_name,
+          participant_limit,
+          duration_minutes
+        ),
+        inviter:profiles!match_invites_inviter_id_fkey(
+          username,
+          full_name
+        )
       `)
       .eq("invitee_id", currentUser.id)
-      .eq("status", "pending")
-      .gt("expires_at", new Date().toISOString())
       .order("created_at", { ascending: false });
 
     if (error) throw error;
 
-    area.replaceChildren();
+    const now = Date.now();
+    const invites = data || [];
 
-    const heading = document.createElement("h3");
-    heading.textContent = "📩 Envitasyon LIVE MATCH";
-    area.appendChild(heading);
+    function renderInvites(area, mode) {
+      area.replaceChildren();
 
-    if (!data || data.length === 0) {
-      const empty = document.createElement("p");
-      empty.className = "muted";
-      empty.textContent = "Ou pa gen envitasyon Match kounye a.";
-      area.appendChild(empty);
-      return;
+      const heading = document.createElement("h3");
+      heading.textContent = mode === "global"
+        ? "⚔️ Nouvo envitasyon LIVE MATCH"
+        : "📩 Envitasyon LIVE MATCH";
+
+      area.appendChild(heading);
+
+      const visibleInvites = mode === "global"
+        ? invites.filter(invite =>
+            invite.status === "pending" &&
+            new Date(invite.expires_at).getTime() > now
+          )
+        : invites;
+
+      if (!visibleInvites.length) {
+        const empty = document.createElement("p");
+        empty.className = "muted";
+        empty.textContent = mode === "global"
+          ? "Pa gen nouvo envitasyon."
+          : "Ou pa gen envitasyon LIVE MATCH.";
+        area.appendChild(empty);
+        return;
+      }
+
+      visibleInvites.forEach(invite => {
+        const card = document.createElement("div");
+        card.className = "post";
+
+        const inviterName =
+          invite.inviter?.username ||
+          invite.inviter?.full_name ||
+          "Yon kreyatè";
+
+        const expired =
+          !invite.expires_at ||
+          new Date(invite.expires_at).getTime() <= now ||
+          invite.status === "expired";
+
+        const info = document.createElement("p");
+
+        info.textContent =
+          inviterName + " envite w nan LIVE MATCH. " +
+          "Sal: " +
+          (invite.match_sessions?.live_room_name || "LIVE") +
+          " | " +
+          (invite.match_sessions?.participant_limit || 2) +
+          " jwè | " +
+          (invite.match_sessions?.duration_minutes || 45) +
+          " minit.";
+
+        card.appendChild(info);
+
+        const status = document.createElement("p");
+        status.className = "muted";
+
+        if (invite.status === "accepted") {
+          status.textContent = "✅ Ou te aksepte envitasyon sa a.";
+        } else if (invite.status === "declined") {
+          status.textContent = "❌ Ou te refize envitasyon sa a.";
+        } else if (expired) {
+          status.textContent = "⌛ Envitasyon sa a ekspire.";
+        } else if (invite.status === "pending") {
+          status.textContent = "⏳ Envitasyon an ap tann repons ou.";
+        } else {
+          status.textContent = "Estati: " + invite.status;
+        }
+
+        card.appendChild(status);
+
+        if (invite.status === "pending" && !expired) {
+          const actions = document.createElement("div");
+          actions.className = "row";
+
+          const accept = document.createElement("button");
+          accept.type = "button";
+          accept.textContent = "✅ Aksepte";
+          accept.addEventListener("click", () => {
+            respondKonekteMatchInviteUI(invite.id, true);
+          });
+
+          const decline = document.createElement("button");
+          decline.type = "button";
+          decline.className = "danger";
+          decline.textContent = "❌ Refize";
+          decline.addEventListener("click", () => {
+            respondKonekteMatchInviteUI(invite.id, false);
+          });
+
+          actions.append(accept, decline);
+          card.appendChild(actions);
+        }
+
+        area.appendChild(card);
+      });
     }
 
-    data.forEach(invite => {
-      const card = document.createElement("div");
-      card.className = "post";
+    const matchArea = el("matchInvitesArea");
+    const inboxArea = el("matchInviteInboxArea");
+    const globalArea = el("globalMatchInviteArea");
+    const notificationInviteArea = el("matchInviteNotifications");
 
-      const info = document.createElement("p");
-      const inviterName =
-        invite.inviter?.username ||
-        invite.inviter?.full_name ||
-        "Yon kreyatè";
+    if (matchArea) renderInvites(matchArea, "match");
+    if (inboxArea) renderInvites(inboxArea, "inbox");
+    if (notificationInviteArea) {
+      renderInvites(notificationInviteArea, "inbox");
+    }
 
-      info.textContent =
-        inviterName + " envite w nan LIVE MATCH. " +
-        "Sal: " + (invite.match_sessions?.live_room_name || "LIVE") +
-        " | " + (invite.match_sessions?.participant_limit || 2) +
-        " jwè | " +
-        (invite.match_sessions?.duration_minutes || 10) +
-        " minit.";
+    if (globalArea) {
+      const activeGlobalInvites = invites.filter(invite =>
+        invite.status === "pending" &&
+        invite.expires_at &&
+        new Date(invite.expires_at).getTime() > now
+      );
 
-      const actions = document.createElement("div");
-      actions.className = "row";
-
-      const accept = document.createElement("button");
-      accept.type = "button";
-      accept.textContent = "✅ Aksepte";
-
-      accept.addEventListener("click", () => {
-        respondKonekteMatchInviteUI(invite.id, true);
-      });
-
-      const decline = document.createElement("button");
-      decline.type = "button";
-      decline.className = "danger";
-      decline.textContent = "❌ Refize";
-
-      decline.addEventListener("click", () => {
-        respondKonekteMatchInviteUI(invite.id, false);
-      });
-
-      actions.append(accept, decline);
-      card.append(info, actions);
-      area.appendChild(card);
-    });
+      if (activeGlobalInvites.length > 0) {
+        globalArea.classList.remove("hidden");
+        renderInvites(globalArea, "global");
+      } else {
+        globalArea.classList.add("hidden");
+        globalArea.replaceChildren();
+      }
+    }
 
   } catch (error) {
     console.error("LOAD MATCH INVITES:", error);
-    area.textContent = "Nou pa kapab chaje envitasyon yo kounye a.";
+
+    areas.forEach(area => {
+      area.textContent =
+        "Nou pa kapab chaje envitasyon yo kounye a.";
+    });
   }
 }
 
@@ -4928,7 +5040,8 @@ async function respondKonekteMatchInviteUI(inviteId, accept) {
       );
     }
 
-    await loadKonekteMatchInvitesUI();
+        await loadKonekteMatchInvitesUI();
+    await loadNotifications();
 
   } catch (error) {
     console.error("RESPOND MATCH INVITE:", error);
