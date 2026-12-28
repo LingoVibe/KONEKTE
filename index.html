@@ -1214,6 +1214,57 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
   }
 }
 
+
+/* KONEKTE GLOBAL MATCH INVITE POPUP */
+#globalMatchInviteArea:not(.hidden) {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 12px);
+  left: 12px;
+  right: 12px;
+  z-index: 10050;
+  max-height: min(62vh, 520px);
+  overflow-y: auto;
+  padding: 14px;
+  border: 2px solid #7657F6;
+  border-radius: 18px;
+  background: linear-gradient(145deg, rgba(32,41,75,.98), rgba(16,21,47,.99));
+  box-shadow: 0 12px 36px rgba(0,0,0,.55), 0 0 22px rgba(118,87,246,.28);
+}
+#globalMatchInviteArea h3 {
+  margin: 0 0 10px;
+  color: #55D9F5;
+  font-size: 16px;
+}
+#globalMatchInviteArea .post {
+  margin: 0 0 10px;
+  padding: 12px;
+  border: 1px solid rgba(85,217,245,.25);
+  border-radius: 14px;
+  background: rgba(42,53,97,.72);
+}
+#globalMatchInviteArea .match-invite-sender {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+#globalMatchInviteArea .match-invite-avatar {
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 2px solid #55D9F5;
+  background: #2A3561;
+}
+#globalMatchInviteArea .match-invite-avatar.avatar-missing {
+  visibility: hidden;
+}
+#globalMatchInviteArea .match-invite-sender strong {
+  color: #F5F6FF;
+  overflow-wrap: anywhere;
+}
+
 </style>
 </head>
 <body>
@@ -2161,6 +2212,7 @@ async function showUser(){
 await loadNotifications();
 await loadFollowStats();
 await loadKonekteMatchInvitesUI();
+  startMatchInviteRealtime();
   if(notificationRefreshTimer)clearInterval(notificationRefreshTimer);
   notificationRefreshTimer=setInterval(loadNotifications,20000);
 if(matchInviteRefreshTimer) clearInterval(matchInviteRefreshTimer);
@@ -3182,7 +3234,8 @@ async function signOut(){
   // Kite LIVE la anvan nou fèmen sesyon an
   await leaveKonekteLive();
 
-  // Sispann tout rafrechisman otomatik
+  // Sispann realtime envitasyon yo ak tout rafrechisman otomatik
+  stopMatchInviteRealtime();
   if(chatRefreshTimer) clearInterval(chatRefreshTimer);
   if(notificationRefreshTimer) clearInterval(notificationRefreshTimer);
   if(groupChatRefreshTimer) clearInterval(groupChatRefreshTimer);
@@ -3250,6 +3303,7 @@ async function initializeAuth(){
     if(event==="SIGNED_OUT"){
       currentUser=null;
       currentProfile=null;
+      stopMatchInviteRealtime();
 
       if(chatRefreshTimer)clearInterval(chatRefreshTimer);
 if(notificationRefreshTimer)clearInterval(notificationRefreshTimer);
@@ -4836,7 +4890,42 @@ async function startKonekteMatchUI() {
   }
 }
 let matchInviteRefreshTimer = null;
+let matchInviteChannel = null;
+let matchInviteChannelUserId = null;
 
+function stopMatchInviteRealtime() {
+  if (matchInviteChannel && db) {
+    db.removeChannel(matchInviteChannel);
+  }
+  matchInviteChannel = null;
+  matchInviteChannelUserId = null;
+}
+
+function startMatchInviteRealtime() {
+  if (!currentUser || !db) return;
+  if (matchInviteChannel && matchInviteChannelUserId === currentUser.id) return;
+
+  stopMatchInviteRealtime();
+  matchInviteChannelUserId = currentUser.id;
+
+  matchInviteChannel = db
+    .channel("konekte-match-invites-" + currentUser.id)
+    .on("postgres_changes", {
+      event: "*",
+      schema: "public",
+      table: "match_invites",
+      filter: "invitee_id=eq." + currentUser.id
+    }, () => {
+      loadKonekteMatchInvitesUI();
+    })
+    .subscribe(status => {
+      if (status === "SUBSCRIBED") {
+        loadKonekteMatchInvitesUI();
+      } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+        console.warn("MATCH INVITE REALTIME:", status);
+      }
+    });
+}
 
 async function loadKonekteMatchInvitesUI() {
   if (!currentUser || !db) return;
@@ -4866,7 +4955,8 @@ async function loadKonekteMatchInvitesUI() {
         ),
         inviter:profiles!match_invites_inviter_id_fkey(
           username,
-          full_name
+          full_name,
+          avatar_url
         )
       `)
       .eq("invitee_id", currentUser.id)
@@ -4909,9 +4999,35 @@ async function loadKonekteMatchInvitesUI() {
         card.className = "post";
 
         const inviterName =
-          invite.inviter?.username ||
           invite.inviter?.full_name ||
+          invite.inviter?.username ||
           "Yon kreyatè";
+
+        if (mode === "global") {
+          const sender = document.createElement("div");
+          sender.className = "match-invite-sender";
+
+          const avatar = document.createElement("img");
+          avatar.className = "match-invite-avatar";
+          avatar.alt = "Foto pwofil " + inviterName;
+          avatar.loading = "lazy";
+
+          const avatarPath = invite.inviter?.avatar_url;
+          if (avatarPath) {
+            avatar.src = avatarURL(avatarPath);
+            avatar.onerror = () => {
+              avatar.removeAttribute("src");
+              avatar.classList.add("avatar-missing");
+            };
+          } else {
+            avatar.classList.add("avatar-missing");
+          }
+
+          const senderLabel = document.createElement("strong");
+          senderLabel.textContent = inviterName;
+          sender.append(avatar, senderLabel);
+          card.appendChild(sender);
+        }
 
         const expired =
           !invite.expires_at ||
