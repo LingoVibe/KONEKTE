@@ -3030,14 +3030,30 @@ async function loadNotifications(){
     return;
   }
 
-  const unread=(data||[]).filter(n=>!n.is_read).length;
-  el("notificationCount").textContent=unread;
-  const box=el("notificationList");
+  
+const unread=(data||[]).filter(n=>!n.is_read).length;
 
-  if(!data?.length){
-    box.innerHTML='<p class="muted">Pa gen notifikasyon.</p>';
-    return;
-  }
+// KONTE ENVITASYON LIVE MATCH KI POKO EKSPIRE
+const { data: matchInviteCountData, error: matchInviteCountError } = await db
+  .from("match_invites")
+  .select("id")
+  .eq("invitee_id", currentUser.id)
+  .eq("status", "pending")
+  .gt("expires_at", new Date().toISOString());
+
+const activeMatchInviteCount = matchInviteCountError
+  ? 0
+  : (matchInviteCountData || []).length;
+
+el("notificationCount").textContent =
+  unread + activeMatchInviteCount;
+
+const box=el("notificationList");
+
+if(!data?.length){
+  box.innerHTML='<p class="muted">Pa gen notifikasyon.</p>';
+  return;
+}
 
   box.innerHTML="";
   data.forEach(n=>{
