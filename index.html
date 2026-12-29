@@ -448,7 +448,7 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
 ===================================== */
 
 .live-broadcast-shell {
-  display: flex;
+  display: none;
   flex-direction: column;
   gap: 16px;
   width: 100%;
@@ -459,6 +459,10 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
   border-radius: 22px;
   box-shadow: 0 0 18px rgba(118, 87, 246, 0.20);
   box-sizing: border-box;
+}
+
+.live-broadcast-shell.live-connected {
+  display: flex;
 }
 
 .live-stage {
@@ -651,6 +655,10 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
 
 /* TELEFÒN AK TI EKRAN */
 @media (max-width: 600px) {
+  .live-broadcast-shell.live-connected {
+    display: block;
+  }
+
   .live-broadcast-shell {
     padding: 9px;
     gap: 12px;
@@ -1011,22 +1019,17 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
     background: #7657F6;
   }
 
-  /* Kache kontwòl LIVE lè meni an fèmen */
+  /* Kontwòl LIVE yo rete klike; meni an pa kache yo. */
   .live-stage #liveControlBar {
-    display: none !important;
+    display: flex;
+    z-index: 70;
+    pointer-events: auto;
   }
 
-  .live-stage.live-controls-open #liveControlBar {
-    display: flex !important;
-  }
-
-  /* TOUJOU MONTRE BOUTON POU KITE LIVE */
-.live-stage #leaveLiveButton {
-  display: block !important;
-}
-
-  .live-stage.live-controls-open #leaveLiveButton {
-    display: block !important;
+  .live-stage #leaveLiveButton {
+    display: block;
+    z-index: 75;
+    pointer-events: auto;
   }
 
   /* Kache zòn kado a nan kòmansman */
@@ -1272,7 +1275,7 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
 
 /* KONEKTE LIVE — PREZANTASYON MOBIL NOUVO */
 @media (max-width: 600px) {
-  #live.active .live-broadcast-shell {
+  #live.active .live-broadcast-shell.live-connected {
     position: fixed !important;
     inset: 0 !important;
     z-index: 9999 !important;
@@ -1483,7 +1486,7 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
 }
 
 @media (min-width: 601px) {
-  #live.active .live-broadcast-shell {
+  #live.active .live-broadcast-shell.live-connected {
     max-width: 1100px;
     margin: 16px auto;
   }
@@ -4388,6 +4391,9 @@ room.on(RoomEvent.ParticipantDisconnected, updateLiveViewerCount);
 
     await room.connect(tokenData.serverUrl, tokenData.token);
 
+    const liveShell = document.querySelector("#live .live-broadcast-shell");
+    if (liveShell) liveShell.classList.add("live-connected");
+
     // SE ANIMATÈ A SÈLMAN KI KA AKTIVE MIC AK KAMERA
     await room.localParticipant.setMicrophoneEnabled(!!isHost);
 
@@ -4475,6 +4481,7 @@ await startLiveCommentsRealtime();
 
     konekteLiveIsHost = false;
     currentLiveRoomName = null;
+    document.querySelector("#live .live-broadcast-shell")?.classList.remove("live-connected");
 
 // KACHE KONTWÒL SI KONEKSYON LIVE LA ECHWE
 const liveControlBar = document.getElementById("liveControlBar");
@@ -4661,6 +4668,7 @@ if (liveViewerCount) {
     currentLiveRoomName = null;
 
     document.getElementById("liveVideoContainer").innerHTML = "";
+    document.querySelector("#live .live-broadcast-shell")?.classList.remove("live-connected");
 
     document.getElementById("liveStatus").textContent =
       "Ou kite LIVE la.";
