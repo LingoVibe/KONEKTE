@@ -970,6 +970,28 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
 @media (max-width: 600px) {
 
   /* Bouton meni prensipal */
+  #liveStagePanel {
+    position:absolute!important;
+    top:max(64px,calc(env(safe-area-inset-top) + 58px))!important;
+    left:10px!important;right:10px!important;z-index:58!important;
+    max-height:34vh!important;overflow-y:auto!important;padding:9px!important;
+    border:1px solid rgba(85,217,245,.45)!important;border-radius:14px!important;
+    background:rgba(16,21,47,.92)!important;color:#F5F6FF!important;
+    pointer-events:auto!important;
+  }
+  #liveStagePanel button {
+    min-height:34px!important;margin:3px!important;padding:7px 9px!important;
+    border-radius:10px!important;background:#7657F6!important;color:#fff!important;
+    font-size:11px!important;
+  }
+  .live-stage-invite-row,.live-stage-member-row {
+    display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:6px;
+    padding:6px;border-radius:9px;background:rgba(42,53,97,.72);
+  }
+  .live-stage-invite-row input {flex:1 1 130px;min-width:0;color:#fff;background:#10152F;}
+  .live-stage-member-row strong {color:#55D9F5;}
+  .live-stage-member-row span {font-size:11px;}
+
   .live-stage #liveMenuToggle {
     position: absolute;
     top: 125px;
