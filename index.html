@@ -1657,8 +1657,10 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
       type="text"
       placeholder="Non LIVE ou"
     >
-    <label for="liveStageCapacity">👥 Kantite moun sou ekran an</label>
-    <select id="liveStageCapacity"><option value="2" selected>2 moun</option><option value="4">4 moun</option><option value="8">8 moun</option></select>
+    <div id="liveStageCapacityControl">
+      <label for="liveStageCapacity">👥 Kantite moun sou ekran an</label>
+      <select id="liveStageCapacity" onchange="updateLiveStageCapacity()"><option value="2" selected>2 moun</option><option value="4">4 moun</option><option value="8">8 moun</option></select>
+    </div>
 
     <button type="button" onclick="startKonekteLive('video')">
       📹 Kòmanse LIVE ak kamera
@@ -4463,6 +4465,7 @@ room.on(RoomEvent.ParticipantDisconnected, updateLiveViewerCount);
         video.autoplay = true;
         video.playsInline = true;
         video.muted = true;
+        video.dataset.localLiveCamera = "true";
         container.appendChild(video);
       }
     }
@@ -4482,6 +4485,8 @@ const liveControlBar = document.getElementById("liveControlBar");
 const liveMicButton = document.getElementById("liveMicButton");
 const liveCameraButton = document.getElementById("liveCameraButton");
 const canUseStageControls = isHost || konekteLiveIsStageGuest;
+const capacityControl = document.getElementById("liveStageCapacityControl");
+if (capacityControl) capacityControl.style.display = isHost ? "block" : "none";
 if (liveControlBar) liveControlBar.style.display = "flex";
 if (liveMicButton) { liveMicButton.style.display=canUseStageControls?"inline-flex":"none"; liveMicButton.textContent=isHost?"🔇 Etenn mikwo":"🎙️ Limen mikwo"; liveMicButton.setAttribute("aria-pressed",String(!!isHost)); }
 if (liveCameraButton) { liveCameraButton.style.display=canUseStageControls?"inline-flex":"none"; liveCameraButton.textContent=isHost&&mode==="video"?"📷 Etenn kamera":"📷 Limen kamera"; liveCameraButton.setAttribute("aria-pressed",String(!!(isHost&&mode==="video"))); }
@@ -4588,6 +4593,15 @@ async function toggleLiveCamera() {
   try {
     const nextEnabled=!konekteLiveRoom.localParticipant.isCameraEnabled;
     await konekteLiveRoom.localParticipant.setCameraEnabled(nextEnabled);
+    const container=document.getElementById("liveVideoContainer");
+    if(nextEnabled&&container){
+      const existing=container.querySelector('video[data-local-live-camera="true"]');
+      const publication=konekteLiveRoom.localParticipant.getTrackPublication(liveKitClient.Track.Source.Camera);
+      if(!existing&&publication?.track){
+        const video=publication.track.attach();video.autoplay=true;video.playsInline=true;video.muted=true;
+        video.dataset.localLiveCamera="true";container.appendChild(video);
+      }
+    }else if(container){container.querySelectorAll('video[data-local-live-camera="true"]').forEach(video=>video.remove());}
     if(button){button.textContent=nextEnabled?"📷 Etenn kamera":"📷 Limen kamera";button.setAttribute("aria-pressed",String(nextEnabled));}
   } catch(error){console.error("Erè kamera LIVE:",error);alert("Verifye pèmisyon kamera telefòn ou oswa si animatè a bloke li.");}
 }
@@ -5712,6 +5726,11 @@ async function acceptGlobalLiveStageInvite(roomName,accept){
       show("live");await connectKonekteLive("audio",false);
     }
   }catch(error){alert(error.message);}
+}
+async function updateLiveStageCapacity(){
+  const capacity=Number(document.getElementById("liveStageCapacity")?.value||2);
+  try{await callLiveStage("capacity",{capacity});await refreshLiveStageUI();}
+  catch(error){alert(error.message);const status=document.getElementById("liveStageStatus");if(status)status.textContent="Kapasite a pa chanje: "+error.message;}
 }
 async function requestToJoinLiveStage(){try{await callLiveStage("request");await refreshLiveStageUI();}catch(e){alert(e.message);}}
 async function respondToLiveStageInvite(accept){try{await callLiveStage("respond",{accept});await refreshLiveStageUI();}catch(e){alert(e.message);}}
