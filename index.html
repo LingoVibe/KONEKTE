@@ -1275,7 +1275,7 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
   #live.active .live-broadcast-shell {
     position: fixed !important;
     inset: 0 !important;
-    z-index: 40 !important;
+    z-index: 9999 !important;
     width: 100vw !important;
     height: 100vh !important;
     height: 100dvh !important;
@@ -1329,15 +1329,15 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
     position: absolute !important;
     inset: 0 !important;
     display: grid !important;
-    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     grid-auto-rows: minmax(0, 1fr) !important;
-    align-content: center !important;
-    gap: 5px !important;
+    align-content: stretch !important;
+    gap: 6px !important;
     width: 100% !important;
     height: 100% !important;
     min-height: 0 !important;
     max-height: none !important;
-    padding: 15vh 8px 34vh !important;
+    padding: 0 !important;
     box-sizing: border-box !important;
     overflow: hidden !important;
     border: 0 !important;
@@ -1346,7 +1346,7 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
   }
 
   #live.active #liveVideoContainer video {
-    grid-column: span 2;
+    grid-column: auto;
     width: 100% !important;
     height: 100% !important;
     min-height: 0 !important;
@@ -1359,7 +1359,8 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
 
   #live.active #liveVideoContainer video:only-child {
     grid-column: 1 / -1;
-    border-radius: 18px !important;
+    grid-row: 1 / -1;
+    border-radius: 0 !important;
   }
 
   #live.active #liveLikeBar {
@@ -1787,7 +1788,7 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
     </div>
   </div>
 
-</div>⁷
+</div>
 
 
 <hr>
