@@ -1752,6 +1752,18 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
           <strong id="profileCoinBalance" style="color:#55D9F5;font-size:20px;">Ap chaje...</strong>
         </div>
       </div>
+      <div class="card" style="margin:12px 0;padding:14px;border:1px solid rgba(118,87,246,.4);background:rgba(32,41,75,.85);">
+        <strong>➕ Achte pyès KONEKTE</strong>
+        <p class="muted" style="margin:5px 0 12px;">Chwazi pake pyès ou vle achte a. Peman yo nan mòd tès PayPal pou kounye a.</p>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
+          <button type="button" onclick="buyCoinPack('starter_100')">100 pyès · $0.99</button>
+          <button type="button" onclick="buyCoinPack('classic_500')">500 pyès · $4.99</button>
+          <button type="button" onclick="buyCoinPack('popular_1000')">1,000 pyès · $9.99</button>
+          <button type="button" onclick="buyCoinPack('vip_5000')">5,000 pyès · $49.99</button>
+          <button type="button" onclick="buyCoinPack('mega_10000')" style="grid-column:1/-1;">10,000 pyès · $99.99</button>
+        </div>
+        <p id="coinPurchaseStatus" class="muted" aria-live="polite" style="margin:10px 0 0;"></p>
+      </div>
       <div class="stats">
         <div><strong id="followerCount">0</strong><small>Abòne</small><br><button type="button" class="secondary" onclick="loadFollowList('followers')">Gade</button></div>
         <div><strong id="followingCount">0</strong><small>Ap swiv</small><br><button type="button" class="secondary" onclick="loadFollowList('following')">Gade</button></div>
@@ -2252,6 +2264,74 @@ async function loadCoinWallet(){
   const balance=Number(data?.coin_balance||0).toLocaleString();
   if(balanceEl)balanceEl.textContent=balance+" pyès";
   if(liveBalanceEl)liveBalanceEl.textContent=balance+" pyès";
+}
+
+/* ACHTE PYES KONEKTE ATRAVE PAYPAL (MÒD SANDBOX) */
+async function buyCoinPack(packCode){
+  if(!currentUser||!db){
+    show("profile");
+    setMessage("authMessage","Konekte anvan ou achte pyès.");
+    return;
+  }
+
+  const allowedPacks=["starter_100","classic_500","popular_1000","vip_5000","mega_10000"];
+  if(!allowedPacks.includes(packCode))return;
+
+  const buttons=Array.from(document.querySelectorAll('#profileWalletCard button, #profileBox button[onclick^="buyCoinPack"]'));
+  buttons.forEach(button=>button.disabled=true);
+  setMessage("coinPurchaseStatus","Ap prepare peman tès PayPal...");
+
+  try{
+    const idempotencyKey=(crypto.randomUUID?crypto.randomUUID():("konekte-"+Date.now()+"-"+Math.random().toString(36).slice(2)));
+    const {data,error}=await db.functions.invoke("paypal-create-order",{
+      body:{pack_code:packCode,idempotency_key:idempotencyKey}
+    });
+
+    if(error)throw error;
+    if(!data?.success||!data.approval_url)throw new Error(data?.error||"PayPal pa retounen lyen peman an.");
+
+    setMessage("coinPurchaseStatus","Lyen peman an pare. N ap ouvri PayPal...");
+    location.assign(data.approval_url);
+  }catch(error){
+    setMessage("coinPurchaseStatus","Peman an pa kòmanse: "+(error.message||"Erè koneksyon."));
+    buttons.forEach(button=>button.disabled=false);
+  }
+}
+
+/* KONFIME PEMAN PAYPAL LÈ MANM NAN RETOUNEN NAN APLIKASYON AN */
+async function handlePayPalReturn(){
+  const params=new URLSearchParams(location.search);
+  const paypalState=params.get("paypal");
+  if(paypalState==="cancel"){
+    history.replaceState({},document.title,location.pathname+location.hash);
+    setMessage("coinPurchaseStatus","Ou anile peman an. Pyès yo pa retire ni ajoute.");
+    return;
+  }
+  if(paypalState!=="success")return;
+
+  const paypalOrderId=params.get("token");
+  if(!paypalOrderId){
+    setMessage("coinPurchaseStatus","PayPal retounen san nimewo kòmand lan. Kontakte sipò si peman an te fèt.");
+    return;
+  }
+  if(!currentUser||!db){
+    setMessage("coinPurchaseStatus","Konekte sou menm kont KONEKTE a pou nou konfime peman an.");
+    return;
+  }
+
+  setMessage("coinPurchaseStatus","Ap verifye peman PayPal ou...");
+  try{
+    const {data,error}=await db.functions.invoke("paypal-capture",{
+      body:{paypal_order_id:paypalOrderId}
+    });
+    if(error)throw error;
+    if(!data?.success)throw new Error(data?.error||"Nou pa kapab konfime peman an.");
+    history.replaceState({},document.title,location.pathname+location.hash);
+    await loadCoinWallet();
+    setMessage("coinPurchaseStatus","Peman konfime! "+Number(data.coins||0).toLocaleString()+" pyès ajoute nan bous ou.");
+  }catch(error){
+    setMessage("coinPurchaseStatus","Nou poko kapab konfime peman an: "+(error.message||"Erè koneksyon.")+" Ou ka rafrechi paj la pou eseye ankò.");
+  }
 }
 
 /* TELECHAJE FOTO PWOFIL */
@@ -3341,12 +3421,19 @@ async function initializeAuth(){
   if(session?.user){
     currentUser=session.user;
     await showUser();
+    await handlePayPalReturn();
   }
 
   db.auth.onAuthStateChange(async(event,session)=>{
     if(event==="PASSWORD_RECOVERY"){
       el("resetBox").classList.remove("hidden");
       show("profile");
+    }
+
+    if(event==="SIGNED_IN" && session?.user){
+      currentUser=session.user;
+      await showUser();
+      await handlePayPalReturn();
     }
 
     if(event==="SIGNED_OUT"){
