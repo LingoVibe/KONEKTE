@@ -4301,6 +4301,17 @@ async function connectKonekteLive(mode, isHost = false) {
       throw new Error("Ekri non LIVE ou vle antre ladan l.");
     }
 
+    // Chak nouvo LIVE kòmanse ak meni kado a fèmen.
+    closeLiveGiftDock();
+    const liveMenu = document.getElementById("liveActionMenu");
+    if (liveMenu) liveMenu.style.display = "none";
+    const liveMenuButton = document.getElementById("liveMenuToggle");
+    if (liveMenuButton) {
+      liveMenuButton.textContent = "☰";
+      liveMenuButton.setAttribute("aria-expanded", "false");
+    }
+    document.querySelector(".live-stage")?.classList.remove("live-controls-open");
+
     status.textContent = "Ap prepare LIVE la...";
 
     if (konekteLiveRoom) {
@@ -4557,6 +4568,10 @@ function startKonekteLive(mode) {
   /* KITE LIVE */
 async function leaveKonekteLive() {
   try {
+    closeLiveGiftDock();
+    document.getElementById("liveActionMenu")?.style && (document.getElementById("liveActionMenu").style.display = "none");
+    document.querySelector(".live-stage")?.classList.remove("live-controls-open");
+
     // Sispann rafrechisman kòmantè ak kado
 if (liveChatRefreshTimer) {
   clearInterval(liveChatRefreshTimer);
@@ -5581,6 +5596,20 @@ async function respondKonekteMatchInviteUI(inviteId, accept) {
 
 initializeAuth();
 
+// KONEKTE — FÈMEN PANÈL KADO A SAN DANJE
+function closeLiveGiftDock() {
+  const dock = document.querySelector(".live-gift-dock");
+  if (dock) dock.classList.remove("live-gift-open");
+
+  const purchasePanel = document.getElementById("liveCoinPurchasePanel");
+  if (purchasePanel) purchasePanel.style.display = "none";
+
+  const purchaseButton = document.querySelector(
+    '.live-gift-dock button[onclick*="toggleCoinPurchasePanel"]'
+  );
+  if (purchaseButton) purchaseButton.setAttribute("aria-expanded", "false");
+}
+
 // KONEKTE — OUVRI / FÈMEN MENI LIVE
 function toggleLiveMenu() {
   const menu = document.getElementById("liveActionMenu");
@@ -5588,6 +5617,9 @@ function toggleLiveMenu() {
   const stage = document.querySelector(".live-stage");
 
   if (!menu || !button || !stage) return;
+
+  // Lè meni prensipal la ouvri, panèl kado a dwe fèmen.
+  closeLiveGiftDock();
 
   const isOpen = menu.style.display === "flex";
 
@@ -5607,6 +5639,12 @@ function openLiveGiftMenu() {
   const dock = document.querySelector(".live-gift-dock");
   const menu = document.getElementById("liveActionMenu");
 
+  if (!dock) return;
+
+  const shouldOpen = !dock.classList.contains("live-gift-open");
+
+  closeLiveGiftDock();
+
   if (menu) menu.style.display = "none";
 
   const button = document.getElementById("liveMenuToggle");
@@ -5619,11 +5657,8 @@ function openLiveGiftMenu() {
   document.querySelector(".live-stage")
     ?.classList.remove("live-controls-open");
 
-  if (!dock) return;
-
-  dock.classList.toggle("live-gift-open");
-
-  if (dock.classList.contains("live-gift-open")) {
+  if (shouldOpen) {
+    dock.classList.add("live-gift-open");
     document.getElementById("liveGiftSelect")?.focus();
   }
 }
