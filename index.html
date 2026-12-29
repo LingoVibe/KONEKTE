@@ -259,6 +259,10 @@ small{color:var(--muted)}
 @keyframes giftLion{0%{opacity:0;transform:translate(-50%,20px) scale(.3)}25%{opacity:1;transform:translate(-50%,0) scale(1.25)}40%{transform:translate(-50%,-8px) scale(.95)}58%{transform:translate(-50%,-55px) scale(1.08)}100%{opacity:0;transform:translate(-50%,-190px) scale(.8)}}
 .live-gift-float.gift-world{animation-name:giftWorld}
 @keyframes giftWorld{0%{opacity:0;transform:translate(-50%,15px) rotate(-180deg) scale(.3)}25%{opacity:1;transform:translate(-50%,0) rotate(0) scale(1.1)}65%{transform:translate(-50%,-75px) rotate(220deg) scale(1)}100%{opacity:0;transform:translate(-50%,-185px) rotate(360deg) scale(.75)}}
+.live-gift-float.gift-super_star{border-color:#FFE66D;box-shadow:0 0 42px rgba(255,230,109,.75),0 0 90px rgba(255,190,60,.35),0 12px 38px rgba(0,0,0,.38);background:linear-gradient(135deg,rgba(53,38,95,.98),rgba(16,21,47,.97))}
+.live-gift-float.gift-super_star .gift-icon{font-size:58px;filter:drop-shadow(0 0 18px #FFE66D)}
+.live-gift-float.gift-super_star{animation-name:giftSuperStar}
+@keyframes giftSuperStar{0%{opacity:0;transform:translate(-50%,45px) scale(.12) rotate(-35deg)}18%{opacity:1;transform:translate(-50%,0) scale(1.35) rotate(12deg)}32%{transform:translate(-50%,0) scale(1) rotate(0)}52%{transform:translate(-50%,-65px) scale(1.18) rotate(8deg)}72%{transform:translate(-50%,-105px) scale(1.05) rotate(-8deg)}100%{opacity:0;transform:translate(-50%,-230px) scale(.65) rotate(18deg)}}
 .live-gift-float.gift-lion,.live-gift-float.gift-world,.live-gift-float.gift-diamond{border-color:#FFD27A;box-shadow:0 0 30px rgba(255,210,122,.3),0 12px 38px rgba(0,0,0,.38)}
 @media(prefers-reduced-motion:reduce){.live-gift-float{animation-duration:.01ms!important}}
 
@@ -1522,8 +1526,10 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
       <p class="muted" style="margin:0 0 8px;font-size:11px;">Chwazi pake pyès ou bezwen an (PayPal tès).</p>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
         <button type="button" onclick="buyCoinPack('starter_100')">100 · $0.99</button>
+        <button type="button" onclick="buyCoinPack('starter_300')">300 · $2.99</button>
         <button type="button" onclick="buyCoinPack('classic_500')">500 · $4.99</button>
         <button type="button" onclick="buyCoinPack('popular_1000')">1,000 · $9.99</button>
+        <button type="button" onclick="buyCoinPack('pro_2000')">2,000 · $19.99</button>
         <button type="button" onclick="buyCoinPack('vip_5000')">5,000 · $49.99</button>
         <button type="button" onclick="buyCoinPack('mega_10000')" style="grid-column:1/-1;">10,000 · $99.99</button>
       </div>
@@ -1545,6 +1551,7 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
       <option value="sports_car">🏎️ Machin espò — 2,000 pyès</option>
       <option value="lion">🦁 Lyon — 5,000 pyès</option>
       <option value="world">🌍 Mond lan — 10,000 pyès</option>
+      <option value="super_star">🌟 SUPER ETWAL — 20,000 pyès</option>
     </select>
 
     <button type="button"
@@ -1770,8 +1777,10 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
           <p class="muted" style="margin:5px 0 12px;">Chwazi pake pyès ou vle achte a. Peman yo nan mòd tès PayPal pou kounye a.</p>
           <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
             <button type="button" onclick="buyCoinPack('starter_100')">100 pyès · $0.99</button>
+            <button type="button" onclick="buyCoinPack('starter_300')">300 pyès · $2.99</button>
             <button type="button" onclick="buyCoinPack('classic_500')">500 pyès · $4.99</button>
             <button type="button" onclick="buyCoinPack('popular_1000')">1,000 pyès · $9.99</button>
+            <button type="button" onclick="buyCoinPack('pro_2000')">2,000 pyès · $19.99</button>
             <button type="button" onclick="buyCoinPack('vip_5000')">5,000 pyès · $49.99</button>
             <button type="button" onclick="buyCoinPack('mega_10000')" style="grid-column:1/-1;">10,000 pyès · $99.99</button>
           </div>
@@ -2306,7 +2315,7 @@ async function buyCoinPack(packCode){
     return;
   }
 
-  const allowedPacks=["starter_100","classic_500","popular_1000","vip_5000","mega_10000"];
+  const allowedPacks=["starter_100","starter_300","classic_500","popular_1000","pro_2000","vip_5000","mega_10000"];
   if(!allowedPacks.includes(packCode))return;
 
   const buttons=Array.from(document.querySelectorAll('button[onclick^="buyCoinPack"]'));
