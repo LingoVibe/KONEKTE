@@ -4381,8 +4381,7 @@ async function connectKonekteLive(mode, isHost = false) {
       await registerPublicLive(roomName, mode);
       registeredHostRoom = true;
       const capacity = Number(document.getElementById("liveStageCapacity")?.value || 2);
-      const { error: stageSetupError } = await db.rpc("manage_live_stage", { p_action:"setup", p_room_name:roomName, p_capacity:capacity });
-      if (stageSetupError) throw stageSetupError;
+      await callLiveStage("setup", { capacity }, roomName);
     }
 
     const { data: sessionData, error: sessionError } =
@@ -5682,13 +5681,13 @@ async function respondKonekteMatchInviteUI(inviteId, accept) {
 initializeAuth();
 
 // KONEKTE — API SEKIRIZE POU DEMANN, ENVITASYON AK KONTWÒL ETAP LIVE
-async function callLiveStage(action, extra = {}) {
+async function callLiveStage(action, extra = {}, roomNameOverride = null) {
   const {data:sessionData,error:sessionError}=await db.auth.getSession();
   if(sessionError||!sessionData.session)throw new Error("Tanpri rekonekte.");
   const response=await fetch("https://xkbinssfdlbszngdcnay.supabase.co/functions/v1/LIVE-STAGE",{
     method:"POST",
     headers:{"Content-Type":"application/json","Authorization":"Bearer "+sessionData.session.access_token,"apikey":SUPABASE_KEY},
-    body:JSON.stringify({action,roomName:currentLiveRoomName,...extra})
+    body:JSON.stringify({action,roomName:roomNameOverride||currentLiveRoomName,...extra})
   });
   const result=await response.json();
   if(!response.ok)throw new Error(result.error||"Aksyon ekran LIVE la echwe.");
