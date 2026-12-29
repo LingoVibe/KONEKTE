@@ -5728,6 +5728,7 @@ async function acceptGlobalLiveStageInvite(roomName,accept){
   }catch(error){alert(error.message);}
 }
 async function updateLiveStageCapacity(){
+  if(!currentLiveRoomName||!konekteLiveIsHost)return;
   const capacity=Number(document.getElementById("liveStageCapacity")?.value||2);
   try{await callLiveStage("capacity",{capacity});await refreshLiveStageUI();}
   catch(error){alert(error.message);const status=document.getElementById("liveStageStatus");if(status)status.textContent="Kapasite a pa chanje: "+error.message;}
