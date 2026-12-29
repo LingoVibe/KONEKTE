@@ -5780,8 +5780,16 @@ async function refreshLiveStageUI(){
     if(acceptButton)acceptButton.style.display=(!isHost&&own?.status==="invited")?"inline-flex":"none";
     if(rejectButton)rejectButton.style.display=(!isHost&&own?.status==="invited")?"inline-flex":"none";
     const mic=document.getElementById("liveMicButton"),cam=document.getElementById("liveCameraButton");
-    if(mic)mic.style.display=(isHost||konekteLiveIsStageGuest)?"inline-flex":"none";
-    if(cam)cam.style.display=(isHost||konekteLiveIsStageGuest)?"inline-flex":"none";
+    if(mic){
+      mic.style.display=(isHost||konekteLiveIsStageGuest)?"inline-flex":"none";
+      mic.disabled=!isHost&&!liveStageMicrophoneAllowed;
+      mic.textContent=!liveStageMicrophoneAllowed&&!isHost?"🔒 Mikwo fèmen":(konekteLiveRoom?.localParticipant.isMicrophoneEnabled?"🔇 Etenn mikwo":"🎙️ Limen mikwo");
+    }
+    if(cam){
+      cam.style.display=(isHost||konekteLiveIsStageGuest)?"inline-flex":"none";
+      cam.disabled=!isHost&&!liveStageCameraAllowed;
+      cam.textContent=!liveStageCameraAllowed&&!isHost?"🔒 Kamera fèmen":(konekteLiveRoom?.localParticipant.isCameraEnabled?"📷 Etenn kamera":"📷 Limen kamera");
+    }
     if(isHost&&memberList){
       memberList.innerHTML="";
       const ids=members.map(m=>m.user_id);let names={};
