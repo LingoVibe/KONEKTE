@@ -1269,6 +1269,229 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
   overflow-wrap: anywhere;
 }
 
+
+/* KONEKTE LIVE — PREZANTASYON MOBIL NOUVO */
+@media (max-width: 600px) {
+  #live.active .live-broadcast-shell {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 40 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: #10152F !important;
+    box-shadow: none !important;
+  }
+
+  #live.active .live-stage {
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background:
+      radial-gradient(circle at 85% 82%, rgba(85,217,245,.12), transparent 34%),
+      linear-gradient(180deg, #10152F, #071D28) !important;
+  }
+
+  #live.active .live-stage-header {
+    top: max(10px, env(safe-area-inset-top)) !important;
+    left: 10px !important;
+    right: 62px !important;
+    min-height: 42px !important;
+    padding: 8px 11px !important;
+    border: 1px solid rgba(85,217,245,.38) !important;
+    border-radius: 16px !important;
+    background: rgba(16,21,47,.82) !important;
+    backdrop-filter: blur(12px);
+  }
+
+  #live.active .live-status-pill {
+    background: linear-gradient(135deg, #FF4778, #D92F55) !important;
+    box-shadow: 0 0 14px rgba(255,71,120,.28);
+  }
+
+  #live.active .live-stage-title {
+    color: #55D9F5 !important;
+    font-size: 11px !important;
+    letter-spacing: .3px;
+  }
+
+  #live.active #liveVideoContainer {
+    position: absolute !important;
+    inset: 0 !important;
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    grid-auto-rows: minmax(0, 1fr) !important;
+    align-content: center !important;
+    gap: 5px !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    padding: 15vh 8px 34vh !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+  }
+
+  #live.active #liveVideoContainer video {
+    grid-column: span 2;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    object-fit: cover !important;
+    border: 1px solid rgba(85,217,245,.35) !important;
+    border-radius: 16px !important;
+    background: linear-gradient(145deg, #28365A, #17213D) !important;
+  }
+
+  #live.active #liveVideoContainer video:only-child {
+    grid-column: 1 / -1;
+    border-radius: 18px !important;
+  }
+
+  #live.active #liveLikeBar {
+    top: 70px !important;
+    left: 12px !important;
+    z-index: 24 !important;
+    margin: 0 !important;
+    padding: 6px 11px !important;
+    background: rgba(16,21,47,.82) !important;
+    border-color: rgba(255,107,138,.55) !important;
+  }
+
+  #live.active #liveControlBar {
+    top: 68px !important;
+    right: 10px !important;
+    bottom: auto !important;
+    left: auto !important;
+    z-index: 26 !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+    padding: 6px !important;
+    border: 1px solid rgba(85,217,245,.3) !important;
+    border-radius: 15px !important;
+    background: rgba(16,21,47,.78) !important;
+    backdrop-filter: blur(10px);
+  }
+
+  #live.active #liveViewerCount {
+    padding: 6px 9px !important;
+    border: 0 !important;
+    color: #F5F6FF !important;
+    background: rgba(42,53,97,.9) !important;
+    font-size: 11px !important;
+  }
+
+  #live.active .live-chat-panel {
+    left: 12px !important;
+    right: 70px !important;
+    bottom: max(14px, env(safe-area-inset-bottom)) !important;
+    width: auto !important;
+    max-height: 34vh !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+  }
+
+  #live.active #liveComments {
+    max-height: 25vh !important;
+    gap: 5px !important;
+    padding: 0 !important;
+    mask-image: linear-gradient(to bottom, transparent 0%, black 12%);
+  }
+
+  #live.active #liveComments p {
+    width: fit-content !important;
+    max-width: 94% !important;
+    padding: 6px 9px !important;
+    border: 1px solid rgba(255,255,255,.08) !important;
+    border-radius: 12px !important;
+    background: rgba(7,17,35,.72) !important;
+    color: #F5F6FF !important;
+    font-size: 12px !important;
+    text-shadow: 0 1px 2px #000;
+  }
+
+  #live.active .live-chat-controls {
+    gap: 6px !important;
+    margin-top: 7px !important;
+  }
+
+  #live.active .live-chat-controls input {
+    min-height: 42px !important;
+    border: 1px solid rgba(85,217,245,.45) !important;
+    border-radius: 22px !important;
+    background: rgba(16,21,47,.88) !important;
+  }
+
+  #live.active .live-chat-controls button {
+    min-width: 54px !important;
+    border-radius: 22px !important;
+    background: linear-gradient(135deg, #7657F6, #4D9FEA) !important;
+  }
+
+  #live.active #liveMenuToggle {
+    right: 14px !important;
+    bottom: max(22px, env(safe-area-inset-bottom)) !important;
+    z-index: 62 !important;
+    width: 48px !important;
+    height: 48px !important;
+    border: 1px solid rgba(85,217,245,.55) !important;
+    border-radius: 50% !important;
+    background: linear-gradient(135deg, #7657F6, #354D9C) !important;
+    box-shadow: 0 5px 20px rgba(0,0,0,.38);
+  }
+
+  #live.active #liveActionMenu {
+    right: 14px !important;
+    bottom: max(80px, calc(env(safe-area-inset-bottom) + 70px)) !important;
+    z-index: 61 !important;
+    border: 1px solid rgba(85,217,245,.35) !important;
+    border-radius: 16px !important;
+    background: rgba(16,21,47,.96) !important;
+    box-shadow: 0 10px 28px rgba(0,0,0,.4);
+  }
+
+  #live.active #leaveLiveButton {
+    top: max(10px, env(safe-area-inset-top)) !important;
+    right: 10px !important;
+    z-index: 65 !important;
+    width: 42px !important;
+    height: 42px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+  }
+
+  #live.active #liveLikeOverlay,
+  #live.active #liveGiftOverlay {
+    z-index: 55 !important;
+  }
+}
+
+@media (min-width: 601px) {
+  #live.active .live-broadcast-shell {
+    max-width: 1100px;
+    margin: 16px auto;
+  }
+  #live.active #liveVideoContainer {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: minmax(260px, 1fr);
+  }
+}
+
 </style>
 </head>
 <body>
