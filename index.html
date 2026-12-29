@@ -461,8 +461,12 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
   box-sizing: border-box;
 }
 
+.live-broadcast-shell:not(.live-connected) {
+  display: none !important;
+}
+
 .live-broadcast-shell.live-connected {
-  display: flex;
+  display: flex !important;
 }
 
 .live-stage {
@@ -656,7 +660,7 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
 /* TELEFÒN AK TI EKRAN */
 @media (max-width: 600px) {
   .live-broadcast-shell.live-connected {
-    display: block;
+    display: block !important;
   }
 
   .live-broadcast-shell {
