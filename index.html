@@ -1249,6 +1249,13 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
 
 
 /* KONEKTE GLOBAL MATCH INVITE POPUP */
+#globalLiveStageInviteArea:not(.hidden){
+  position:fixed;top:calc(env(safe-area-inset-top,0px) + 64px);left:12px;right:12px;
+  z-index:10060;max-height:32vh;overflow:auto;padding:10px;border:1px solid rgba(85,217,245,.5);
+  border-radius:14px;background:rgba(16,21,47,.97);color:#F5F6FF;
+}
+#globalLiveStageInviteArea .post{margin:6px 0;padding:10px;border-radius:10px;background:#20294B;}
+#globalLiveStageInviteArea button{margin:5px 4px 0 0;min-height:36px;}
 #globalMatchInviteArea:not(.hidden) {
   position: fixed;
   top: calc(env(safe-area-inset-top, 0px) + 12px);
@@ -1540,6 +1547,9 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
   <div id="matchInviteNotifications"></div>
 </div>
 
+<!-- KONEKTE GLOBAL LIVE STAGE INVITATIONS -->
+<div id="globalLiveStageInviteArea" class="hidden" aria-live="polite"></div>
+
 <!-- KONEKTE GLOBAL LIVE MATCH INVITATIONS -->
 <div id="globalMatchInviteArea" class="hidden" aria-live="polite"></div>
 
@@ -1682,7 +1692,7 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
         <button type="button" id="rejectLiveStageInviteButton" onclick="respondToLiveStageInvite(false)" style="display:none;">✖ Refize</button>
       </div>
       <div id="liveStageHostControls" style="display:none;">
-        <div class="live-stage-invite-row"><input id="liveStageInviteUserId" type="text" placeholder="ID itilizatè pou envite"><button type="button" onclick="inviteLiveStageUser()">Envite</button></div>
+        <div class="live-stage-invite-row"><input id="liveStageInviteUserId" type="text" placeholder="@username oswa ID itilizatè"><button type="button" onclick="inviteLiveStageUser()">Envite</button></div>
         <div id="liveStageMemberList"></div>
       </div>
     </div>
@@ -2181,6 +2191,7 @@ let konekteLiveIsStageGuest=false;
 let liveStageCameraAllowed=true;
 let liveStageMicrophoneAllowed=true;
 let liveStageRefreshTimer=null;
+let liveStageInviteRefreshTimer=null;
 let currentLiveRoomName=null;
 let liveChatRefreshTimer=null;
 let liveCommentsChannel = null;
@@ -2517,6 +2528,7 @@ async function showUser(){
 await loadNotifications();
 await loadFollowStats();
 await loadKonekteMatchInvitesUI();
+  await loadGlobalLiveStageInvites();
   startMatchInviteRealtime();
   if(notificationRefreshTimer)clearInterval(notificationRefreshTimer);
   notificationRefreshTimer=setInterval(loadNotifications,20000);
@@ -2524,6 +2536,8 @@ if(matchInviteRefreshTimer) clearInterval(matchInviteRefreshTimer);
 matchInviteRefreshTimer = setInterval(() => {
   if(currentUser) loadKonekteMatchInvitesUI();
 }, 15000);
+  if(liveStageInviteRefreshTimer) clearInterval(liveStageInviteRefreshTimer);
+  liveStageInviteRefreshTimer=setInterval(()=>{if(currentUser)loadGlobalLiveStageInvites();},15000);
 }
 
 /* PWOFIL AK WÒL ADMIN */
@@ -5666,12 +5680,53 @@ async function callLiveStage(action, extra = {}) {
   if(!response.ok)throw new Error(result.error||"Aksyon ekran LIVE la echwe.");
   return result;
 }
+async function loadGlobalLiveStageInvites(){
+  const area=document.getElementById("globalLiveStageInviteArea");
+  if(!area||!db||!currentUser)return;
+  try{
+    const {data,error}=await db.from("live_stage_members").select("room_id,requested_at,live_rooms!inner(room_name,host_name)")
+      .eq("user_id",currentUser.id).eq("status","invited").order("requested_at",{ascending:false});
+    if(error)throw error;
+    area.innerHTML="";
+    if(!data?.length){area.classList.add("hidden");return;}
+    area.classList.remove("hidden");
+    data.forEach(invite=>{
+      const room=Array.isArray(invite.live_rooms)?invite.live_rooms[0]:invite.live_rooms;
+      if(!room?.room_name)return;
+      const card=document.createElement("div");card.className="post";
+      const title=document.createElement("strong");title.textContent=(room.host_name||"Animatè KONEKTE")+" envite ou sou LIVE: "+room.room_name;
+      const accept=document.createElement("button");accept.type="button";accept.textContent="✅ Aksepte epi antre";
+      accept.addEventListener("click",()=>acceptGlobalLiveStageInvite(room.room_name,true));
+      const reject=document.createElement("button");reject.type="button";reject.className="secondary";reject.textContent="Refize";
+      reject.addEventListener("click",()=>acceptGlobalLiveStageInvite(room.room_name,false));
+      card.append(title,accept,reject);area.appendChild(card);
+    });
+  }catch(error){console.warn("LIVE stage invitations:",error);}
+}
+async function acceptGlobalLiveStageInvite(roomName,accept){
+  try{
+    await callLiveStage("respond",{roomName,accept});
+    await loadGlobalLiveStageInvites();
+    if(accept){
+      const input=document.getElementById("liveRoomName");if(input)input.value=roomName;
+      show("live");await connectKonekteLive("audio",false);
+    }
+  }catch(error){alert(error.message);}
+}
 async function requestToJoinLiveStage(){try{await callLiveStage("request");await refreshLiveStageUI();}catch(e){alert(e.message);}}
 async function respondToLiveStageInvite(accept){try{await callLiveStage("respond",{accept});await refreshLiveStageUI();}catch(e){alert(e.message);}}
 async function inviteLiveStageUser(){
-  const input=document.getElementById("liveStageInviteUserId"),targetUserId=input?.value.trim();
-  if(!targetUserId){alert("Mete ID itilizatè ou vle envite a.");return;}
-  try{await callLiveStage("invite",{targetUserId});input.value="";await refreshLiveStageUI();alert("Envitasyon an voye.");}catch(e){alert(e.message);}
+  const input=document.getElementById("liveStageInviteUserId"),lookup=input?.value.trim().replace(/^@/,"");
+  if(!lookup){alert("Mete username (@username) oswa ID itilizatè a.");return;}
+  try{
+    let targetUserId=lookup;
+    if(!/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(lookup)){
+      const {data:profile,error}=await db.from("profiles").select("id").eq("username",lookup).maybeSingle();
+      if(error||!profile)throw new Error("Nou pa jwenn username sa a. Verifye li epi eseye ankò.");
+      targetUserId=profile.id;
+    }
+    await callLiveStage("invite",{targetUserId});input.value="";await refreshLiveStageUI();alert("Envitasyon an voye.");
+  }catch(e){alert(e.message);}
 }
 async function moderateLiveStageMember(targetUserId,action,currentValue){
   try{
