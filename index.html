@@ -1625,6 +1625,8 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
       type="text"
       placeholder="Non LIVE ou"
     >
+    <label for="liveStageCapacity">👥 Kantite moun sou ekran an</label>
+    <select id="liveStageCapacity"><option value="2" selected>2 moun</option><option value="4">4 moun</option><option value="8">8 moun</option></select>
 
     <button type="button" onclick="startKonekteLive('video')">
       📹 Kòmanse LIVE ak kamera
@@ -1650,7 +1652,18 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
       <span class="live-status-pill">🔴 LIVE</span>
       <span class="live-stage-title">KONEKTE — VWA MON LAN</span>
     </div>
-
+    <div id="liveStagePanel" style="display:none;" aria-live="polite">
+      <p id="liveStageStatus">Jesyon ekran LIVE</p>
+      <div id="liveStageGuestActions" style="display:none;">
+        <button type="button" id="requestLiveStageButton" onclick="requestToJoinLiveStage()">🙋 Mande monte sou ekran</button>
+        <button type="button" id="acceptLiveStageInviteButton" onclick="respondToLiveStageInvite(true)" style="display:none;">✅ Aksepte envitasyon</button>
+        <button type="button" id="rejectLiveStageInviteButton" onclick="respondToLiveStageInvite(false)" style="display:none;">✖ Refize</button>
+      </div>
+      <div id="liveStageHostControls" style="display:none;">
+        <div class="live-stage-invite-row"><input id="liveStageInviteUserId" type="text" placeholder="ID itilizatè pou envite"><button type="button" onclick="inviteLiveStageUser()">Envite</button></div>
+        <div id="liveStageMemberList"></div>
+      </div>
+    </div>
     <div id="liveVideoContainer"></div>
 
     <!-- KONTÈ LIKE -->
@@ -1664,14 +1677,9 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
     <div id="liveControlBar" style="display:none;">
       <span id="liveViewerCount">👥 0 moun</span>
 
-      <button type="button" class="secondary"
-        id="liveMicButton" style="display:none;"
-        onclick="toggleLiveMicrophone()">
-        🔇 Etenn mikwo
-      </button>
-
-      <button type="button" class="secondary"
-        onclick="shareKonekteLive()">
+      <button type="button" class="secondary" id="liveMicButton" style="display:none;" onclick="toggleLiveMicrophone()">🎙️ Limen mikwo</button>
+      <button type="button" class="secondary" id="liveCameraButton" style="display:none;" onclick="toggleLiveCamera()">📷 Limen kamera</button>
+      <button type="button" class="secondary" onclick="shareKonekteLive()">
         🔗 Pataje
       </button>
     </div>
@@ -2147,6 +2155,10 @@ let groupChatLoading=false;
 let konekteLiveRoom=null;
 let liveKitClient=null;
 let konekteLiveIsHost=false;
+let konekteLiveIsStageGuest=false;
+let liveStageCameraAllowed=true;
+let liveStageMicrophoneAllowed=true;
+let liveStageRefreshTimer=null;
 let currentLiveRoomName=null;
 let liveChatRefreshTimer=null;
 let liveCommentsChannel = null;
@@ -4330,6 +4342,9 @@ async function connectKonekteLive(mode, isHost = false) {
     if (isHost) {
       await registerPublicLive(roomName, mode);
       registeredHostRoom = true;
+      const capacity = Number(document.getElementById("liveStageCapacity")?.value || 2);
+      const { error: stageSetupError } = await db.rpc("manage_live_stage", { p_action:"setup", p_room_name:roomName, p_capacity:capacity });
+      if (stageSetupError) throw stageSetupError;
     }
 
     const { data: sessionData, error: sessionError } =
@@ -4418,25 +4433,22 @@ room.on(RoomEvent.ParticipantDisconnected, updateLiveViewerCount);
 
     if (isHost) {
       konekteLiveIsHost = true;
+      konekteLiveIsStageGuest = false;
       currentLiveRoomName = roomName;
       startLiveHeartbeat();
     } else {
       konekteLiveIsHost = false;
+      konekteLiveIsStageGuest = tokenData.role === "stage";
       currentLiveRoomName = roomName;
     }
 // AKTIVE KONTWÒL LIVE YO
 const liveControlBar = document.getElementById("liveControlBar");
 const liveMicButton = document.getElementById("liveMicButton");
-
-if (liveControlBar) {
-  liveControlBar.style.display = "flex";
-}
-
-if (liveMicButton) {
-  liveMicButton.style.display = isHost ? "inline-flex" : "none";
-  liveMicButton.textContent = "🔇 Etenn mikwo";
-  liveMicButton.setAttribute("aria-pressed", "true");
-}
+const liveCameraButton = document.getElementById("liveCameraButton");
+const canUseStageControls = isHost || konekteLiveIsStageGuest;
+if (liveControlBar) liveControlBar.style.display = "flex";
+if (liveMicButton) { liveMicButton.style.display=canUseStageControls?"inline-flex":"none"; liveMicButton.textContent=isHost?"🔇 Etenn mikwo":"🎙️ Limen mikwo"; liveMicButton.setAttribute("aria-pressed",String(!!isHost)); }
+if (liveCameraButton) { liveCameraButton.style.display=canUseStageControls?"inline-flex":"none"; liveCameraButton.textContent=isHost&&mode==="video"?"📷 Etenn kamera":"📷 Limen kamera"; liveCameraButton.setAttribute("aria-pressed",String(!!(isHost&&mode==="video"))); }
 
 updateLiveViewerCount();
 
@@ -4451,6 +4463,9 @@ updateLiveViewerCount();
 await loadPublicLives();
 startLiveChatRefresh();
 await startLiveCommentsRealtime();
+    await refreshLiveStageUI();
+    if (liveStageRefreshTimer) clearInterval(liveStageRefreshTimer);
+    liveStageRefreshTimer = setInterval(refreshLiveStageUI, 4000);
 
     status.textContent = "LIVE konekte! Non chan an: " + roomName;
 
@@ -4669,6 +4684,11 @@ if (liveViewerCount) {
     }
 
     konekteLiveIsHost = false;
+    konekteLiveIsStageGuest = false;
+    liveStageCameraAllowed = true;
+    liveStageMicrophoneAllowed = true;
+    if (liveStageRefreshTimer) clearInterval(liveStageRefreshTimer);
+    liveStageRefreshTimer = null;
     currentLiveRoomName = null;
 
     document.getElementById("liveVideoContainer").innerHTML = "";
