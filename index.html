@@ -2340,6 +2340,7 @@ async function buyCoinPack(packCode){
 }
 
 /* KONFIME PEMAN PAYPAL LÈ MANM NAN RETOUNEN NAN APLIKASYON AN */
+let paypalCaptureInProgress=false;
 async function handlePayPalReturn(){
   const params=new URLSearchParams(location.search);
   const paypalState=params.get("paypal");
@@ -2359,6 +2360,8 @@ async function handlePayPalReturn(){
     setCoinPurchaseStatus("Konekte sou menm kont KONEKTE a pou nou konfime peman an.");
     return;
   }
+  if(paypalCaptureInProgress)return;
+  paypalCaptureInProgress=true;
 
   setCoinPurchaseStatus("Ap verifye peman PayPal ou...");
   try{
@@ -2372,6 +2375,8 @@ async function handlePayPalReturn(){
     setCoinPurchaseStatus("Peman konfime! "+Number(data.coins||0).toLocaleString()+" pyès ajoute nan bous ou.");
   }catch(error){
     setCoinPurchaseStatus("Nou poko kapab konfime peman an: "+(error.message||"Erè koneksyon.")+" Ou ka rafrechi paj la pou eseye ankò.");
+  }finally{
+    paypalCaptureInProgress=false;
   }
 }
 
@@ -3465,7 +3470,8 @@ async function initializeAuth(){
     await handlePayPalReturn();
   }
 
-  db.auth.onAuthStateChange(async(event,session)=>{
+  // Kenbe callback la senkron; pa tann lòt apèl Supabase andedan li.
+  db.auth.onAuthStateChange((event,session)=>{
     if(event==="PASSWORD_RECOVERY"){
       el("resetBox").classList.remove("hidden");
       show("profile");
@@ -3473,8 +3479,15 @@ async function initializeAuth(){
 
     if(event==="SIGNED_IN" && session?.user){
       currentUser=session.user;
-      await showUser();
-      await handlePayPalReturn();
+      // Defer operasyon asenkron yo jiskaske callback Supabase la fin retounen.
+      setTimeout(async()=>{
+        try{
+          await showUser();
+          await handlePayPalReturn();
+        }catch(error){
+          console.error("Erè apre koneksyon:",error?.message||error);
+        }
+      },0);
     }
 
     if(event==="SIGNED_OUT"){
@@ -3483,16 +3496,16 @@ async function initializeAuth(){
       stopMatchInviteRealtime();
 
       if(chatRefreshTimer)clearInterval(chatRefreshTimer);
-if(notificationRefreshTimer)clearInterval(notificationRefreshTimer);
-if(groupChatRefreshTimer)clearInterval(groupChatRefreshTimer);
-if(matchInviteRefreshTimer)clearInterval(matchInviteRefreshTimer);
+      if(notificationRefreshTimer)clearInterval(notificationRefreshTimer);
+      if(groupChatRefreshTimer)clearInterval(groupChatRefreshTimer);
+      if(matchInviteRefreshTimer)clearInterval(matchInviteRefreshTimer);
 
-chatRefreshTimer=null;
-notificationRefreshTimer=null;
-groupChatRefreshTimer=null;
-matchInviteRefreshTimer=null;
-currentChatUser=null;
-currentGroup=null;
+      chatRefreshTimer=null;
+      notificationRefreshTimer=null;
+      groupChatRefreshTimer=null;
+      matchInviteRefreshTimer=null;
+      currentChatUser=null;
+      currentGroup=null;
 
       el("adminPanel").classList.add("hidden");
       el("profileBox").classList.add("hidden");
