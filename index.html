@@ -4527,30 +4527,33 @@ function updateLiveViewerCount() {
 }
 
 async function toggleLiveMicrophone() {
-  if (!konekteLiveRoom || !konekteLiveIsHost) {
-    alert("Se animatè LIVE la sèlman ki ka kontwole mikwo sa a.");
-    return;
+  if (!konekteLiveRoom || (!konekteLiveIsHost && !konekteLiveIsStageGuest)) {
+    alert("Ou bezwen apwobasyon animatè a pou itilize mikwo sou ekran an."); return;
   }
-
-  const button = document.getElementById("liveMicButton");
-
+  if (!konekteLiveIsHost && !liveStageMicrophoneAllowed) {
+    alert("Animatè a fèmen mikwo ou pou kounye a."); return;
+  }
+  const button=document.getElementById("liveMicButton");
   try {
-    const nextEnabled =
-      !konekteLiveRoom.localParticipant.isMicrophoneEnabled;
-
+    const nextEnabled=!konekteLiveRoom.localParticipant.isMicrophoneEnabled;
     await konekteLiveRoom.localParticipant.setMicrophoneEnabled(nextEnabled);
+    if(button){button.textContent=nextEnabled?"🔇 Etenn mikwo":"🎙️ Limen mikwo";button.setAttribute("aria-pressed",String(nextEnabled));}
+  } catch(error){console.error("Erè mikwo LIVE:",error);alert("Verifye pèmisyon mikwo telefòn ou oswa si animatè a bloke li.");}
+}
 
-    if (button) {
-      button.textContent = nextEnabled
-        ? "🔇 Etenn mikwo"
-        : "🎙️ Limen mikwo";
-
-      button.setAttribute("aria-pressed", String(nextEnabled));
-    }
-  } catch (error) {
-    console.error("Erè mikwo LIVE:", error);
-    alert("Verifye pèmisyon mikwo telefòn ou.");
+async function toggleLiveCamera() {
+  if (!konekteLiveRoom || (!konekteLiveIsHost && !konekteLiveIsStageGuest)) {
+    alert("Ou bezwen apwobasyon animatè a pou itilize kamera sou ekran an."); return;
   }
+  if (!konekteLiveIsHost && !liveStageCameraAllowed) {
+    alert("Animatè a fèmen kamera ou pou kounye a."); return;
+  }
+  const button=document.getElementById("liveCameraButton");
+  try {
+    const nextEnabled=!konekteLiveRoom.localParticipant.isCameraEnabled;
+    await konekteLiveRoom.localParticipant.setCameraEnabled(nextEnabled);
+    if(button){button.textContent=nextEnabled?"📷 Etenn kamera":"📷 Limen kamera";button.setAttribute("aria-pressed",String(nextEnabled));}
+  } catch(error){console.error("Erè kamera LIVE:",error);alert("Verifye pèmisyon kamera telefòn ou oswa si animatè a bloke li.");}
 }
 
 async function shareKonekteLive() {
@@ -5627,6 +5630,84 @@ async function respondKonekteMatchInviteUI(inviteId, accept) {
 }
 
 initializeAuth();
+
+// KONEKTE — API SEKIRIZE POU DEMANN, ENVITASYON AK KONTWÒL ETAP LIVE
+async function callLiveStage(action, extra = {}) {
+  const {data:sessionData,error:sessionError}=await db.auth.getSession();
+  if(sessionError||!sessionData.session)throw new Error("Tanpri rekonekte.");
+  const response=await fetch("https://xkbinssfdlbszngdcnay.supabase.co/functions/v1/LIVE-STAGE",{
+    method:"POST",
+    headers:{"Content-Type":"application/json","Authorization":"Bearer "+sessionData.session.access_token,"apikey":SUPABASE_KEY},
+    body:JSON.stringify({action,roomName:currentLiveRoomName,...extra})
+  });
+  const result=await response.json();
+  if(!response.ok)throw new Error(result.error||"Aksyon ekran LIVE la echwe.");
+  return result;
+}
+async function requestToJoinLiveStage(){try{await callLiveStage("request");await refreshLiveStageUI();}catch(e){alert(e.message);}}
+async function respondToLiveStageInvite(accept){try{await callLiveStage("respond",{accept});await refreshLiveStageUI();}catch(e){alert(e.message);}}
+async function inviteLiveStageUser(){
+  const input=document.getElementById("liveStageInviteUserId"),targetUserId=input?.value.trim();
+  if(!targetUserId){alert("Mete ID itilizatè ou vle envite a.");return;}
+  try{await callLiveStage("invite",{targetUserId});input.value="";await refreshLiveStageUI();alert("Envitasyon an voye.");}catch(e){alert(e.message);}
+}
+async function moderateLiveStageMember(targetUserId,action,currentValue){
+  try{
+    if(action==="remove")await callLiveStage("remove",{targetUserId});
+    else await callLiveStage("moderate",{targetUserId,cameraAllowed:action==="camera"?!currentValue:undefined,microphoneAllowed:action==="microphone"?!currentValue:undefined});
+    await refreshLiveStageUI();
+  }catch(e){alert(e.message);}
+}
+async function refreshLiveStageUI(){
+  if(!db||!currentUser||!currentLiveRoomName)return;
+  const panel=document.getElementById("liveStagePanel"),status=document.getElementById("liveStageStatus");
+  const guestActions=document.getElementById("liveStageGuestActions"),hostControls=document.getElementById("liveStageHostControls");
+  const requestButton=document.getElementById("requestLiveStageButton"),acceptButton=document.getElementById("acceptLiveStageInviteButton");
+  const rejectButton=document.getElementById("rejectLiveStageInviteButton"),memberList=document.getElementById("liveStageMemberList");
+  if(!panel||!status)return;
+  try{
+    const result=await callLiveStage("list"),members=Array.isArray(result.members)?result.members:[];
+    const own=members.find(m=>m.user_id===currentUser.id),isHost=konekteLiveIsHost;
+    panel.style.display="block";
+    if(guestActions)guestActions.style.display=isHost?"none":"block";
+    if(hostControls)hostControls.style.display=isHost?"block":"none";
+    konekteLiveIsStageGuest=!!own&&own.status==="accepted";
+    liveStageCameraAllowed=own?own.camera_allowed!==false:true;
+    liveStageMicrophoneAllowed=own?own.microphone_allowed!==false:true;
+    if(isHost)status.textContent="Ekran LIVE la: "+result.capacity+" moun total (animatè a ladan l).";
+    else if(!own||["rejected","removed"].includes(own.status))status.textContent="Ou ap gade LIVE la. Ou ka mande monte sou ekran an.";
+    else if(own.status==="pending")status.textContent="Demann ou an ale. Ap tann animatè a.";
+    else if(own.status==="invited")status.textContent="Animatè a envite ou monte sou ekran an.";
+    else if(own.status==="accepted")status.textContent="Ou sou ekran an. Ou ka kontwole mikwo ak kamera pa ou.";
+    if(requestButton)requestButton.style.display=(!isHost&&(!own||["rejected","removed"].includes(own.status)))?"inline-flex":"none";
+    if(acceptButton)acceptButton.style.display=(!isHost&&own?.status==="invited")?"inline-flex":"none";
+    if(rejectButton)rejectButton.style.display=(!isHost&&own?.status==="invited")?"inline-flex":"none";
+    const mic=document.getElementById("liveMicButton"),cam=document.getElementById("liveCameraButton");
+    if(mic)mic.style.display=(isHost||konekteLiveIsStageGuest)?"inline-flex":"none";
+    if(cam)cam.style.display=(isHost||konekteLiveIsStageGuest)?"inline-flex":"none";
+    if(isHost&&memberList){
+      memberList.innerHTML="";
+      const ids=members.map(m=>m.user_id);let names={};
+      if(ids.length){const {data:profiles}=await db.from("profiles").select("id,full_name,username").in("id",ids);(profiles||[]).forEach(p=>names[p.id]=p.username||p.full_name||p.id.slice(0,8));}
+      members.forEach(member=>{
+        const row=document.createElement("div");row.className="live-stage-member-row";
+        const name=document.createElement("strong");name.textContent=names[member.user_id]||member.user_id.slice(0,8);
+        const state=document.createElement("span");state.textContent=member.status==="pending"?" • Ap tann":member.status==="invited"?" • Envite":member.status==="accepted"?" • Sou ekran":" • "+member.status;
+        row.append(name,state);
+        const add=(label,fn)=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.addEventListener("click",fn);row.appendChild(b);};
+        if(member.status==="pending"){
+          add("Apwouve",()=>callLiveStage("approve",{targetUserId:member.user_id,accept:true}).then(refreshLiveStageUI).catch(e=>alert(e.message)));
+          add("Refize",()=>callLiveStage("approve",{targetUserId:member.user_id,accept:false}).then(refreshLiveStageUI).catch(e=>alert(e.message)));
+        }else if(member.status==="accepted"){
+          add(member.camera_allowed?"Fèmen kamera":"Limen kamera",()=>moderateLiveStageMember(member.user_id,"camera",member.camera_allowed));
+          add(member.microphone_allowed?"Fèmen mikwo":"Limen mikwo",()=>moderateLiveStageMember(member.user_id,"microphone",member.microphone_allowed));
+          add("Retire",()=>moderateLiveStageMember(member.user_id,"remove"));
+        }
+        memberList.appendChild(row);
+      });
+    }
+  }catch(e){console.warn("LIVE STAGE UI:",e);}
+}
 
 // KONEKTE — FÈMEN PANÈL KADO A SAN DANJE
 function closeLiveGiftDock() {
