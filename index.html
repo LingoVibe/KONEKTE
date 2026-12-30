@@ -1752,9 +1752,15 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
         <button type="button" id="acceptLiveStageInviteButton" onclick="respondToLiveStageInvite(true)" style="display:none;">✅ Aksepte envitasyon</button>
         <button type="button" id="rejectLiveStageInviteButton" onclick="respondToLiveStageInvite(false)" style="display:none;">✖ Refize</button>
       </div>
+      <div id="liveStageGuestInviteRow" class="live-stage-invite-row" style="display:none;">
+        <input id="liveStageGuestInviteUserId" type="text" placeholder="@username pou pwopoze animatè a">
+        <button type="button" onclick="proposeLiveStageInviteByUsername()">Pwopoze envitasyon</button>
+      </div>
+      <div id="liveStageGuestMemberList" style="display:none;"></div>
       <div id="liveStageHostControls" style="display:none;">
         <div class="live-stage-invite-row"><input id="liveStageInviteUserId" type="text" placeholder="@username oswa ID itilizatè"><button type="button" onclick="inviteLiveStageUser()">Envite</button></div>
         <div id="liveStageMemberList"></div>
+        <div id="liveStageProposalList"></div>
       </div>
     </div>
     <div id="liveVideoContainer"></div>
@@ -5318,25 +5324,31 @@ async function loadLiveComments() {
 
     const { data: profiles, error: profileError } = await db
       .from("profiles")
-      .select("id,full_name")
+      .select("id,full_name,username")
       .in("id", userIds);
 
     if (profileError) throw profileError;
 
     const names = {};
     (profiles || []).forEach(profile => {
-      names[profile.id] = profile.full_name || "Manm KONEKTE";
+      names[profile.id] = profile.username || profile.full_name || "Manm KONEKTE";
     });
 
     data.forEach(comment => {
       const line = document.createElement("p");
-      const author = document.createElement("strong");
+      const author = document.createElement((konekteLiveIsHost || konekteLiveIsStageGuest) ? "button" : "strong");
       const message = document.createElement("span");
 
       author.textContent = names[comment.user_id] + ": ";
+      if(konekteLiveIsHost || konekteLiveIsStageGuest){
+        author.type = "button";
+        author.className = "live-comment-invite-author";
+        author.title = "Pwopoze moun sa a pou monte sou ekran an";
+        author.addEventListener("click", () => proposeLiveStageInvite(comment.user_id));
+      }
       message.textContent = comment.content;
 
-            line.append(author, message);
+      line.append(author, message);
       target.appendChild(line);
     });
 
@@ -6189,28 +6201,54 @@ async function loadGlobalLiveStageInvites(){
   const area=document.getElementById("globalLiveStageInviteArea");
   if(!area||!db||!currentUser)return;
   try{
-    const {data,error}=await db.from("live_stage_members").select("room_id,requested_at,live_rooms!inner(room_name,host_name)")
-      .eq("user_id",currentUser.id).eq("status","invited").order("requested_at",{ascending:false});
-    if(error)throw error;
     area.innerHTML="";
-    if(!data?.length){area.classList.add("hidden");return;}
-    area.classList.remove("hidden");
-    data.forEach(invite=>{
+    let hasCards=false;
+    const {data,error}=await db.from("live_stage_members")
+      .select("room_id,requested_at,live_rooms!inner(room_name,host_name)")
+      .eq("user_id",currentUser.id).eq("status","invited")
+      .order("requested_at",{ascending:false});
+    if(error)throw error;
+    (data||[]).forEach(invite=>{
       const room=Array.isArray(invite.live_rooms)?invite.live_rooms[0]:invite.live_rooms;
       if(!room?.room_name)return;
       const card=document.createElement("div");card.className="post";
-      const title=document.createElement("strong");title.textContent=(room.host_name||"Animatè KONEKTE")+" envite ou sou LIVE: "+room.room_name;
+      const title=document.createElement("strong");
+      title.textContent=(room.host_name||"Animatè KONEKTE")+" envite ou dirèkteman sou LIVE: "+room.room_name;
       const accept=document.createElement("button");accept.type="button";accept.textContent="✅ Aksepte epi antre";
       accept.addEventListener("click",()=>acceptGlobalLiveStageInvite(room.room_name,true));
       const reject=document.createElement("button");reject.type="button";reject.className="secondary";reject.textContent="Refize";
       reject.addEventListener("click",()=>acceptGlobalLiveStageInvite(room.room_name,false));
-      card.append(title,accept,reject);area.appendChild(card);
+      card.append(title,accept,reject);area.appendChild(card);hasCards=true;
     });
+
+    const proposalResult=await callLiveStage("list_my_proposals",{},"");
+    (proposalResult.proposals||[]).forEach(proposal=>{
+      if(!proposal.room_name)return;
+      const card=document.createElement("div");card.className="post";
+      const title=document.createElement("strong");
+      title.textContent=(proposal.host_name||"Animatè KONEKTE")+" ap tann repons ou pou envitasyon sou LIVE: "+proposal.room_name;
+      const accept=document.createElement("button");accept.type="button";accept.textContent="✅ Aksepte epi antre";
+      accept.addEventListener("click",()=>respondToProposedLiveInvite(proposal.room_name,true));
+      const reject=document.createElement("button");reject.type="button";reject.className="secondary";reject.textContent="Refize";
+      reject.addEventListener("click",()=>respondToProposedLiveInvite(proposal.room_name,false));
+      card.append(title,accept,reject);area.appendChild(card);hasCards=true;
+    });
+    area.classList.toggle("hidden",!hasCards);
   }catch(error){console.warn("LIVE stage invitations:",error);}
+}
+async function respondToProposedLiveInvite(roomName,accept){
+  try{
+    await callLiveStage("respond_proposed_invite",{accept},roomName);
+    await loadGlobalLiveStageInvites();
+    if(accept){
+      const input=document.getElementById("liveRoomName");if(input)input.value=roomName;
+      show("live");await connectKonekteLive("audio",false);
+    }
+  }catch(error){alert(error.message);}
 }
 async function acceptGlobalLiveStageInvite(roomName,accept){
   try{
-    await callLiveStage("respond",{roomName,accept});
+    await callLiveStage("respond",{accept},roomName);
     await loadGlobalLiveStageInvites();
     if(accept){
       const input=document.getElementById("liveRoomName");if(input)input.value=roomName;
@@ -6246,22 +6284,54 @@ async function moderateLiveStageMember(targetUserId,action,currentValue){
     await refreshLiveStageUI();
   }catch(e){alert(e.message);}
 }
+async function proposeLiveStageInvite(targetUserId){
+  if(!targetUserId)return;
+  try{
+    await callLiveStage("propose_invite",{targetUserId});
+    const status=document.getElementById("liveStageStatus");
+    if(status)status.textContent="Pwopozisyon an voye bay animatè a pou apwobasyon.";
+    await refreshLiveStageUI();
+  }catch(error){alert(error.message);}
+}
+async function proposeLiveStageInviteByUsername(){
+  const input=document.getElementById("liveStageGuestInviteUserId");
+  const lookup=input?.value.trim().replace(/^@/,"");
+  if(!lookup){alert("Mete username moun ou vle pwopoze a.");return;}
+  try{
+    const {data:profile,error}=await db.from("profiles").select("id").eq("username",lookup).maybeSingle();
+    if(error||!profile)throw new Error("Nou pa jwenn username sa a. Verifye li epi eseye ankò.");
+    await proposeLiveStageInvite(profile.id);
+    if(input)input.value="";
+  }catch(error){alert(error.message);}
+}
 async function refreshLiveStageUI(){
   if(!db||!currentUser||!currentLiveRoomName)return;
   const panel=document.getElementById("liveStagePanel"),status=document.getElementById("liveStageStatus");
-  const guestActions=document.getElementById("liveStageGuestActions"),hostControls=document.getElementById("liveStageHostControls");
-  const requestButton=document.getElementById("requestLiveStageButton"),acceptButton=document.getElementById("acceptLiveStageInviteButton");
-  const rejectButton=document.getElementById("rejectLiveStageInviteButton"),memberList=document.getElementById("liveStageMemberList");
+  const guestActions=document.getElementById("liveStageGuestActions");
+  const hostControls=document.getElementById("liveStageHostControls");
+  const requestButton=document.getElementById("requestLiveStageButton");
+  const acceptButton=document.getElementById("acceptLiveStageInviteButton");
+  const rejectButton=document.getElementById("rejectLiveStageInviteButton");
+  const memberList=document.getElementById("liveStageMemberList");
+  const guestMemberList=document.getElementById("liveStageGuestMemberList");
+  const guestInviteRow=document.getElementById("liveStageGuestInviteRow");
+  const proposalList=document.getElementById("liveStageProposalList");
   if(!panel||!status)return;
   try{
-    const result=await callLiveStage("list"),members=Array.isArray(result.members)?result.members:[];
-    const own=members.find(m=>m.user_id===currentUser.id),isHost=konekteLiveIsHost;
+    const result=await callLiveStage("list");
+    const members=Array.isArray(result.members)?result.members:[];
+    const proposals=Array.isArray(result.proposals)?result.proposals:[];
+    const own=members.find(m=>m.user_id===currentUser.id);
+    const isHost=konekteLiveIsHost;
     panel.style.display="block";
     if(guestActions)guestActions.style.display=isHost?"none":"block";
     if(hostControls)hostControls.style.display=isHost?"block":"none";
     konekteLiveIsStageGuest=!!own&&own.status==="accepted";
+    if(guestInviteRow)guestInviteRow.style.display=konekteLiveIsStageGuest?"flex":"none";
+    if(guestMemberList)guestMemberList.style.display=konekteLiveIsStageGuest?"block":"none";
     liveStageCameraAllowed=own?own.camera_allowed!==false:true;
     liveStageMicrophoneAllowed=own?own.microphone_allowed!==false:true;
+
     if(isHost)status.textContent="Ekran LIVE la: "+result.capacity+" moun total (animatè a ladan l).";
     else if(!own||["rejected","removed"].includes(own.status))status.textContent="Ou ap gade LIVE la. Ou ka mande monte sou ekran an.";
     else if(own.status==="pending")status.textContent="Demann ou an ale. Ap tann animatè a.";
@@ -6270,6 +6340,7 @@ async function refreshLiveStageUI(){
     if(requestButton)requestButton.style.display=(!isHost&&(!own||["rejected","removed"].includes(own.status)))?"inline-flex":"none";
     if(acceptButton)acceptButton.style.display=(!isHost&&own?.status==="invited")?"inline-flex":"none";
     if(rejectButton)rejectButton.style.display=(!isHost&&own?.status==="invited")?"inline-flex":"none";
+
     const mic=document.getElementById("liveMicButton"),cam=document.getElementById("liveCameraButton");
     if(mic){
       mic.style.display=(isHost||konekteLiveIsStageGuest)?"inline-flex":"none";
@@ -6281,25 +6352,60 @@ async function refreshLiveStageUI(){
       cam.disabled=!isHost&&!liveStageCameraAllowed;
       cam.textContent=!liveStageCameraAllowed&&!isHost?"🔒 Kamera fèmen":(konekteLiveRoom?.localParticipant.isCameraEnabled?"📷 Etenn kamera":"📷 Limen kamera");
     }
+
+    const ids=[...new Set([
+      ...members.map(m=>m.user_id),
+      ...proposals.flatMap(p=>[p.inviter_id,p.invitee_id])
+    ].filter(Boolean))];
+    const names={};
+    if(ids.length){
+      const {data:profiles}=await db.from("profiles").select("id,full_name,username").in("id",ids);
+      (profiles||[]).forEach(p=>names[p.id]=p.username||p.full_name||p.id.slice(0,8));
+    }
+    const makeRow=(member,allowModeration)=>{
+      const row=document.createElement("div");row.className="live-stage-member-row";
+      const name=document.createElement("strong");name.textContent=names[member.user_id]||member.user_id.slice(0,8);
+      const state=document.createElement("span");
+      state.textContent=member.status==="pending"?" • Ap tann":member.status==="invited"?" • Envite":member.status==="accepted"?" • Sou ekran":" • "+member.status;
+      row.append(name,state);
+      const add=(label,fn)=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.addEventListener("click",fn);row.appendChild(b);};
+      if(allowModeration&&member.status==="pending"){
+        add("Apwouve",()=>callLiveStage("approve",{targetUserId:member.user_id,accept:true}).then(refreshLiveStageUI).catch(e=>alert(e.message)));
+        add("Refize",()=>callLiveStage("approve",{targetUserId:member.user_id,accept:false}).then(refreshLiveStageUI).catch(e=>alert(e.message)));
+      }else if(allowModeration&&member.status==="accepted"&&member.user_id!==currentUser.id){
+        add(member.camera_allowed?"Fèmen kamera":"Limen kamera",()=>moderateLiveStageMember(member.user_id,"camera",member.camera_allowed));
+        add(member.microphone_allowed?"Fèmen mikwo":"Limen mikwo",()=>moderateLiveStageMember(member.user_id,"microphone",member.microphone_allowed));
+        add("Retire",()=>moderateLiveStageMember(member.user_id,"remove"));
+      }
+      return row;
+    };
+
     if(isHost&&memberList){
       memberList.innerHTML="";
-      const ids=members.map(m=>m.user_id);let names={};
-      if(ids.length){const {data:profiles}=await db.from("profiles").select("id,full_name,username").in("id",ids);(profiles||[]).forEach(p=>names[p.id]=p.username||p.full_name||p.id.slice(0,8));}
-      members.forEach(member=>{
+      members.forEach(member=>memberList.appendChild(makeRow(member,true)));
+    }
+    if(konekteLiveIsStageGuest&&guestMemberList){
+      guestMemberList.innerHTML="<p><strong>Patisipan ki sou ekran an</strong></p>";
+      members.filter(m=>m.status==="accepted").forEach(member=>guestMemberList.appendChild(makeRow(member,false)));
+    }
+    if(isHost&&proposalList){
+      proposalList.innerHTML="";
+      const pendingHost=proposals.filter(p=>p.status==="pending_host");
+      if(pendingHost.length){
+        const heading=document.createElement("p");heading.textContent="Pwopozisyon envitasyon pou apwouve";proposalList.appendChild(heading);
+      }
+      pendingHost.forEach(proposal=>{
         const row=document.createElement("div");row.className="live-stage-member-row";
-        const name=document.createElement("strong");name.textContent=names[member.user_id]||member.user_id.slice(0,8);
-        const state=document.createElement("span");state.textContent=member.status==="pending"?" • Ap tann":member.status==="invited"?" • Envite":member.status==="accepted"?" • Sou ekran":" • "+member.status;
-        row.append(name,state);
-        const add=(label,fn)=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.addEventListener("click",fn);row.appendChild(b);};
-        if(member.status==="pending"){
-          add("Apwouve",()=>callLiveStage("approve",{targetUserId:member.user_id,accept:true}).then(refreshLiveStageUI).catch(e=>alert(e.message)));
-          add("Refize",()=>callLiveStage("approve",{targetUserId:member.user_id,accept:false}).then(refreshLiveStageUI).catch(e=>alert(e.message)));
-        }else if(member.status==="accepted"){
-          add(member.camera_allowed?"Fèmen kamera":"Limen kamera",()=>moderateLiveStageMember(member.user_id,"camera",member.camera_allowed));
-          add(member.microphone_allowed?"Fèmen mikwo":"Limen mikwo",()=>moderateLiveStageMember(member.user_id,"microphone",member.microphone_allowed));
-          add("Retire",()=>moderateLiveStageMember(member.user_id,"remove"));
-        }
-        memberList.appendChild(row);
+        const label=document.createElement("strong");
+        label.textContent=(names[proposal.inviter_id]||"Patisipan")+" pwopoze "+(names[proposal.invitee_id]||"yon manm");
+        const approve=document.createElement("button");approve.type="button";approve.textContent="Apwouve";
+        approve.addEventListener("click",()=>callLiveStage("review_invite_proposal",{targetUserId:proposal.invitee_id,accept:true}).then(refreshLiveStageUI).catch(e=>alert(e.message)));
+        const reject=document.createElement("button");reject.type="button";reject.textContent="Refize";
+        reject.addEventListener("click",()=>callLiveStage("review_invite_proposal",{targetUserId:proposal.invitee_id,accept:false}).then(refreshLiveStageUI).catch(e=>alert(e.message)));
+        row.append(label,approve,reject);proposalList.appendChild(row);
+      });
+      proposals.filter(p=>p.status==="pending_invitee").forEach(proposal=>{
+        const row=document.createElement("p");row.textContent=(names[proposal.invitee_id]||"Manm")+" ap tann repons pou envitasyon an.";proposalList.appendChild(row);
       });
     }
   }catch(e){console.warn("LIVE STAGE UI:",e);}
