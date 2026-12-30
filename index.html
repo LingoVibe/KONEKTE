@@ -2386,6 +2386,7 @@ let liveStageMicrophoneAllowed=true;
 let liveStageRefreshTimer=null;
 let liveStageInviteRefreshTimer=null;
 let currentLiveRoomName=null;
+let currentLiveHostUserId=null;
 let liveChatRefreshTimer=null;
 let liveCommentsChannel = null;
 let liveHeartbeatTimer=null;
@@ -5289,6 +5290,7 @@ async function getCurrentLiveRoom() {
   if (error) throw error;
   if (!data) throw new Error("Chanm LIVE sa a pa disponib.");
 
+  currentLiveHostUserId=data.user_id;
   return data;
 }
 
@@ -6373,7 +6375,7 @@ async function refreshLiveStageUI(){
     }
 
     const viewerIds=konekteLiveRoom
-      ? [...konekteLiveRoom.remoteParticipants.keys()].filter(id=>!members.some(m=>m.user_id===id&&m.status==="accepted"))
+      ? [...konekteLiveRoom.remoteParticipants.keys()].filter(id=>id!==currentUser.id&&id!==currentLiveHostUserId&&!members.some(m=>m.user_id===id&&m.status==="accepted"))
       : [];
     const ids=[...new Set([
       ...members.map(m=>m.user_id),
