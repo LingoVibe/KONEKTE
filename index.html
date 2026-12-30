@@ -5827,7 +5827,7 @@ async function sendMatchSurpriseGift() {
       p_match_id: activeMatchId,
       p_gift_code: select?.value || "heart",
       p_quantity: 1,
-      p_idempotency_key: crypto.randomUUID()
+      p_idempotency_key: (crypto.randomUUID ? crypto.randomUUID() : ("match-gift-" + Date.now() + "-" + Math.random().toString(36).slice(2)))
     });
     if (error) throw error;
     if (!data || !data.success) throw new Error("Nou pa kapab voye kado a.");
