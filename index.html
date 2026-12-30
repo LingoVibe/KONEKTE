@@ -1757,6 +1757,7 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
         <button type="button" onclick="proposeLiveStageInviteByUsername()">Pwopoze envitasyon</button>
       </div>
       <div id="liveStageGuestMemberList" style="display:none;"></div>
+      <div id="liveStageViewerInviteList" style="display:none;"></div>
       <div id="liveStageHostControls" style="display:none;">
         <div class="live-stage-invite-row"><input id="liveStageInviteUserId" type="text" placeholder="@username oswa ID itilizatè"><button type="button" onclick="inviteLiveStageUser()">Envite</button></div>
         <div id="liveStageMemberList"></div>
@@ -6330,6 +6331,7 @@ async function refreshLiveStageUI(){
   const rejectButton=document.getElementById("rejectLiveStageInviteButton");
   const memberList=document.getElementById("liveStageMemberList");
   const guestMemberList=document.getElementById("liveStageGuestMemberList");
+  const guestViewerList=document.getElementById("liveStageViewerInviteList");
   const guestInviteRow=document.getElementById("liveStageGuestInviteRow");
   const proposalList=document.getElementById("liveStageProposalList");
   if(!panel||!status)return;
@@ -6345,6 +6347,7 @@ async function refreshLiveStageUI(){
     konekteLiveIsStageGuest=!!own&&own.status==="accepted";
     if(guestInviteRow)guestInviteRow.style.display=konekteLiveIsStageGuest?"flex":"none";
     if(guestMemberList)guestMemberList.style.display=konekteLiveIsStageGuest?"block":"none";
+    if(guestViewerList)guestViewerList.style.display=konekteLiveIsStageGuest?"block":"none";
     liveStageCameraAllowed=own?own.camera_allowed!==false:true;
     liveStageMicrophoneAllowed=own?own.microphone_allowed!==false:true;
 
@@ -6369,9 +6372,13 @@ async function refreshLiveStageUI(){
       cam.textContent=!liveStageCameraAllowed&&!isHost?"🔒 Kamera fèmen":(konekteLiveRoom?.localParticipant.isCameraEnabled?"📷 Etenn kamera":"📷 Limen kamera");
     }
 
+    const viewerIds=konekteLiveRoom
+      ? [...konekteLiveRoom.remoteParticipants.keys()].filter(id=>!members.some(m=>m.user_id===id&&m.status==="accepted"))
+      : [];
     const ids=[...new Set([
       ...members.map(m=>m.user_id),
-      ...proposals.flatMap(p=>[p.inviter_id,p.invitee_id])
+      ...proposals.flatMap(p=>[p.inviter_id,p.invitee_id]),
+      ...viewerIds
     ].filter(Boolean))];
     const names={};
     if(ids.length){
@@ -6403,6 +6410,22 @@ async function refreshLiveStageUI(){
     if(konekteLiveIsStageGuest&&guestMemberList){
       guestMemberList.innerHTML="<p><strong>Patisipan ki sou ekran an</strong></p>";
       members.filter(m=>m.status==="accepted").forEach(member=>guestMemberList.appendChild(makeRow(member,false)));
+    }
+    if(konekteLiveIsStageGuest&&guestViewerList){
+      guestViewerList.innerHTML="";
+      if(viewerIds.length){
+        const heading=document.createElement("p");
+        heading.textContent="Moun ki konekte nan LIVE la — chwazi yon moun pou pwopoze animatè a:";
+        guestViewerList.appendChild(heading);
+      }
+      viewerIds.forEach(userId=>{
+        const row=document.createElement("div");row.className="live-stage-member-row";
+        const label=document.createElement("strong");label.textContent=names[userId]||userId.slice(0,8);
+        const inviteButton=document.createElement("button");inviteButton.type="button";
+        inviteButton.textContent="Pwopoze envitasyon";
+        inviteButton.addEventListener("click",()=>proposeLiveStageInvite(userId));
+        row.append(label,inviteButton);guestViewerList.appendChild(row);
+      });
     }
     if(isHost&&proposalList){
       proposalList.innerHTML="";
