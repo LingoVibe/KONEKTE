@@ -4529,97 +4529,67 @@ async function exportEditedVideo(){
     const blob=new Blob(chunks,{type:recorder.mimeType||'video/webm'});
     if(!blob.size)throw new Error('Fichye ekspòte a vid.');
     videoWorkingFile=new File([blob],`konekte-async function loadVideos(){
-  const target=el('videosFeed');
-  if(!target||!db)return;
+  const target=el('videosFeed');if(!target||!db)return;
   target.innerHTML='<p class="muted">Ap chaje videyo yo...</p>';
-  const {data:videos,error}=await db.from('posts')
-    .select('id,user_id,media_url,content,created_at')
-    .eq('media_type','video').not('media_url','is',null)
-    .order('created_at',{ascending:false}).limit(40);
+  const {data:videos,error}=await db.from('posts').select('id,user_id,media_url,content,created_at').eq('media_type','video').not('media_url','is',null).order('created_at',{ascending:false}).limit(40);
   if(error){target.textContent='Erè pandan chajman videyo yo: '+error.message;return;}
   if(!videos?.length){target.innerHTML='<p class="muted">Poko gen videyo. Se ou menm ki ka premye moun ki pibliye youn!</p>';return;}
-
-  const postIds=videos.map(v=>v.id);
-  const userIds=[...new Set(videos.map(v=>v.user_id))];
-  const [profileResult,likeResult,commentResult,favoriteResult,followResult]=await Promise.all([
+  const postIds=videos.map(v=>v.id),userIds=[...new Set(videos.map(v=>v.user_id))];
+  const [pr,lr,cr,fr,followr]=await Promise.all([
     db.from('profiles').select('id,full_name,username,avatar_url').in('id',userIds),
     db.from('likes').select('id,post_id,user_id').in('post_id',postIds),
     db.from('comments').select('id,post_id,user_id,content,created_at').in('post_id',postIds).order('created_at',{ascending:true}),
     currentUser?db.from('post_favorites').select('post_id').eq('user_id',currentUser.id).in('post_id',postIds):Promise.resolve({data:[],error:null}),
     currentUser?db.from('follows').select('following_id').eq('follower_id',currentUser.id).in('following_id',userIds):Promise.resolve({data:[],error:null})
   ]);
-  if(profileResult.error||likeResult.error||commentResult.error||favoriteResult.error||followResult.error){
-    target.textContent='Gen yon pwoblèm pandan chajman entèraksyon videyo yo.';return;
-  }
-  const profiles=Object.fromEntries((profileResult.data||[]).map(p=>[p.id,p]));
-  const liked=new Set((likeResult.data||[]).filter(x=>x.user_id===currentUser?.id).map(x=>x.post_id));
-  const favorites=new Set((favoriteResult.data||[]).map(x=>x.post_id));
-  const following=new Set((followResult.data||[]).map(x=>x.following_id));
-  const comments=commentResult.data||[];
-  const commentAuthors=[...new Set(comments.map(c=>c.user_id))].filter(id=>!profiles[id]);
-  if(commentAuthors.length){
-    const {data:extra}=await db.from('profiles').select('id,full_name,username').in('id',commentAuthors);
-    (extra||[]).forEach(p=>profiles[p.id]=p);
-  }
+  if(pr.error||lr.error||cr.error||fr.error||followr.error){target.textContent='Gen yon pwoblèm pandan chajman entèraksyon videyo yo.';return;}
+  const profiles=Object.fromEntries((pr.data||[]).map(p=>[p.id,p]));
+  const liked=new Set((lr.data||[]).filter(x=>x.user_id===currentUser?.id).map(x=>x.post_id));
+  const favorites=new Set((fr.data||[]).map(x=>x.post_id)),following=new Set((followr.data||[]).map(x=>x.following_id)),comments=cr.data||[];
+  const missing=[...new Set(comments.map(c=>c.user_id))].filter(id=>!profiles[id]);
+  if(missing.length){const {data:extra}=await db.from('profiles').select('id,full_name,username').in('id',missing);(extra||[]).forEach(p=>profiles[p.id]=p);}
   target.replaceChildren();
-
   videos.forEach(item=>{
-    const author=profiles[item.user_id]||{};
-    const postComments=comments.filter(c=>c.post_id===item.id);
+    const author=profiles[item.user_id]||{},postComments=comments.filter(c=>c.post_id===item.id);
     const card=document.createElement('article');card.className='video-card';
     const stage=document.createElement('div');stage.className='video-stage';
     const video=document.createElement('video');video.src=item.media_url;video.controls=true;video.playsInline=true;video.preload='metadata';video.loop=true;video.setAttribute('aria-label','Videyo KONEKTE');
     const gradient=document.createElement('div');gradient.className='video-gradient';
     const caption=document.createElement('div');caption.className='video-caption';caption.textContent=item.content||'';
     const authorRow=document.createElement('div');authorRow.className='video-author';
-    const avatar=document.createElement('img');avatar.className='avatar';avatar.src=avatarURL(author.avatar_url);avatar.alt='Foto pwofil '+(author.full_name||author.username||'kreyatè');
-    const authorName=document.createElement('strong');authorName.textContent=author.full_name||author.username||'Kreyatè KONEKTE';
-    const username=document.createElement('small');username.textContent=author.username?'@'+author.username:'Kreyatè KONEKTE';
-    const authorInfo=document.createElement('div');authorInfo.append(authorName,username);authorRow.append(avatar,authorInfo);
-    if(currentUser&&currentUser.id!==item.user_id){
-      const follow=document.createElement('button');follow.type='button';follow.className='video-follow'+(following.has(item.user_id)?' following':'');follow.textContent=following.has(item.user_id)?'✓ Abòne':'＋ Abòne';
-      follow.onclick=async()=>{follow.disabled=true;await toggleFollow(item.user_id);await loadVideos();};authorRow.append(follow);
-    }
+    const avatar=document.createElement('img');avatar.className='avatar';avatar.src=avatarURL(author.avatar_url);avatar.alt='Foto pwofil kreyatè a';
+    const info=document.createElement('div'),name=document.createElement('strong'),username=document.createElement('small');
+    name.textContent=author.full_name||author.username||'Kreyatè KONEKTE';username.textContent=author.username?'@'+author.username:'Kreyatè KONEKTE';info.append(name,username);authorRow.append(avatar,info);
+    if(currentUser&&currentUser.id!==item.user_id){const follow=document.createElement('button');follow.type='button';follow.className='video-follow'+(following.has(item.user_id)?' following':'');follow.textContent=following.has(item.user_id)?'✓ Abòne':'＋ Abòne';follow.onclick=async()=>{follow.disabled=true;await toggleFollow(item.user_id);await loadVideos();};authorRow.append(follow);}
     const rail=document.createElement('div');rail.className='video-actions-rail';
-    const like=document.createElement('button');like.type='button';like.innerHTML=(liked.has(item.id)?'❤️':'🤍')+'<strong>'+(likeResult.data||[]).filter(x=>x.post_id===item.id).length+'</strong>';like.title='Like videyo';like.onclick=()=>toggleVideoLike(item.id);
-    const commentBtn=document.createElement('button');commentBtn.type='button';commentBtn.innerHTML='💬<strong>'+postComments.length+'</strong>';commentBtn.title='Kòmante';commentBtn.onclick=()=>{const panel=card.querySelector('.video-comments');panel.hidden=!panel.hidden;if(!panel.hidden)panel.scrollIntoView({behavior:'smooth',block:'nearest'});};
-    const favorite=document.createElement('button');favorite.type='button';favorite.innerHTML=(favorites.has(item.id)?'⭐':'☆')+'<strong>Favori</strong>';favorite.title='Mete nan favori';favorite.onclick=()=>toggleVideoFavorite(item.id);
-    const share=document.createElement('button');share.type='button';share.innerHTML='↗<strong>Pataje</strong>';share.title='Pataje videyo';share.onclick=()=>shareVideo(item.media_url,item.content||'Videyo sou KONEKTE');
-    rail.append(like,commentBtn,favorite,share);
-    stage.append(video,gradient,caption,authorRow,rail);
-
-    const commentsPanel=document.createElement('div');commentsPanel.className='video-comments';commentsPanel.hidden=true;
+    const like=document.createElement('button');like.type='button';like.innerHTML=(liked.has(item.id)?'❤️':'🤍')+'<strong>'+(lr.data||[]).filter(x=>x.post_id===item.id).length+'</strong>';like.onclick=()=>toggleVideoLike(item.id);
+    const commentBtn=document.createElement('button');commentBtn.type='button';commentBtn.innerHTML='💬<strong>'+postComments.length+'</strong>';commentBtn.onclick=()=>{const panel=card.querySelector('.video-comments');panel.hidden=!panel.hidden;if(!panel.hidden)panel.scrollIntoView({behavior:'smooth',block:'nearest'});};
+    const favorite=document.createElement('button');favorite.type='button';favorite.innerHTML=(favorites.has(item.id)?'⭐':'☆')+'<strong>Favori</strong>';favorite.onclick=()=>toggleVideoFavorite(item.id);
+    const share=document.createElement('button');share.type='button';share.innerHTML='↗<strong>Pataje</strong>';share.onclick=()=>shareVideo(item.media_url,item.content||'Videyo sou KONEKTE');
+    rail.append(like,commentBtn,favorite,share);stage.append(video,gradient,caption,authorRow,rail);
+    const panel=document.createElement('div');panel.className='video-comments';panel.hidden=true;
     const list=document.createElement('div');list.className='video-comments-list';
-    postComments.slice(-8).forEach(c=>{
-      const line=document.createElement('div');line.className='video-comment-row';
-      const who=document.createElement('strong');who.textContent=(profiles[c.user_id]?.username||profiles[c.user_id]?.full_name||'Manm')+':';
-      const body=document.createElement('span');body.textContent=c.content;line.append(who,body);list.append(line);
-    });
+    postComments.slice(-8).forEach(c=>{const line=document.createElement('div');line.className='video-comment-row';const who=document.createElement('strong');who.textContent=(profiles[c.user_id]?.username||profiles[c.user_id]?.full_name||'Manm')+':';const body=document.createElement('span');body.textContent=c.content;line.append(who,body);list.append(line);});
     if(!postComments.length)list.textContent='Poko gen kòmantè. Se pou ou premye a!';
-    const form=document.createElement('form');form.className='video-comment-form';
-    const input=document.createElement('input');input.type='text';input.maxLength=1000;input.placeholder=currentUser?'Ekri yon kòmantè...':'Konekte pou kòmante';
-    const send=document.createElement('button');send.type='submit';send.textContent='Voye';send.disabled=!currentUser;
-    form.append(input,send);form.onsubmit=async e=>{e.preventDefault();if(!currentUser)return alert('Konekte pou w kòmante.');const value=input.value.trim();if(!value)return;send.disabled=true;await addComment(item.id,value);await loadVideos();};
-    commentsPanel.append(list,form);card.append(stage,commentsPanel);target.append(card);
+    const form=document.createElement('form');form.className='video-comment-form';const input=document.createElement('input');input.type='text';input.maxLength=1000;input.placeholder=currentUser?'Ekri yon kòmantè...':'Konekte pou kòmante';
+    const send=document.createElement('button');send.type='submit';send.textContent='Voye';send.disabled=!currentUser;form.append(input,send);
+    form.onsubmit=async e=>{e.preventDefault();if(!currentUser)return alert('Konekte pou w kòmante.');const value=input.value.trim();if(!value)return;send.disabled=true;await addComment(item.id,value);await loadVideos();};
+    panel.append(list,form);card.append(stage,panel);target.append(card);
   });
 }
 async function toggleVideoLike(postId){
   if(!currentUser)return alert('Konekte pou w renmen videyo.');
-  const {data:existing,error}=await db.from('likes').select('id').eq('post_id',postId).eq('user_id',currentUser.id).maybeSingle();
-  if(error)return alert(error.message);
+  const {data:existing,error}=await db.from('likes').select('id').eq('post_id',postId).eq('user_id',currentUser.id).maybeSingle();if(error)return alert(error.message);
   const result=existing?await db.from('likes').delete().eq('id',existing.id):await db.from('likes').insert({post_id:postId,user_id:currentUser.id});
-  if(result.error)return alert('Like la pa pase: '+result.error.message);
-  await loadVideos();
+  if(result.error)return alert('Like la pa pase: '+result.error.message);await loadVideos();
 }
 async function toggleVideoFavorite(postId){
   if(!currentUser)return alert('Konekte pou mete videyo nan Favori.');
-  const {data:existing,error}=await db.from('post_favorites').select('id').eq('post_id',postId).eq('user_id',currentUser.id).maybeSingle();
-  if(error)return alert(error.message);
+  const {data:existing,error}=await db.from('post_favorites').select('id').eq('post_id',postId).eq('user_id',currentUser.id).maybeSingle();if(error)return alert(error.message);
   const result=existing?await db.from('post_favorites').delete().eq('id',existing.id):await db.from('post_favorites').insert({post_id:postId,user_id:currentUser.id});
-  if(result.error)return alert('Favori a pa anrejistre: '+result.error.message);
-  await loadVideos();
+  if(result.error)return alert('Favori a pa anrejistre: '+result.error.message);await loadVideos();
 }
-('videos').remove([path]);throw insertError;}
+m('videos').remove([path]);throw insertError;}
     setMessage('videoEditorStatus','Videyo ou pibliye avèk siksè!');
     closeVideoEditor();await loadVideos();
   }catch(err){setMessage('videoEditorStatus','Erè piblikasyon: '+err.message);}
