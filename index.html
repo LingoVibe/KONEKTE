@@ -1531,6 +1531,63 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
   }
 }
 
+
+/* KONEKTE AI STUDIO */
+.ai-studio-hero {
+  background: linear-gradient(145deg, #252052, #10152F 72%);
+  border: 1px solid #7657F6;
+  border-radius: 22px;
+  padding: 20px;
+  margin-bottom: 18px;
+  box-shadow: 0 0 24px rgba(118,87,246,.16);
+}
+.ai-studio-hero h2 { color: #55D9F5; margin: 5px 0 8px; }
+.ai-studio-hero p { color: #B9C3E8; }
+.ai-studio-kicker { color: #55D9F5 !important; font-weight: 800; letter-spacing: .08em; }
+.ai-studio-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+.ai-studio-card {
+  min-width: 0;
+  text-align: left;
+  border: 1px solid #7657F6;
+  border-radius: 18px;
+  background: linear-gradient(150deg,#20294B,#151B39);
+  color: #F5F6FF;
+  padding: 15px;
+}
+.ai-studio-card .ai-icon { display:block; font-size: 27px; margin-bottom: 8px; }
+.ai-studio-card strong { display:block; margin-bottom: 6px; }
+.ai-studio-card small { color:#B9C3E8; line-height:1.4; }
+.ai-studio-card .ai-price { display:block; color:#55D9F5; font-weight:800; margin-top:10px; }
+.ai-studio-panel {
+  background:#20294B;
+  border:1px solid #394575;
+  border-radius:18px;
+  padding:16px;
+  margin:16px 0;
+}
+.ai-studio-panel h3 { color:#55D9F5; margin-top:0; }
+.ai-studio-panel label { display:block; margin:12px 0 6px; color:#F5F6FF; font-weight:600; }
+.ai-studio-panel textarea, .ai-studio-panel input, .ai-studio-panel select {
+  width:100%; box-sizing:border-box; border:1px solid #59669A; border-radius:12px;
+  padding:12px; background:#10152F; color:#F5F6FF;
+}
+.ai-studio-note {
+  border-left:3px solid #55D9F5; padding:10px 12px; color:#B9C3E8;
+  background:rgba(85,217,245,.07); border-radius:8px; font-size:13px;
+}
+.ai-studio-soon {
+  width:100%; border:1px solid #59669A; border-radius:14px; padding:14px;
+  background:#303957; color:#D6DDF5; font-weight:800; opacity:.8;
+}
+@media (max-width:380px) {
+  .ai-studio-grid { grid-template-columns:1fr; }
+}
+
 </style>
 </head>
 <body>
@@ -2115,6 +2172,76 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
     </div>
   </div>
 </section>
+
+<section id="aiStudio">
+  <div class="ai-studio-hero">
+    <p class="ai-studio-kicker">✨ KREYATIVITE SAN LIMIT</p>
+    <h2>🎨 Estidyo IA KONEKTE</h2>
+    <p>Kreye imaj, fè videyo apati tèks oswa foto, epi prepare kontni ou pou pataje ak kominote a.</p>
+    <strong>🎁 2 esè gratis pou chak sèvis</strong>
+  </div>
+
+  <div class="home-section-heading">
+    <h3>Chwazi sa ou vle kreye</h3>
+    <p>Pri a ap parèt klè anvan nenpòt jenerasyon ki mande pyès.</p>
+  </div>
+
+  <div class="ai-studio-grid">
+    <div class="ai-studio-card">
+      <span class="ai-icon">🖼️</span>
+      <strong>Tèks → Imaj</strong>
+      <small>Ekri sa ou imajine, IA ap kreye yon imaj.</small>
+      <span class="ai-price">3 pyès / imaj</span>
+      <small>2 esè gratis</small>
+    </div>
+    <div class="ai-studio-card">
+      <span class="ai-icon">🎬</span>
+      <strong>Tèks → Videyo</strong>
+      <small>Transfòme deskripsyon ou an yon videyo.</small>
+      <span class="ai-price">30 pyès / 5 segonn</span>
+      <small>50 pyès / 30 segonn · 2 esè gratis</small>
+    </div>
+    <div class="ai-studio-card">
+      <span class="ai-icon">📸</span>
+      <strong>Foto → Videyo</strong>
+      <small>Bay foto ou mouvman pou kreye yon ti videyo.</small>
+      <span class="ai-price">30 pyès / 5 segonn</span>
+      <small>50 pyès / 30 segonn · 2 esè gratis</small>
+    </div>
+    <div class="ai-studio-card">
+      <span class="ai-icon">✨</span>
+      <strong>Editè IA</strong>
+      <small>Amelyore foto ak videyo avèk zouti IA.</small>
+      <span class="ai-price">Sèvis premium</span>
+      <small>Pri a ap parèt anvan ou konfime.</small>
+    </div>
+  </div>
+
+  <div class="ai-studio-panel">
+    <h3>🪄 Prepare kreyasyon ou</h3>
+    <label for="aiStudioService">Sèvis ou vle itilize</label>
+    <select id="aiStudioService">
+      <option value="text_to_image">Tèks → Imaj</option>
+      <option value="text_to_video">Tèks → Videyo</option>
+      <option value="photo_to_video">Foto → Videyo</option>
+      <option value="ai_editor">Editè IA</option>
+    </select>
+    <label for="aiStudioPrompt">Ekri lide ou oswa enstriksyon pou IA</label>
+    <textarea id="aiStudioPrompt" rows="4" maxlength="2000" placeholder="Egzanp: Kreye yon bèl peyizaj twopikal ak lanmè ble, solèy kouche..."></textarea>
+    <label for="aiStudioPhoto">Chwazi yon foto (pou Foto → Videyo oswa Editè IA)</label>
+    <input id="aiStudioPhoto" type="file" accept="image/jpeg,image/png,image/webp">
+    <label for="aiStudioDuration">Dire videyo a</label>
+    <select id="aiStudioDuration">
+      <option value="5">5 segonn — 30 pyès</option>
+      <option value="30">30 segonn — 50 pyès</option>
+    </select>
+    <p class="ai-studio-note">Ou ap wè kantite esè gratis oswa pri an pyès la, epi w ap konfime anvan sistèm nan lanse yon jenerasyon. Yon jenerasyon ki echwe pa dwe retire esè ni pyès.</p>
+    <button type="button" class="ai-studio-soon" disabled>⏳ Jenerasyon IA ap prepare</button>
+    <p class="muted" aria-live="polite">Ekran Estidyo a disponib pou prezantasyon. Koneksyon ak motè IA a poko aktive.</p>
+  </div>
+  <button type="button" class="secondary" onclick="show('home')">← Retounen Akèy</button>
+</section>
+
 </main>
 <!-- MENI SANTRAL KONEKTE -->
 <div id="konekteCentralMenu" class="konekte-menu-overlay" style="display:none;">
@@ -2139,6 +2266,8 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
       <button type="button" onclick="show('community')">🌍 Kominote</button>
 
       <button type="button" onclick="show('profile')">👤 Pwofil</button>
+
+      <button type="button" onclick="show('aiStudio')">🎨 Estidyo IA</button>
 
     </div>
 
