@@ -2244,6 +2244,7 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
       <small>Transfòme deskripsyon ou an yon videyo.</small>
       <span class="ai-price">30 pyès / 5 segonn</span>
       <small>50 pyès / 30 segonn · 2 esè gratis</small>
+      <small class="ai-studio-note">Ap vini — sèvis la poko aktive.</small>
     </div>
     <div class="ai-studio-card">
       <span class="ai-icon">📸</span>
@@ -2251,6 +2252,7 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
       <small>Bay foto ou mouvman pou kreye yon ti videyo.</small>
       <span class="ai-price">30 pyès / 5 segonn</span>
       <small>50 pyès / 30 segonn · 2 esè gratis</small>
+      <small class="ai-studio-note">Ap vini — sèvis la poko aktive.</small>
     </div>
     <div class="ai-studio-card">
       <span class="ai-icon">✨</span>
@@ -2266,13 +2268,13 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
     <label for="aiStudioService">Sèvis ou vle itilize</label>
     <select id="aiStudioService">
       <option value="text_to_image">Tèks → Imaj</option>
-      <option value="text_to_video">Tèks → Videyo</option>
-      <option value="photo_to_video">Foto → Videyo</option>
+      <option value="text_to_video" disabled>Tèks → Videyo (ap vini)</option>
+      <option value="photo_to_video" disabled>Foto → Videyo (ap vini)</option>
       <option value="ai_editor" disabled>Editè IA (ap vini)</option>
     </select>
     <label for="aiStudioPrompt">Ekri lide ou oswa enstriksyon pou IA</label>
     <textarea id="aiStudioPrompt" rows="4" maxlength="2000" placeholder="Egzanp: Kreye yon bèl peyizaj twopikal ak lanmè ble, solèy kouche..."></textarea>
-    <label for="aiStudioPhoto">Chwazi yon foto (pou Foto → Videyo oswa Editè IA)</label>
+    <label for="aiStudioPhoto">Chwazi yon foto (opsyon sa a ap vini)</label>
     <input id="aiStudioPhoto" type="file" accept="image/jpeg,image/png,image/webp">
     <label for="aiStudioDuration">Dire videyo a</label>
     <select id="aiStudioDuration">
