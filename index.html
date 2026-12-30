@@ -5782,7 +5782,11 @@ async function refreshMatchSurpriseBoxState() {
 
     if (Date.now() - lastMatchScoreRefreshAt >= 4000) {
       lastMatchScoreRefreshAt = Date.now();
-      await renderLiveMatchScoreboard(data.match_id);
+      try {
+        await renderLiveMatchScoreboard(data.match_id);
+      } catch (scoreError) {
+        console.warn("MATCH SCOREBOARD:", scoreError);
+      }
     }
   } catch (error) {
     console.warn("MATCH SURPRISE BOX:", error);
