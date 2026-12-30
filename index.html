@@ -1588,6 +1588,37 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
   .ai-studio-grid { grid-template-columns:1fr; }
 }
 
+
+/* KONEKTE LIVE MATCH — Bwat Sipriz ak tablo nòt */
+#matchSurpriseBox{
+  position:fixed;top:calc(env(safe-area-inset-top,0px) + 72px);left:10px;
+  z-index:120;display:none;width:min(260px,calc(100vw - 20px));
+  padding:12px;border:1px solid rgba(85,217,245,.65);border-radius:16px;
+  background:rgba(16,21,47,.96);box-shadow:0 10px 30px rgba(0,0,0,.38),0 0 18px rgba(118,87,246,.28);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)
+}
+#matchSurpriseBox strong{display:block;color:#55D9F5;font-size:14px}
+#matchSurpriseBox p{margin:6px 0;font-size:12px;color:#B9C3E8}
+#matchSurpriseBox select{width:100%;margin:7px 0;padding:9px;border-radius:10px;background:#20294B;color:#F5F6FF;border:1px solid rgba(85,217,245,.3)}
+#matchSurpriseBox button{width:100%;margin:4px 0;padding:9px}
+#matchSurpriseGiftStatus{font-size:11px;color:#B9C3E8;overflow-wrap:anywhere}
+#liveMatchScoreboard{
+  position:fixed;top:calc(env(safe-area-inset-top,0px) + 72px);right:10px;z-index:115;
+  display:none;width:min(190px,calc(50vw - 15px));padding:10px;
+  border:1px solid rgba(118,87,246,.65);border-radius:14px;
+  background:rgba(16,21,47,.91);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  box-shadow:0 8px 24px rgba(0,0,0,.3);pointer-events:none
+}
+#liveMatchScoreboard .match-score-row{display:flex;justify-content:space-between;gap:7px;padding:5px 0;border-bottom:1px solid rgba(159,174,255,.13);font-size:11px}
+#liveMatchScoreboard .match-score-row:last-child{border-bottom:0}
+#liveMatchScoreboard .match-score-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#B9C3E8}
+#liveMatchScoreboard .match-score-value{font-weight:900;color:#55D9F5;white-space:nowrap}
+#hideMatchCreatorScoreButton{display:none}
+@media(max-width:420px){
+  #matchSurpriseBox{top:calc(env(safe-area-inset-top,0px) + 62px);width:min(230px,calc(100vw - 20px))}
+  #liveMatchScoreboard{top:calc(env(safe-area-inset-top,0px) + 62px);width:min(150px,calc(45vw - 15px))}
+}
+
 </style>
 </head>
 <body>
@@ -1788,6 +1819,15 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
     <div id="liveGiftOverlay"
       aria-live="polite" aria-atomic="true"></div>
 
+<div id="liveMatchScoreboard" aria-live="polite"></div>
+<div id="matchSurpriseBox" aria-live="polite">
+  <strong>🎁 BWAT SIPRIZ MATCH</strong>
+  <p id="matchSurpriseCountdown">Kado yo gen valè doub pandan bwat la ouvè.</p>
+  <select id="matchSurpriseGiftSelect" aria-label="Chwazi kado pou Bwat Sipriz"></select>
+  <button type="button" id="matchSurpriseSendButton" onclick="sendMatchSurpriseGift()">🎁 Voye kado doub</button>
+  <div id="matchSurpriseGiftStatus"></div>
+</div>
+
 <!-- KONEKTE — MENI IKON LIVE -->
 <button type="button"
   id="liveMenuToggle"
@@ -1802,6 +1842,11 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
   <button type="button"
     onclick="openLiveGiftMenu()">
     🎁 Kado
+  </button>
+
+  <button type="button" id="hideMatchCreatorScoreButton"
+    onclick="hideMatchCreatorScore()">
+    🙈 Kache nòt kreyatè a (2 min)
   </button>
 
   <button type="button"
@@ -5055,6 +5100,14 @@ if (liveChatRefreshTimer) {
   liveChatRefreshTimer = null;
 }
 
+if (matchSurpriseRefreshTimer) {
+  clearInterval(matchSurpriseRefreshTimer);
+  matchSurpriseRefreshTimer = null;
+}
+if (el("matchSurpriseBox")) el("matchSurpriseBox").style.display = "none";
+if (el("liveMatchScoreboard")) el("liveMatchScoreboard").style.display = "none";
+if (el("hideMatchCreatorScoreButton")) el("hideMatchCreatorScoreButton").style.display = "none";
+
 // Sispann HEARTBEAT LIVE
 if (liveHeartbeatTimer) {
   clearInterval(liveHeartbeatTimer);
@@ -5623,6 +5676,196 @@ async function sendLiveGift() {
   }
 }
 
+
+function syncMatchSurpriseGiftOptions() {
+  const source = el("liveGiftSelect");
+  const target = el("matchSurpriseGiftSelect");
+  if (!source || !target) return;
+  if (target.options.length === source.options.length) return;
+  target.replaceChildren();
+  Array.from(source.options).forEach(option => {
+    target.add(new Option(option.textContent, option.value));
+  });
+}
+
+async function renderLiveMatchScoreboard(matchId) {
+  const target = el("liveMatchScoreboard");
+  if (!target || !db || !matchId) return;
+
+  const { data: scores, error } = await db.rpc("get_konekte_match_scores", {
+    p_match_id: matchId
+  });
+  if (error) throw error;
+
+  if (!scores || !scores.length) {
+    target.style.display = "none";
+    target.replaceChildren();
+    return;
+  }
+
+  const userIds = scores.map(row => row.user_id);
+  const { data: profiles, error: profileError } = await db
+    .from("profiles")
+    .select("id,username,full_name")
+    .in("id", userIds);
+  if (profileError) throw profileError;
+
+  const names = new Map((profiles || []).map(profile => [
+    profile.id,
+    profile.username || profile.full_name || "Kreyatè"
+  ]));
+
+  target.replaceChildren();
+  const heading = document.createElement("strong");
+  heading.textContent = "⚔️ MATCH";
+  heading.style.cssText = "display:block;color:#55D9F5;font-size:12px;margin-bottom:4px";
+  target.appendChild(heading);
+
+  scores.forEach(row => {
+    const line = document.createElement("div");
+    line.className = "match-score-row";
+    const name = document.createElement("span");
+    name.className = "match-score-name";
+    name.textContent = names.get(row.user_id) || "Patisipan";
+    const value = document.createElement("span");
+    value.className = "match-score-value";
+    value.textContent = row.score_hidden ? "🙈 Kache" : (Number(row.score || 0).toLocaleString() + " pts");
+    line.append(name, value);
+    target.appendChild(line);
+  });
+  target.style.display = "block";
+}
+
+async function refreshMatchSurpriseBoxState() {
+  if (matchSurpriseStateLoading) return;
+  const box = el("matchSurpriseBox");
+  const board = el("liveMatchScoreboard");
+  const hideButton = el("hideMatchCreatorScoreButton");
+
+  if (!db || !currentUser || !currentLiveRoomName || !konekteLiveRoom) {
+    if (box) box.style.display = "none";
+    if (board) board.style.display = "none";
+    if (hideButton) hideButton.style.display = "none";
+    return;
+  }
+
+  matchSurpriseStateLoading = true;
+  try {
+    const { data, error } = await db.rpc("get_live_match_surprise_box_state", {
+      p_room_name: currentLiveRoomName
+    });
+    if (error) throw error;
+
+    if (!data || !data.active_match) {
+      if (box) box.style.display = "none";
+      if (board) board.style.display = "none";
+      if (hideButton) hideButton.style.display = "none";
+      return;
+    }
+
+    if (box) {
+      box.style.display = data.box_open ? "block" : "none";
+      if (data.box_open) {
+        syncMatchSurpriseGiftOptions();
+        const remaining = Math.max(0, Number(data.seconds_remaining || 0));
+        const minutes = Math.floor(remaining / 60);
+        const seconds = String(remaining % 60).padStart(2, "0");
+        const countdown = el("matchSurpriseCountdown");
+        if (countdown) countdown.textContent = "Valè kado yo double • Fèmen nan " + minutes + ":" + seconds;
+      }
+    }
+
+    if (hideButton) {
+      hideButton.style.display = data.can_hide_creator_score ? "block" : "none";
+      hideButton.dataset.matchId = data.match_id || "";
+    }
+
+    if (Date.now() - lastMatchScoreRefreshAt >= 4000) {
+      lastMatchScoreRefreshAt = Date.now();
+      await renderLiveMatchScoreboard(data.match_id);
+    }
+  } catch (error) {
+    console.warn("MATCH SURPRISE BOX:", error);
+    if (box) box.style.display = "none";
+    if (hideButton) hideButton.style.display = "none";
+  } finally {
+    matchSurpriseStateLoading = false;
+  }
+}
+
+async function sendMatchSurpriseGift() {
+  if (matchSurpriseGiftLoading) return;
+  const status = el("matchSurpriseGiftStatus");
+  const select = el("matchSurpriseGiftSelect");
+  const button = el("matchSurpriseSendButton");
+  const matchId = el("hideMatchCreatorScoreButton")?.dataset.matchId ||
+    window.currentSurpriseMatchId ||
+    "";
+
+  if (!db || !currentUser || !currentLiveRoomName) {
+    if (status) status.textContent = "Konekte epi antre nan LIVE MATCH la anvan.";
+    return;
+  }
+
+  const stateResult = await db.rpc("get_live_match_surprise_box_state", {
+    p_room_name: currentLiveRoomName
+  });
+  if (stateResult.error) {
+    if (status) status.textContent = "Erè: " + stateResult.error.message;
+    return;
+  }
+  const activeMatchId = stateResult.data?.match_id;
+  if (!stateResult.data?.box_open || !activeMatchId) {
+    if (status) status.textContent = "Bwat Sipriz la fèmen pou kounye a.";
+    return;
+  }
+
+  matchSurpriseGiftLoading = true;
+  if (button) button.disabled = true;
+  try {
+    const { data, error } = await db.rpc("send_match_surprise_gift", {
+      p_match_id: activeMatchId,
+      p_gift_code: select?.value || "heart",
+      p_quantity: 1,
+      p_idempotency_key: crypto.randomUUID()
+    });
+    if (error) throw error;
+    if (!data || !data.success) throw new Error("Nou pa kapab voye kado a.");
+    if (status) status.textContent = "🎁 Kado a voye! " + Number(data.total_coins).toLocaleString() + " pyès depanse (valè doub).";
+    await loadLiveGifts();
+    await refreshMatchSurpriseBoxState();
+  } catch (error) {
+    console.error("MATCH SURPRISE GIFT:", error);
+    if (status) status.textContent = "Erè: " + error.message;
+  } finally {
+    matchSurpriseGiftLoading = false;
+    if (button) button.disabled = false;
+  }
+}
+
+async function hideMatchCreatorScore() {
+  const button = el("hideMatchCreatorScoreButton");
+  const matchId = button?.dataset.matchId;
+  if (!db || !matchId) return;
+
+  button.disabled = true;
+  try {
+    const { data, error } = await db.rpc("hide_konekte_match_score", {
+      p_match_id: matchId
+    });
+    if (error) throw error;
+    const status = el("liveStatus");
+    if (status) status.textContent = "🙈 Nòt kreyatè Match la kache pandan 2 minit.";
+    await refreshMatchSurpriseBoxState();
+  } catch (error) {
+    console.error("HIDE MATCH CREATOR SCORE:", error);
+    const status = el("liveStatus");
+    if (status) status.textContent = "Erè: " + error.message;
+  } finally {
+    button.disabled = false;
+  }
+}
+
 /* RAFRECHI KÒMANTÈ AK KADO YO */
 function startLiveChatRefresh() {
   if (liveChatRefreshTimer) {
@@ -5631,6 +5874,12 @@ function startLiveChatRefresh() {
 
   loadLiveComments();
   loadLiveGifts();
+  refreshMatchSurpriseBoxState();
+
+  if (matchSurpriseRefreshTimer) clearInterval(matchSurpriseRefreshTimer);
+  matchSurpriseRefreshTimer = setInterval(() => {
+    refreshMatchSurpriseBoxState();
+  }, 1000);
 
   liveChatRefreshTimer = setInterval(() => {
     if (konekteLiveRoom && currentLiveRoomName) {
@@ -5644,6 +5893,10 @@ function startLiveChatRefresh() {
 ===================================== */
 
 let currentKonekteMatchId = null;
+let matchSurpriseRefreshTimer = null;
+let matchSurpriseStateLoading = false;
+let lastMatchScoreRefreshAt = 0;
+let matchSurpriseGiftLoading = false;
 
 async function createKonekteMatchUI() {
   const status = el("matchStatus");
@@ -5818,6 +6071,7 @@ async function startKonekteMatchUI() {
     if (status) {
       status.textContent = "Match la kòmanse! Bon jwèt! ⚔️";
     }
+    await refreshMatchSurpriseBoxState();
 
   } catch (error) {
     console.error("START MATCH:", error);
