@@ -2268,7 +2268,7 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
       <option value="text_to_image">Tèks → Imaj</option>
       <option value="text_to_video">Tèks → Videyo</option>
       <option value="photo_to_video">Foto → Videyo</option>
-      <option value="ai_editor">Editè IA</option>
+      <option value="ai_editor" disabled>Editè IA (ap vini)</option>
     </select>
     <label for="aiStudioPrompt">Ekri lide ou oswa enstriksyon pou IA</label>
     <textarea id="aiStudioPrompt" rows="4" maxlength="2000" placeholder="Egzanp: Kreye yon bèl peyizaj twopikal ak lanmè ble, solèy kouche..."></textarea>
@@ -2280,8 +2280,10 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
       <option value="30">30 segonn — 50 pyès</option>
     </select>
     <p class="ai-studio-note">Ou ap wè kantite esè gratis oswa pri an pyès la, epi w ap konfime anvan sistèm nan lanse yon jenerasyon. Yon jenerasyon ki echwe pa dwe retire esè ni pyès.</p>
-    <button type="button" class="ai-studio-soon" disabled>⏳ Jenerasyon IA ap prepare</button>
-    <p class="muted" aria-live="polite">Ekran Estidyo a disponib pou prezantasyon. Koneksyon ak motè IA a poko aktive.</p>
+    <button type="button" id="aiStudioGenerateButton" onclick="startAIStudioGeneration()">✨ Kòmanse kreyasyon an</button>
+    <p id="aiStudioPriceInfo" class="ai-studio-note" aria-live="polite">2 esè gratis pou chak sèvis. Si esè yo fini, pri a ap parèt anvan konfimasyon.</p>
+    <p id="aiStudioStatus" class="muted" aria-live="polite"></p>
+    <div id="aiStudioResult" class="hidden" aria-live="polite"></div>
   </div>
   <button type="button" class="secondary" onclick="show('home')">← Retounen Akèy</button>
 </section>
@@ -6049,6 +6051,120 @@ async function respondKonekteMatchInviteUI(inviteId, accept) {
   } catch (error) {
     console.error("RESPOND MATCH INVITE:", error);
     setMessage("matchStatus", "Erè: " + error.message);
+  }
+}
+
+
+/* ESTIDYO IA KONEKTE — koneksyon sekirize fal.ai */
+let aiStudioPolling = false;
+
+function updateAIStudioControls(){
+  const service = document.getElementById("aiStudioService")?.value || "text_to_image";
+  const photoLabel = document.querySelector('label[for="aiStudioPhoto"]');
+  const photoInput = document.getElementById("aiStudioPhoto");
+  const duration = document.getElementById("aiStudioDuration");
+  const price = document.getElementById("aiStudioPriceInfo");
+  if(photoLabel) photoLabel.style.display = service === "photo_to_video" ? "block" : "none";
+  if(photoInput) photoInput.style.display = service === "photo_to_video" ? "block" : "none";
+  if(duration) duration.disabled = service === "text_to_image";
+  if(price){
+    if(service === "text_to_image") price.textContent = "2 esè gratis. Apre sa: 3 pyès pou chak imaj.";
+    else if(Number(duration?.value || 5) === 30) price.textContent = "2 esè gratis. Apre sa: 50 pyès pou 30 segonn. IA ap kreye 2 pati 15 segonn epi mete yo ansanm.";
+    else price.textContent = "2 esè gratis. Apre sa: 30 pyès pou 5 segonn.";
+  }
+}
+document.getElementById("aiStudioService")?.addEventListener("change", updateAIStudioControls);
+document.getElementById("aiStudioDuration")?.addEventListener("change", updateAIStudioControls);
+updateAIStudioControls();
+
+async function startAIStudioGeneration(){
+  const button = document.getElementById("aiStudioGenerateButton");
+  const status = document.getElementById("aiStudioStatus");
+  const resultArea = document.getElementById("aiStudioResult");
+  if(!currentUser || !db){
+    if(status) status.textContent = "Tanpri konekte sou kont KONEKTE ou anvan.";
+    return;
+  }
+  if(aiStudioPolling) return;
+  const service = document.getElementById("aiStudioService")?.value || "";
+  const prompt = document.getElementById("aiStudioPrompt")?.value.trim() || "";
+  const duration = service === "text_to_image" ? null : Number(document.getElementById("aiStudioDuration")?.value || 5);
+  const photo = document.getElementById("aiStudioPhoto")?.files?.[0] || null;
+  if(!prompt){ if(status) status.textContent = "Ekri sa ou vle IA kreye a an premye."; return; }
+  if(service === "photo_to_video" && !photo){ if(status) status.textContent = "Chwazi yon foto anvan ou kontinye."; return; }
+  if(service === "photo_to_video" && photo && (!["image/jpeg","image/png","image/webp"].includes(photo.type) || photo.size > 10*1024*1024)){
+    if(status) status.textContent = "Foto a dwe JPG, PNG oswa WEBP, epi li pa dwe depase 10 MB.";
+    return;
+  }
+  const cost = service === "text_to_image" ? 3 : duration === 30 ? 50 : 30;
+  const serviceName = service === "text_to_image" ? "Tèks → Imaj" : service === "text_to_video" ? "Tèks → Videyo" : "Foto → Videyo";
+  const details = "Sèvis: " + serviceName + "\n" +
+    (duration ? "Dire: " + duration + " segonn\n" : "") +
+    "Esè gratis ap itilize si ou toujou genyen. Sinon, sistèm nan ap retire " + cost + " pyès KONEKTE.\n" +
+    (duration === 30 ? "Videyo a ap fèt an 2 pati 15 segonn epi fal.ai ap mete yo ansanm.\n" : "") +
+    "Yon echèk pa dwe konsome esè ni pyès.\n\nÈske ou vle kontinye?";
+  if(!confirm(details)) return;
+
+  aiStudioPolling = true;
+  if(button) button.disabled = true;
+  if(resultArea){ resultArea.classList.add("hidden"); resultArea.replaceChildren(); }
+  if(status) status.textContent = "⏳ N ap prepare demann ou an...";
+  let photoPath = null;
+  try{
+    if(photo){
+      const ext = photo.type === "image/png" ? "png" : photo.type === "image/webp" ? "webp" : "jpg";
+      photoPath = currentUser.id + "/inputs/" + crypto.randomUUID() + "." + ext;
+      const {error:uploadError} = await db.storage.from("ai-studio").upload(photoPath, photo, {
+        contentType: photo.type, upsert: false, cacheControl: "3600"
+      });
+      if(uploadError) throw uploadError;
+    }
+    const {data:started,error:startError} = await db.functions.invoke("ai-studio",{
+      body:{
+        action:"start",
+        service_type:service,
+        prompt,
+        duration_seconds:duration,
+        photo_path:photoPath,
+        idempotency_key:crypto.randomUUID()
+      }
+    });
+    if(startError) throw startError;
+    if(!started?.job_id) throw new Error(started?.error || "Demann IA a pa t kapab kòmanse.");
+    if(status) status.textContent = "✨ IA ap travay sou kreyasyon ou. Sa ka pran kèk minit...";
+    let finished = false;
+    for(let attempt=0; attempt<180; attempt++){
+      await new Promise(resolve=>setTimeout(resolve,5000));
+      const {data:progress,error:progressError} = await db.functions.invoke("ai-studio",{
+        body:{action:"status",job_id:started.job_id}
+      });
+      if(progressError) throw progressError;
+      if(progress?.status === "succeeded"){
+        finished = true;
+        if(status) status.textContent = "✅ Kreyasyon ou fini!";
+        if(progress.output_url && resultArea){
+          const media = document.createElement(progress.service_type === "text_to_image" ? "img" : "video");
+          media.src = progress.output_url;
+          media.style.cssText = "display:block;width:100%;max-height:520px;object-fit:contain;border-radius:14px;margin-top:12px;background:#0B1024";
+          if(media.tagName === "VIDEO"){ media.controls = true; media.playsInline = true; }
+          else { media.alt = "Imaj IA KONEKTE"; }
+          resultArea.appendChild(media);
+          resultArea.classList.remove("hidden");
+        }
+        if(typeof loadCoinWallet === "function") await loadCoinWallet();
+        break;
+      }
+      if(progress?.status === "failed") throw new Error("Jenerasyon an echwe. Pyès oswa esè ou te rezève yo retounen.");
+      if(status) status.textContent = "⏳ IA ap travay... Etap: " + (progress?.stage || "jenerasyon") + ".";
+    }
+    if(!finished) throw new Error("Jenerasyon an pran twòp tan. Retounen sou Estidyo a pita pou verifye estati a.");
+  }catch(error){
+    console.error("KONEKTE AI STUDIO:",error);
+    if(status) status.textContent = "⚠️ " + (error?.message || "Yon erè rive pandan jenerasyon an.");
+    if(photoPath) await db.storage.from("ai-studio").remove([photoPath]).catch(()=>{});
+  }finally{
+    aiStudioPolling = false;
+    if(button) button.disabled = false;
   }
 }
 
