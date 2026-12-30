@@ -4528,7 +4528,35 @@ async function exportEditedVideo(){
     cancelAnimationFrame(drawRaf);cancelAnimationFrame(checkRaf);recorder.stop();await stopped;
     const blob=new Blob(chunks,{type:recorder.mimeType||'video/webm'});
     if(!blob.size)throw new Error('Fichye ekspòte a vid.');
-    videoWorkingFile=new File([blob],`konekte-async function loadVideos(){
+    videoWorkingFile=new File([blob],`konekte-${Date.now()}.${blob.type.includes('mp4')?'mp4':'webm'}`,{type:blob.type});
+    setVideoPreview(videoWorkingFile);v.style.filter='none';el('videoEditorOverlay').textContent='';
+    status.textContent='Edit yo aplike! Peze “Pibliye videyo” pou pataje l.';
+  }catch(err){status.textContent='Erè editè: '+err.message;}
+  finally{if(drawRaf)cancelAnimationFrame(drawRaf);if(checkRaf)cancelAnimationFrame(checkRaf);try{if(recorder&&recorder.state!=='inactive')recorder.stop();}catch(e){};if(stream)stream.getTracks().forEach(t=>t.stop());if(sourceStream)sourceStream.getTracks().forEach(t=>t.stop());v.pause();btn.disabled=false;videoExportBusy=false;}
+}
+async function publishVideo(){
+  if(!currentUser){setMessage('videoEditorStatus','Konekte pou pibliye videyo.');show('profile');return;}
+  if(!videoWorkingFile){setMessage('videoEditorStatus','Chwazi yon videyo anvan.');return;}
+  const start=Number(el('videoStart').value),end=Number(el('videoEnd').value);
+  const editsRequested=Boolean(el('videoText').value.trim())||el('videoFilter').value!=='none'||start>0.05||Math.abs(end-videoDuration)>0.2;
+  if(editsRequested&&videoWorkingFile===videoOriginalFile){setMessage('videoEditorStatus','Ou chwazi edit videyo a. Peze “Aplike edit yo” anvan ou pibliye l.');return;}
+  const btn=el('videoPublishButton');btn.disabled=true;
+  try{
+    const ext=(videoWorkingFile.name.split('.').pop()||'mp4').toLowerCase().replace(/[^a-z0-9]/g,'');
+    const path=`${currentUser.id}/${Date.now()}-${crypto.randomUUID?crypto.randomUUID():'video'}.${ext}`;
+    setMessage('videoEditorStatus','Ap voye videyo a sou KONEKTE...');
+    const {error:uploadError}=await db.storage.from('videos').upload(path,videoWorkingFile,{contentType:videoWorkingFile.type||'video/mp4',upsert:false,cacheControl:'3600'});
+    if(uploadError)throw uploadError;
+    const {data:urlData}=db.storage.from('videos').getPublicUrl(path);
+    const caption=el('videoText').value.trim();
+    const {error:insertError}=await db.from('posts').insert({user_id:currentUser.id,content:caption,media_url:urlData.publicUrl,media_type:'video',media_bucket:'videos',storage_path:path});
+    if(insertError){await db.storage.from('videos').remove([path]);throw insertError;}
+    setMessage('videoEditorStatus','Videyo ou pibliye avèk siksè!');
+    closeVideoEditor();await loadVideos();
+  }catch(err){setMessage('videoEditorStatus','Erè piblikasyon: '+err.message);}
+  finally{btn.disabled=false;}
+}
+async function loadVideos(){
   const target=el('videosFeed');if(!target||!db)return;
   target.innerHTML='<p class="muted">Ap chaje videyo yo...</p>';
   const {data:videos,error}=await db.from('posts').select('id,user_id,media_url,content,created_at').eq('media_type','video').not('media_url','is',null).order('created_at',{ascending:false}).limit(40);
@@ -4589,35 +4617,7 @@ async function toggleVideoFavorite(postId){
   const result=existing?await db.from('post_favorites').delete().eq('id',existing.id):await db.from('post_favorites').insert({post_id:postId,user_id:currentUser.id});
   if(result.error)return alert('Favori a pa anrejistre: '+result.error.message);await loadVideos();
 }
-m('videos').remove([path]);throw insertError;}
-    setMessage('videoEditorStatus','Videyo ou pibliye avèk siksè!');
-    closeVideoEditor();await loadVideos();
-  }catch(err){setMessage('videoEditorStatus','Erè piblikasyon: '+err.message);}
-  finally{btn.disabled=false;}
-}
-async function loadVideos(){
-  const target=el('videosFeed');if(!target||!db)return;
-  target.innerHTML='<p class="muted">Ap chaje videyo yo...</p>';
-  const {data:videos,error}=await db.from('posts').select('id,user_id,media_url,content,created_at').eq('media_type','video').order('created_at',{ascending:false}).limit(40);
-  if(error){target.textContent='Erè pandan chajman videyo yo: '+error.message;return;}
-  if(!videos?.length){target.innerHTML='<p class="muted">Poko gen videyo. Se ou menm ki ka premye moun ki pibliye youn!</p>';return;}
-  const ids=[...new Set(videos.map(v=>v.user_id))];
-  const {data:profiles}=await db.from('profiles').select('id,full_name,username,avatar_url').in('id',ids);
-  const map=Object.fromEntries((profiles||[]).map(p=>[p.id,p]));target.innerHTML='';
-  videos.forEach(item=>{
-    const author=map[item.user_id]||{};const card=document.createElement('article');card.className='video-card';
-    const title=document.createElement('div');title.className='video-meta';
-    const img=document.createElement('img');img.className='avatar';img.src=avatarURL(author.avatar_url);img.alt='';
-    const who=document.createElement('strong');who.textContent=author.full_name||author.username||'Manm KONEKTE';
-    const date=document.createElement('small');date.textContent=new Date(item.created_at).toLocaleString();
-    const info=document.createElement('div');info.style.minWidth='0';info.append(who,date);title.append(img,info);
-    const video=document.createElement('video');video.src=item.media_url;video.controls=true;video.playsInline=true;video.preload='metadata';video.className='post-media';
-    const caption=document.createElement('p');caption.className='post-content';caption.textContent=item.content||'';
-    const actions=document.createElement('div');actions.className='video-actions';
-    const share=document.createElement('button');share.type='button';share.className='secondary';share.textContent='↗ Pataje';share.onclick=()=>shareVideo(item.media_url,item.content||'Videyo sou KONEKTE');
-    actions.append(share);card.append(title,video);if(item.content)card.append(caption);card.append(actions);target.append(card);
-  });
-}
+
 async function shareVideo(url,title){
   try{if(navigator.share){await navigator.share({title,text:title,url});}else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);alert('Lyen videyo a kopye. Ou ka pataje l.');}else{prompt('Kopye lyen videyo sa a:',url);}}
   catch(err){if(err.name!=='AbortError')alert('Pa kapab pataje lyen an: '+err.message);}
