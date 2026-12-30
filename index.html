@@ -5802,10 +5802,6 @@ async function sendMatchSurpriseGift() {
   const status = el("matchSurpriseGiftStatus");
   const select = el("matchSurpriseGiftSelect");
   const button = el("matchSurpriseSendButton");
-  const matchId = el("hideMatchCreatorScoreButton")?.dataset.matchId ||
-    window.currentSurpriseMatchId ||
-    "";
-
   if (!db || !currentUser || !currentLiveRoomName) {
     if (status) status.textContent = "Konekte epi antre nan LIVE MATCH la anvan.";
     return;
