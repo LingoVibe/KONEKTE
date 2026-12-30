@@ -2179,9 +2179,9 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
       <div id="blockedUsersList"></div>
       <hr>
       <label>Foto pwofil</label>
-      <input id="avatarFile" type="file" accept="image/*">
+      <input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
       <label>Foto kouvèti</label>
-      <input id="coverFile" type="file" accept="image/*">
+      <input id="coverFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
       <input id="profileName" placeholder="Non konplè">
       <input id="profileUsername" placeholder="Non itilizatè (username)">
       <textarea id="profileBio" maxlength="300" placeholder="Pale de tèt ou..."></textarea>
@@ -2947,13 +2947,26 @@ function avatarURL(value){
 
 async function uploadProfileImage(file,bucket){
   if(!file)return null;
-  if(!file.type.startsWith("image/"))throw new Error("Chwazi yon fichye imaj.");
+  const imageRules={
+    avatars:{maxBytes:5*1024*1024,label:"Foto pwofil la"},
+    covers:{maxBytes:8*1024*1024,label:"Foto kouvèti a"}
+  };
+  const rule=imageRules[bucket];
+  if(!rule)throw new Error("Kalite depo foto sa a pa otorize.");
+  const extensions={
+    "image/jpeg":"jpg",
+    "image/png":"png",
+    "image/webp":"webp",
+    "image/gif":"gif"
+  };
+  const ext=extensions[file.type];
+  if(!ext)throw new Error("Itilize sèlman foto JPG, PNG, WEBP oswa GIF.");
+  if(file.size>rule.maxBytes)throw new Error(rule.label+" pa dwe depase "+(rule.maxBytes/1024/1024)+" MB.");
+  if(!currentUser?.id)throw new Error("Konekte ankò anvan ou voye foto a.");
 
-  const ext=(file.name.split(".").pop()||"jpg").toLowerCase();
-  const path=currentUser.id+"/"+Date.now()+"."+ext;
-
+  const path=currentUser.id+"/"+Date.now()+"-"+(crypto.randomUUID?crypto.randomUUID():"profile")+"."+ext;
   const {error}=await db.storage.from(bucket).upload(path,file,{
-    upsert:true,contentType:file.type
+    upsert:false,contentType:file.type,cacheControl:"3600"
   });
   if(error)throw error;
 
