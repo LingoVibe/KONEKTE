@@ -5324,27 +5324,43 @@ async function loadLiveComments() {
 
     const { data: profiles, error: profileError } = await db
       .from("profiles")
-      .select("id,full_name,username")
+      .select("id,full_name,username,avatar_url")
       .in("id", userIds);
 
     if (profileError) throw profileError;
 
     const names = {};
+    const avatars = {};
     (profiles || []).forEach(profile => {
       names[profile.id] = profile.username || profile.full_name || "Manm KONEKTE";
+      avatars[profile.id] = profile.avatar_url || "";
     });
 
     data.forEach(comment => {
+      const canPropose = konekteLiveIsHost || konekteLiveIsStageGuest;
       const line = document.createElement("p");
-      const author = document.createElement((konekteLiveIsHost || konekteLiveIsStageGuest) ? "button" : "strong");
+      const author = document.createElement(canPropose ? "button" : "strong");
       const message = document.createElement("span");
 
-      author.textContent = names[comment.user_id] + ": ";
-      if(konekteLiveIsHost || konekteLiveIsStageGuest){
+      if(canPropose){
         author.type = "button";
         author.className = "live-comment-invite-author";
-        author.title = "Pwopoze moun sa a pou monte sou ekran an";
+        author.title = "Tape non oswa foto a pou pwopoze moun sa a";
+        author.style.cssText = "display:inline-flex;align-items:center;gap:5px;background:transparent;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;";
+        if(avatars[comment.user_id]){
+          const avatar = document.createElement("img");
+          avatar.src = avatars[comment.user_id];
+          avatar.alt = "";
+          avatar.loading = "lazy";
+          avatar.style.cssText = "width:24px;height:24px;border-radius:50%;object-fit:cover;";
+          author.appendChild(avatar);
+        }
+        const label = document.createElement("span");
+        label.textContent = names[comment.user_id] + ": ";
+        author.appendChild(label);
         author.addEventListener("click", () => proposeLiveStageInvite(comment.user_id));
+      }else{
+        author.textContent = names[comment.user_id] + ": ";
       }
       message.textContent = comment.content;
 
