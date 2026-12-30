@@ -1643,6 +1643,9 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
 .video-card .video-comment-form input{min-width:0;flex:1}
 .video-card .video-comment-form button{flex:none}
 @media(max-width:600px){#videosFeed{margin:8px -8px;gap:12px}.video-card{border-radius:15px;min-height:76svh}.video-card .video-stage,.video-card .video-stage video{min-height:65svh}.video-card .video-stage video{max-height:76svh}}
+
+#videosFeed{max-height:calc(100dvh - 155px);overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;padding:2px 4px 18px}
+.video-card{scroll-snap-align:start;scroll-snap-stop:always}
 </style>
 </head>
 <body>
@@ -4556,8 +4559,10 @@ async function publishVideo(){
   }catch(err){setMessage('videoEditorStatus','Erè piblikasyon: '+err.message);}
   finally{btn.disabled=false;}
 }
+let videoFeedObserver=null;
 async function loadVideos(){
   const target=el('videosFeed');if(!target||!db)return;
+  if(videoFeedObserver){videoFeedObserver.disconnect();videoFeedObserver=null;}
   target.innerHTML='<p class="muted">Ap chaje videyo yo...</p>';
   const {data:videos,error}=await db.from('posts').select('id,user_id,media_url,content,created_at').eq('media_type','video').not('media_url','is',null).order('created_at',{ascending:false}).limit(40);
   if(error){target.textContent='Erè pandan chajman videyo yo: '+error.message;return;}
@@ -4581,7 +4586,7 @@ async function loadVideos(){
     const author=profiles[item.user_id]||{},postComments=comments.filter(c=>c.post_id===item.id);
     const card=document.createElement('article');card.className='video-card';
     const stage=document.createElement('div');stage.className='video-stage';
-    const video=document.createElement('video');video.src=item.media_url;video.controls=true;video.playsInline=true;video.preload='metadata';video.loop=true;video.setAttribute('aria-label','Videyo KONEKTE');
+    const video=document.createElement('video');video.src=item.media_url;video.controls=true;video.playsInline=true;video.preload='metadata';video.loop=true;video.muted=true;video.autoplay=true;video.setAttribute('aria-label','Videyo KONEKTE');
     const gradient=document.createElement('div');gradient.className='video-gradient';
     const caption=document.createElement('div');caption.className='video-caption';caption.textContent=item.content||'';
     const authorRow=document.createElement('div');authorRow.className='video-author';
@@ -4604,6 +4609,14 @@ async function loadVideos(){
     form.onsubmit=async e=>{e.preventDefault();if(!currentUser)return alert('Konekte pou w kòmante.');const value=input.value.trim();if(!value)return;send.disabled=true;await addComment(item.id,value);await loadVideos();};
     panel.append(list,form);card.append(stage,panel);target.append(card);
   });
+  if('IntersectionObserver' in window){
+    videoFeedObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{
+      const v=entry.target;
+      if(entry.isIntersecting&&entry.intersectionRatio>=0.65){v.play().catch(()=>{});}
+      else{v.pause();}
+    }),{root:target,threshold:[0,0.65,1]});
+    target.querySelectorAll('video').forEach(v=>videoFeedObserver.observe(v));
+  }
 }
 async function toggleVideoLike(postId){
   if(!currentUser)return alert('Konekte pou w renmen videyo.');
