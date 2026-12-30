@@ -2124,35 +2124,43 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
         </div>
       </div>
       
-      <div class="card" id="creatorPayoutCard" style="margin:12px 0;padding:14px;border:1px solid rgba(118,87,246,.45);background:linear-gradient(135deg,rgba(118,87,246,.14),rgba(32,41,75,.9));">
-        <h3>💵 Retrè revni kreyatè</h3>
-        <p class="muted">1,000 kredi kreyatè = $2.00. Retrè: minimòm $3, maksimòm $200. Kredi yo rezève lè ou voye demann lan.</p>
-        <strong id="creatorCreditBalance" style="color:#55D9F5;">Kredi kreyatè: ap chaje...</strong>
-        <label for="creatorPayoutAmount">Kantite kredi pou retire</label>
-        <input id="creatorPayoutAmount" type="number" min="1500" max="100000" step="500" inputmode="numeric" placeholder="Egzanp: 1500" oninput="updateCreatorPayoutEstimate()">
-        <p id="creatorPayoutEstimate" class="muted">Valè an dola: —</p>
-        <label for="creatorPayoutMethod">Metòd peman</label>
-        <select id="creatorPayoutMethod" onchange="updateCreatorPayoutFields()">
-          <option value="paypal">PayPal</option><option value="bank">Transfè bankè</option><option value="mobile_wallet">Mobile Wallet</option>
-        </select>
-        <div id="creatorPayPalFields"><label for="creatorPayPalEmail">Imèl PayPal</label><input id="creatorPayPalEmail" type="email" autocomplete="email" placeholder="name@example.com"></div>
-        <div id="creatorBankFields" style="display:none">
-          <label for="creatorBankName">Non bank lan</label><input id="creatorBankName" placeholder="Non bank lan">
-          <label for="creatorBankHolder">Non sou kont lan</label><input id="creatorBankHolder" placeholder="Non konplè">
-          <label for="creatorBankAccount">Nimewo kont</label><input id="creatorBankAccount" autocomplete="off" placeholder="Nimewo kont bankè">
-          <label for="creatorBankRouting">Routing / SWIFT (si sa nesesè)</label><input id="creatorBankRouting" autocomplete="off" placeholder="Routing oswa SWIFT">
-        </div>
-        <div id="creatorMobileFields" style="display:none">
-          <label for="creatorMobileProvider">Founisè Mobile Wallet</label><input id="creatorMobileProvider" placeholder="Non sèvis la">
-          <label for="creatorMobilePhone">Nimewo telefòn</label><input id="creatorMobilePhone" type="tel" placeholder="+1...">
-          <label for="creatorMobileName">Non sou kont lan (si genyen)</label><input id="creatorMobileName" placeholder="Non moun nan">
-        </div>
-        <button type="button" id="creatorPayoutSubmit" onclick="submitCreatorPayout()">📤 Voye demann retrè</button>
-        <p id="creatorPayoutStatus" class="muted" aria-live="polite"></p>
-        <hr><h4>📋 Istorik demann retrè</h4>
-        <button type="button" class="secondary" onclick="loadCreatorPayoutUI()">🔄 Actualiser istorik</button>
-        <div id="creatorPayoutHistory"><p class="muted">Demann retrè ou yo ap parèt isit la.</p></div>
-      </div>
+      <details id="creatorPayoutDetails" style="margin:12px 0;">
+        <summary style="list-style:none;display:flex;align-items:center;gap:10px;padding:14px 16px;border:1px solid rgba(118,87,246,.55);border-radius:14px;background:linear-gradient(135deg,rgba(118,87,246,.2),rgba(32,41,75,.95));color:#F5F6FF;font-weight:700;cursor:pointer;">
+          <span aria-hidden="true" style="font-size:22px;">📍</span>
+          <span>Kote pou fè retrè a</span>
+          <span aria-hidden="true" style="margin-left:auto;color:#55D9F5;">＋</span>
+        </summary>
+                <div class="card" id="creatorPayoutCard" style="margin:12px 0;padding:14px;border:1px solid rgba(118,87,246,.45);background:linear-gradient(135deg,rgba(118,87,246,.14),rgba(32,41,75,.9));">
+                <h3>💵 Retrè revni kreyatè</h3>
+                <p class="muted">1,000 kredi kreyatè = $2.00. Retrè: minimòm $3, maksimòm $200. Kredi yo rezève lè ou voye demann lan.</p>
+                <strong id="creatorCreditBalance" style="color:#55D9F5;">Kredi kreyatè: ap chaje...</strong>
+                <label for="creatorPayoutAmount">Kantite kredi pou retire</label>
+                <input id="creatorPayoutAmount" type="number" min="1500" max="100000" step="500" inputmode="numeric" placeholder="Egzanp: 1500" oninput="updateCreatorPayoutEstimate()">
+                <p id="creatorPayoutEstimate" class="muted">Valè an dola: —</p>
+                <label for="creatorPayoutMethod">Metòd peman</label>
+                <select id="creatorPayoutMethod" onchange="updateCreatorPayoutFields()">
+                  <option value="paypal">PayPal</option><option value="bank">Transfè bankè</option><option value="mobile_wallet">Mobile Wallet</option>
+                </select>
+                <div id="creatorPayPalFields"><label for="creatorPayPalEmail">Imèl PayPal</label><input id="creatorPayPalEmail" type="email" autocomplete="email" placeholder="name@example.com"></div>
+                <div id="creatorBankFields" style="display:none">
+                  <label for="creatorBankName">Non bank lan</label><input id="creatorBankName" placeholder="Non bank lan">
+                  <label for="creatorBankHolder">Non sou kont lan</label><input id="creatorBankHolder" placeholder="Non konplè">
+                  <label for="creatorBankAccount">Nimewo kont</label><input id="creatorBankAccount" autocomplete="off" placeholder="Nimewo kont bankè">
+                  <label for="creatorBankRouting">Routing / SWIFT (si sa nesesè)</label><input id="creatorBankRouting" autocomplete="off" placeholder="Routing oswa SWIFT">
+                </div>
+                <div id="creatorMobileFields" style="display:none">
+                  <label for="creatorMobileProvider">Founisè Mobile Wallet</label><input id="creatorMobileProvider" placeholder="Non sèvis la">
+                  <label for="creatorMobilePhone">Nimewo telefòn</label><input id="creatorMobilePhone" type="tel" placeholder="+1...">
+                  <label for="creatorMobileName">Non sou kont lan (si genyen)</label><input id="creatorMobileName" placeholder="Non moun nan">
+                </div>
+                <button type="button" id="creatorPayoutSubmit" onclick="submitCreatorPayout()">📤 Voye demann retrè</button>
+                <p id="creatorPayoutStatus" class="muted" aria-live="polite"></p>
+                <hr><h4>📋 Istorik demann retrè</h4>
+                <button type="button" class="secondary" onclick="loadCreatorPayoutUI()">🔄 Actualiser istorik</button>
+                <div id="creatorPayoutHistory"><p class="muted">Demann retrè ou yo ap parèt isit la.</p></div>
+              </div>
+        
+      </details>
 <div class="stats">
         <div><strong id="followerCount">0</strong><small>Abòne</small><br><button type="button" class="secondary" onclick="loadFollowList('followers')">Gade</button></div>
         <div><strong id="followingCount">0</strong><small>Ap swiv</small><br><button type="button" class="secondary" onclick="loadFollowList('following')">Gade</button></div>
