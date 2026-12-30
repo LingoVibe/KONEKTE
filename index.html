@@ -2123,7 +2123,37 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
           <p id="coinPurchaseStatus" class="muted" aria-live="polite" style="margin:10px 0 0;"></p>
         </div>
       </div>
-      <div class="stats">
+      
+      <div class="card" id="creatorPayoutCard" style="margin:12px 0;padding:14px;border:1px solid rgba(118,87,246,.45);background:linear-gradient(135deg,rgba(118,87,246,.14),rgba(32,41,75,.9));">
+        <h3>💵 Retrè revni kreyatè</h3>
+        <p class="muted">1,000 kredi kreyatè = $2.00. Retrè: minimòm $3, maksimòm $200. Kredi yo rezève lè ou voye demann lan.</p>
+        <strong id="creatorCreditBalance" style="color:#55D9F5;">Kredi kreyatè: ap chaje...</strong>
+        <label for="creatorPayoutAmount">Kantite kredi pou retire</label>
+        <input id="creatorPayoutAmount" type="number" min="1500" max="100000" step="500" inputmode="numeric" placeholder="Egzanp: 1500" oninput="updateCreatorPayoutEstimate()">
+        <p id="creatorPayoutEstimate" class="muted">Valè an dola: —</p>
+        <label for="creatorPayoutMethod">Metòd peman</label>
+        <select id="creatorPayoutMethod" onchange="updateCreatorPayoutFields()">
+          <option value="paypal">PayPal</option><option value="bank">Transfè bankè</option><option value="mobile_wallet">Mobile Wallet</option>
+        </select>
+        <div id="creatorPayPalFields"><label for="creatorPayPalEmail">Imèl PayPal</label><input id="creatorPayPalEmail" type="email" autocomplete="email" placeholder="name@example.com"></div>
+        <div id="creatorBankFields" style="display:none">
+          <label for="creatorBankName">Non bank lan</label><input id="creatorBankName" placeholder="Non bank lan">
+          <label for="creatorBankHolder">Non sou kont lan</label><input id="creatorBankHolder" placeholder="Non konplè">
+          <label for="creatorBankAccount">Nimewo kont</label><input id="creatorBankAccount" autocomplete="off" placeholder="Nimewo kont bankè">
+          <label for="creatorBankRouting">Routing / SWIFT (si sa nesesè)</label><input id="creatorBankRouting" autocomplete="off" placeholder="Routing oswa SWIFT">
+        </div>
+        <div id="creatorMobileFields" style="display:none">
+          <label for="creatorMobileProvider">Founisè Mobile Wallet</label><input id="creatorMobileProvider" placeholder="Non sèvis la">
+          <label for="creatorMobilePhone">Nimewo telefòn</label><input id="creatorMobilePhone" type="tel" placeholder="+1...">
+          <label for="creatorMobileName">Non sou kont lan (si genyen)</label><input id="creatorMobileName" placeholder="Non moun nan">
+        </div>
+        <button type="button" id="creatorPayoutSubmit" onclick="submitCreatorPayout()">📤 Voye demann retrè</button>
+        <p id="creatorPayoutStatus" class="muted" aria-live="polite"></p>
+        <hr><h4>📋 Istorik demann retrè</h4>
+        <button type="button" class="secondary" onclick="loadCreatorPayoutUI()">🔄 Actualiser istorik</button>
+        <div id="creatorPayoutHistory"><p class="muted">Demann retrè ou yo ap parèt isit la.</p></div>
+      </div>
+<div class="stats">
         <div><strong id="followerCount">0</strong><small>Abòne</small><br><button type="button" class="secondary" onclick="loadFollowList('followers')">Gade</button></div>
         <div><strong id="followingCount">0</strong><small>Ap swiv</small><br><button type="button" class="secondary" onclick="loadFollowList('following')">Gade</button></div>
       </div>
@@ -2705,6 +2735,81 @@ async function loadCoinWallet(){
   if(liveBalanceEl)liveBalanceEl.textContent=balance+" pyès";
 }
 
+
+/* RETRÈ KREDI KREYATÈ — API SEKIRIZE */
+function updateCreatorPayoutEstimate(){
+  const amount=Number(el("creatorPayoutAmount")?.value||0);
+  setMessage("creatorPayoutEstimate",amount>0?"Valè an dola: $"+(amount*0.002).toFixed(2):"Valè an dola: —");
+}
+function updateCreatorPayoutFields(){
+  const method=el("creatorPayoutMethod")?.value;
+  if(el("creatorPayPalFields"))el("creatorPayPalFields").style.display=method==="paypal"?"block":"none";
+  if(el("creatorBankFields"))el("creatorBankFields").style.display=method==="bank"?"block":"none";
+  if(el("creatorMobileFields"))el("creatorMobileFields").style.display=method==="mobile_wallet"?"block":"none";
+}
+async function loadCreatorPayoutUI(){
+  if(!currentUser||!db)return;
+  const status=el("creatorPayoutStatus");
+  const balanceEl=el("creatorCreditBalance");
+  if(balanceEl)balanceEl.textContent="Kredi kreyatè: ap chaje...";
+  try{
+    const [{data:wallet,error:walletError},{data,error}]=await Promise.all([
+      db.from("coin_wallets").select("creator_credits").eq("user_id",currentUser.id).maybeSingle(),
+      db.functions.invoke("creator-payout",{body:{action:"list_mine"}})
+    ]);
+    if(walletError)throw walletError;
+    if(balanceEl)balanceEl.textContent="Kredi kreyatè: "+Number(wallet?.creator_credits||0).toLocaleString();
+    if(error)throw error;
+    if(!data?.success)throw new Error(data?.error||"Istwa retrè a pa disponib.");
+    const history=el("creatorPayoutHistory");
+    if(!history)return;
+    history.replaceChildren();
+    if(!(data.requests||[]).length){history.textContent="Ou poko fè okenn demann retrè.";return;}
+    (data.requests||[]).forEach(item=>{
+      const row=document.createElement("div");
+      row.style.cssText="padding:10px 0;border-bottom:1px solid rgba(185,195,232,.18)";
+      const title=document.createElement("strong");
+      title.textContent="$"+Number(item.amount_usd||0).toFixed(2)+" · "+({paypal:"PayPal",bank:"Bank",mobile_wallet:"Mobile Wallet"}[item.payout_method]||item.payout_method);
+      const detail=document.createElement("p");
+      detail.className="muted";
+      detail.textContent="Estati: "+item.status+" · "+new Date(item.created_at).toLocaleDateString();
+      row.append(title,detail);
+      if(item.payment_reference){const ref=document.createElement("p");ref.className="muted";ref.textContent="Referans peman: "+item.payment_reference;row.append(ref);}
+      if(item.admin_note){const note=document.createElement("p");note.className="muted";note.textContent="Nòt: "+item.admin_note;row.append(note);}
+      history.append(row);
+    });
+  }catch(error){
+    if(status)status.textContent="Pa kapab chaje enfòmasyon retrè yo: "+(error.message||"Erè koneksyon.");
+    console.error("CREATOR PAYOUT:",error);
+  }
+}
+async function submitCreatorPayout(){
+  if(!currentUser||!db){setMessage("creatorPayoutStatus","Konekte anvan ou mande retrè.");return;}
+  const button=el("creatorPayoutSubmit");
+  const amount=Number(el("creatorPayoutAmount")?.value||0);
+  const method=el("creatorPayoutMethod")?.value;
+  if(!Number.isSafeInteger(amount)||amount<1500||amount>100000){setMessage("creatorPayoutStatus","Antre ant 1,500 ak 100,000 kredi (sa vle di $3–$200).");return;}
+  let destination={};
+  if(method==="paypal")destination={email:el("creatorPayPalEmail").value.trim()};
+  else if(method==="bank")destination={bank_name:el("creatorBankName").value.trim(),account_holder:el("creatorBankHolder").value.trim(),account_number:el("creatorBankAccount").value.trim(),routing_number:el("creatorBankRouting").value.trim()};
+  else if(method==="mobile_wallet")destination={provider:el("creatorMobileProvider").value.trim(),phone:el("creatorMobilePhone").value.trim(),account_name:el("creatorMobileName").value.trim()};
+  if(!confirm("Konfime demann retrè $"+(amount*0.002).toFixed(2)+"? Kredi yo ap rezève pandan demann lan annatant."))return;
+  if(button)button.disabled=true;
+  setMessage("creatorPayoutStatus","Ap voye demann retrè a...");
+  try{
+    const key=crypto.randomUUID?crypto.randomUUID():("payout-"+Date.now()+"-"+Math.random().toString(36).slice(2));
+    const {data,error}=await db.functions.invoke("creator-payout",{body:{action:"request",amount_credits:amount,payout_method:method,destination_details:destination,idempotency_key:key}});
+    if(error)throw error;
+    if(!data?.success)throw new Error(data?.error||"Demann lan pa reyisi.");
+    setMessage("creatorPayoutStatus","Demann retrè a anrejistre. Nimewo demann: "+data.request_id+". Kredi yo rezève.");
+    el("creatorPayoutAmount").value="";
+    ["creatorPayPalEmail","creatorBankName","creatorBankHolder","creatorBankAccount","creatorBankRouting","creatorMobileProvider","creatorMobilePhone","creatorMobileName"].forEach(id=>{if(el(id))el(id).value="";});
+    updateCreatorPayoutEstimate();
+    await loadCreatorPayoutUI();
+  }catch(error){
+    setMessage("creatorPayoutStatus","Demann lan pa pase: "+(error.message||"Erè koneksyon."));
+  }finally{if(button)button.disabled=false;}
+}
 /* OUVRI / FÈMEN PAKÈ PYÈS YO NAN PWOFIL OSWA NAN LIVE */
 function toggleCoinPurchasePanel(panelId){
   const panel=document.getElementById(panelId);
@@ -4016,6 +4121,8 @@ async function loadProfile(){
 
   currentProfile=data;
   await loadCoinWallet();
+  await loadCreatorPayoutUI();
+  updateCreatorPayoutFields();
   el("profileName").value=data.full_name||currentUser.user_metadata?.full_name||"";
   el("profileUsername").value=data.username||"";
   el("profileBio").value=data.bio||"";
