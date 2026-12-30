@@ -2182,6 +2182,12 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
       <button type="button" onclick="loadAdminReports()">🔄 Actualiser rapò yo</button>
       <div id="adminReportsList"><p class="muted">Rapò yo ap parèt isit la.</p></div>
       <hr>
+      <h3>💸 Jesyon demann retrè kreyatè</h3>
+      <p class="muted">Se sèlman administratè ki nan lis sekirite sèvè a ki ka wè detay peman oswa trete demann yo.</p>
+      <button type="button" class="secondary" onclick="loadCreatorPayoutAdminQueue()">🔄 Chaje demann retrè yo</button>
+      <div id="adminCreatorPayoutQueue"><p class="muted">Demann retrè yo ap parèt isit la.</p></div>
+
+      <hr>
       <h3>🎁 Bay kado LIVE gratis</h3>
       <p class="muted">Kado sa yo gratis. Yo pa retire pyès epi yo pa kreye kredi oswa revni pou kreyatè a.</p>
       <button type="button" class="secondary" id="refreshAdminGiftOptions" onclick="loadAdminGiftControls()">🔄 Chaje manm, LIVE ak kado</button>
@@ -4134,11 +4140,61 @@ async function loadProfile(){
   el("adminPanel").classList.toggle("hidden",!isAdmin);
   if(isAdmin){
     await loadAdminReports();
+    await loadCreatorPayoutAdminQueue();
     await loadAdminGiftControls();
     await loadAdminFreeGiftHistory();
   }
 }
 
+
+/* ADMIN — LIS AK TRETMAN DEMANN RETRÈ */
+async function loadCreatorPayoutAdminQueue(){
+  const target=el("adminCreatorPayoutQueue");
+  if(!target||!currentUser||!db)return;
+  target.textContent="Ap chaje demann yo...";
+  try{
+    const {data,error}=await db.functions.invoke("creator-payout",{body:{action:"admin_list"}});
+    if(error)throw error;
+    if(!data?.success)throw new Error(data?.error||"Aksè administratè a pa valide.");
+    target.replaceChildren();
+    const requests=data.requests||[];
+    if(!requests.length){target.textContent="Pa gen demann retrè annatant oswa apwouve.";return;}
+    const destinations=new Map((data.destinations||[]).map(x=>[x.payout_request_id,x.destination_details||{}]));
+    requests.forEach(item=>{
+      const card=document.createElement("div");
+      card.style.cssText="padding:12px;margin:10px 0;border:1px solid rgba(85,217,245,.25);border-radius:12px;background:rgba(16,21,47,.55)";
+      const heading=document.createElement("strong");
+      heading.textContent="$"+Number(item.amount_usd||0).toFixed(2)+" · "+Number(item.amount_credits||0).toLocaleString()+" kredi · "+item.payout_method+" · "+item.status;
+      const details=document.createElement("p");details.className="muted";
+      details.textContent="Kreyatè: "+item.creator_id+" · Demann: "+item.id;
+      const destination=document.createElement("pre");
+      destination.style.cssText="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;color:#B9C3E8";
+      destination.textContent=JSON.stringify(destinations.get(item.id)||{},null,2);
+      const actions=document.createElement("div");actions.style.cssText="display:flex;gap:7px;flex-wrap:wrap";
+      const add=(label,decision)=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.onclick=()=>processCreatorPayout(item.id,decision);actions.append(b);};
+      if(item.status==="pending"){add("Apwouve","approve");add("Rejte / remèt kredi","reject");}
+      if(item.status==="approved"){add("Make kòm peye","mark_paid");add("Rejte / remèt kredi","reject");}
+      card.append(heading,details,destination,actions);target.append(card);
+    });
+  }catch(error){target.textContent="Pa kapab chaje demann retrè yo: "+(error.message||"Erè.");}
+}
+async function processCreatorPayout(requestId,decision){
+  if(!currentUser||!db)return;
+  let paymentReference=null;
+  if(decision==="mark_paid"){
+    paymentReference=prompt("Antre referans tranzaksyon peman an:");
+    if(!paymentReference||!paymentReference.trim())return;
+  }
+  const labels={approve:"Apwouve demann sa a?",reject:"Rejte demann sa a epi remèt kredi yo bay kreyatè a?",mark_paid:"Konfime peman an fèt epi make demann lan kòm peye?"};
+  if(!confirm(labels[decision]||"Konfime aksyon sa a?"))return;
+  try{
+    const {data,error}=await db.functions.invoke("creator-payout",{body:{action:"admin_process",request_id:requestId,decision,payment_reference:paymentReference}});
+    if(error)throw error;
+    if(!data?.success)throw new Error(data?.error||"Aksyon an pa reyisi.");
+    alert("Demann nan trete: "+data.status);
+    await loadCreatorPayoutAdminQueue();
+  }catch(error){alert("Erè: "+(error.message||"Pa kapab trete demann lan."));}
+}
 /* CHAJMAN OPSYON KADO GRATIS ADMIN */
 async function loadAdminGiftControls(){
   if(!currentUser||currentProfile?.role!=="admin"||!db)return;
