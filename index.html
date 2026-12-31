@@ -6570,6 +6570,10 @@ async function startAIStudioGeneration(){
     });
     if(startError) throw startError;
     if(!started?.job_id) throw new Error(started?.message || started?.error || "Demann IA a pa t kapab kòmanse.");
+    if(started?.review_required){
+      if(status) status.textContent = "⚠️ Demann sa a bezwen verifikasyon. Nou pap voye l ankò ni retire lòt pyès/esè. Ou ka retounen nan Kreyasyon mwen yo pita.";
+      return;
+    }
     if(status) status.textContent = "✨ IA ap travay sou kreyasyon ou. Sa ka pran kèk minit...";
     let finished = false;
     for(let attempt=0; attempt<180; attempt++){
@@ -6616,6 +6620,11 @@ async function startAIStudioGeneration(){
         }
         if(typeof loadCoinWallet === "function") await loadCoinWallet();
         if(typeof loadMyAICreations === "function") await loadMyAICreations();
+        break;
+      }
+      if(progress?.review_required){
+        finished = true;
+        if(status) status.textContent = "⚠️ Demann sa a bezwen verifikasyon manyèl. Nou pap relanse l otomatikman ni retire lòt pyès/esè.";
         break;
       }
       if(progress?.status === "failed") throw new Error("Jenerasyon an echwe. Pyès oswa esè ou te rezève yo retounen.");
