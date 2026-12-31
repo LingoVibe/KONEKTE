@@ -2300,18 +2300,16 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
       <h2>🛡️ Panèl Administratè KONEKTE</h2>
       <p class="muted">Zòn sa a rezève pou administratè ki otorize yo.</p>
       <hr>
-      <h3>🌟 Jesyon defi chak jou</h3>
-      <p class="muted">Kreye defi a ak yon peryòd 24 èdtan. Se sèvè KONEKTE a ki verifye dwa administratè yo.</p>
+      <h3>🌟 Bank defi chak jou</h3>
+      <p class="muted">Ajoute defi nan bank lan. KONEKTE ap chwazi yon nouvo defi otomatikman chak 24 èdtan, san repete menm defi a.</p>
       <label for="dailyChallengeAdminTitle">Tit defi a</label>
       <input id="dailyChallengeAdminTitle" maxlength="140" placeholder="Tit defi a">
       <label for="dailyChallengeAdminDescription">Enstriksyon defi a</label>
       <textarea id="dailyChallengeAdminDescription" maxlength="2000" placeholder="Eksplike sa manm yo dwe fè..."></textarea>
-      <label for="dailyChallengeAdminStart">Kòmanse</label>
-      <input id="dailyChallengeAdminStart" type="datetime-local">
-      <label for="dailyChallengeAdminEnd">Fini</label>
-      <input id="dailyChallengeAdminEnd" type="datetime-local">
-      <button type="button" onclick="createDailyChallenge()">🌟 Pibliye defi a</button>
+      <button type="button" onclick="addDailyChallengeToBank()">➕ Ajoute nan bank defi yo</button>
       <p id="dailyChallengeAdminStatus" class="muted" aria-live="polite"></p>
+      <button type="button" class="secondary" onclick="loadDailyChallengeBank()">🔄 Actualiser bank lan</button>
+      <div id="dailyChallengeBankList"><p class="muted">Defi ki nan bank lan ap parèt isit la.</p></div>
       <button type="button" onclick="loadAdminReports()">🔄 Actualiser rapò yo</button>
       <div id="adminReportsList"><p class="muted">Rapò yo ap parèt isit la.</p></div>
       <hr>
@@ -3043,30 +3041,59 @@ async function requestDailyChallengeCompletion(){
   if(button){button.disabled=true;button.textContent=data?.already_validated?"✅ Defi valide":"📧 Verifye imèl ou";}
 }
 
-async function createDailyChallenge(){
+async function loadDailyChallengeBank(){
+  if(!currentUser||currentProfile?.role!=="admin")return;
+  const box=el("dailyChallengeBankList");
+  const status=el("dailyChallengeAdminStatus");
+  if(!box)return;
+  box.replaceChildren();
+  const {data,error}=await db.functions.invoke("daily-challenges",{body:{action:"admin_list_bank"}});
+  if(error||data?.error){
+    if(status)status.textContent="Pa kapab chaje bank defi yo: "+(data?.error||error?.message||"erè");
+    return;
+  }
+  const items=Array.isArray(data?.challenges)?data.challenges:[];
+  if(!items.length){
+    box.textContent="Bank lan poko gen defi. Ajoute kèk defi pou sistèm nan ka chwazi yo.";
+    return;
+  }
+  items.forEach(challenge=>{
+    const row=document.createElement("div");
+    row.className="card";
+    const title=document.createElement("strong");
+    title.textContent=challenge.title;
+    const description=document.createElement("p");
+    description.textContent=challenge.description;
+    const state=document.createElement("p");
+    state.className="muted";
+    state.textContent=challenge.used_at?"Deja itilize — "+new Date(challenge.used_at).toLocaleString():"Ap tann sistèm nan chwazi li";
+    row.append(title,description,state);
+    box.append(row);
+  });
+}
+
+async function addDailyChallengeToBank(){
   if(!currentUser||currentProfile?.role!=="admin")return;
   const title=el("dailyChallengeAdminTitle").value.trim();
   const description=el("dailyChallengeAdminDescription").value.trim();
-  const starts=new Date(el("dailyChallengeAdminStart").value);
-  const ends=new Date(el("dailyChallengeAdminEnd").value);
   const status=el("dailyChallengeAdminStatus");
-  if(!title||!description||!Number.isFinite(starts.getTime())||!Number.isFinite(ends.getTime())||ends<=starts){
-    if(status)status.textContent="Ranpli tit, enstriksyon, dat kòmansman ak dat fen ki kòrèk.";
+  if(title.length<3||description.length<3){
+    if(status)status.textContent="Antre yon tit ak enstriksyon ki gen omwen 3 karaktè.";
     return;
   }
-  if(status)status.textContent="Ap pibliye defi a...";
+  if(status)status.textContent="Ap ajoute defi a nan bank lan...";
   const {data,error}=await db.functions.invoke("daily-challenges",{body:{
-    action:"admin_create",title,description,
-    starts_at:starts.toISOString(),ends_at:ends.toISOString()
+    action:"admin_add_bank",title,description
   }});
   if(error||data?.error){
-    if(status)status.textContent="Pa kapab pibliye defi a: "+(data?.error||error?.message||"erè");
+    const code=data?.error||error?.message||"erè";
+    if(status)status.textContent=code==="challenge_already_in_bank"?"Defi sa a deja nan bank lan.":"Pa kapab ajoute defi a: "+code;
     return;
   }
-  if(status)status.textContent="Defi a anrejistre. Estati: "+data.challenge.status+".";
   el("dailyChallengeAdminTitle").value="";
   el("dailyChallengeAdminDescription").value="";
-  await loadDailyChallenge();
+  if(status)status.textContent="Defi a antre nan bank lan. Sistèm nan ap chwazi li otomatikman lè lè li rive.";
+  await loadDailyChallengeBank();
 }
 
 /* CHAJMAN ITILIZATÈ */
@@ -4554,6 +4581,7 @@ async function loadProfile(){
     await loadAdminGiftControls();
     await loadAdminFreeGiftHistory();
     await loadAIAdminReviews();
+    await loadDailyChallengeBank();
   }
 }
 
