@@ -6566,9 +6566,19 @@ async function startAIStudioGeneration(){
           if(media.tagName === "VIDEO"){ media.controls = true; media.playsInline = true; }
           else { media.alt = "Imaj IA KONEKTE"; }
           resultArea.appendChild(media);
+          const downloadLink=document.createElement("a");
+          downloadLink.href=progress.output_url;
+          downloadLink.target="_blank";
+          downloadLink.rel="noopener";
+          downloadLink.textContent="⬇️ Telechaje / sove kreyasyon an";
+          downloadLink.className="badge";
+          downloadLink.style.display="inline-block";
+          downloadLink.style.marginTop="10px";
+          resultArea.appendChild(downloadLink);
           resultArea.classList.remove("hidden");
         }
         if(typeof loadCoinWallet === "function") await loadCoinWallet();
+        if(typeof loadMyAICreations === "function") await loadMyAICreations();
         break;
       }
       if(progress?.status === "failed") throw new Error("Jenerasyon an echwe. Pyès oswa esè ou te rezève yo retounen.");
