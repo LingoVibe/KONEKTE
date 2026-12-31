@@ -2292,6 +2292,12 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
       <h3>📋 Istwa kado gratis administratè yo</h3>
       <button type="button" class="secondary" onclick="loadAdminFreeGiftHistory()">Actualiser istwa a</button>
       <div id="adminFreeGiftHistory"><p class="muted">Istwa kado yo ap parèt isit la.</p></div>
+      <hr>
+      <h3>🧰 Verifikasyon travay Estidyo IA</h3>
+      <p class="muted">Zouti sa a li estati fal.ai ak rezèv bidjè yo sèlman. Li pa relanse travay, pa retire rezèvasyon, epi pa debite pyès.</p>
+      <button type="button" class="secondary" id="adminAIReviewRefresh" onclick="loadAIAdminReviews()">🔄 Chaje travay ki bezwen verifikasyon</button>
+      <p id="adminAIReviewStatus" class="muted" aria-live="polite">Peze bouton an pou chaje lis la.</p>
+      <div id="adminAIReviewList"></div>
     </div>
   </div>
 </section>
@@ -4260,6 +4266,77 @@ async function loadProfile(){
   }
 }
 
+
+/* ADMIN — VERIFIKASYON TRAVAY ESTIDYO IA (LEKTI SÈLMAN) */
+async function loadAIAdminReviews(){
+  const list=el("adminAIReviewList"),status=el("adminAIReviewStatus"),button=el("adminAIReviewRefresh");
+  if(!list||!status||!currentUser||!db)return;
+  if(currentProfile?.role!=="admin"){
+    status.textContent="Aksè administratè sèlman.";
+    list.replaceChildren();
+    return;
+  }
+  if(button)button.disabled=true;
+  status.textContent="Ap chaje travay yo...";
+  list.replaceChildren();
+  try{
+    const {data,error}=await db.functions.invoke("ai-studio",{body:{action:"admin_review_list"}});
+    if(error)throw error;
+    if(data?.error)throw new Error(data.error);
+    const reviews=Array.isArray(data?.reviews)?data.reviews:[];
+    if(!reviews.length){
+      status.textContent="Pa gen travay fal.ai ki nan estati processing pou kounye a.";
+      return;
+    }
+    status.textContent=reviews.length+" travay jwenn. Tout kontwòl ki anba yo se lekti sèlman.";
+    reviews.forEach(job=>{
+      const card=document.createElement("div");
+      card.className="admin-report";
+      const title=document.createElement("h3");
+      title.textContent=(job.service_type||"Travay IA")+" · "+(job.stage||"etap enkoni");
+      const details=document.createElement("p");
+      details.textContent="Travay: "+job.job_id+" | Estati DB: "+(job.status||"—")+" | Request ID: "+(job.request_id_present?(job.request_id||"prezan"):"pa anrejistre");
+      const budget=document.createElement("p");
+      const reservation=job.provider_budget||{};
+      budget.textContent="Bidjè: $"+Number(reservation.reserved_usd||0).toFixed(2)+" rezève · $"+(reservation.actual_usd==null?"pa konfime":Number(reservation.actual_usd).toFixed(2))+" depanse · "+(reservation.status||"pa disponib");
+      const coins=document.createElement("p");
+      coins.textContent="Pyès rezève: "+Number(job.coins_reserved||0)+" · Pyès debite: "+Number(job.coins_charged||0);
+      const dates=document.createElement("p");
+      dates.className="muted";
+      dates.textContent="Dènye mizajou: "+(job.updated_at?new Date(job.updated_at).toLocaleString():"pa disponib")+(job.error_code?" · Erè: "+job.error_code:"");
+      const result=document.createElement("p");
+      result.className="muted";
+      result.setAttribute("aria-live","polite");
+      result.textContent=job.request_id_present?"Ou ka verifye estati demann founisè a.":"Pa gen ID founisè: mande verifikasyon manyèl nan tablodbò fal.ai anvan nenpòt lòt aksyon.";
+      const check=document.createElement("button");
+      check.type="button";
+      check.className="secondary";
+      check.textContent="🔎 Verifye estati fal.ai";
+      check.addEventListener("click",async()=>{
+        check.disabled=true;
+        result.textContent="Ap verifye...";
+        try{
+          const {data:checkData,error:checkError}=await db.functions.invoke("ai-studio",{body:{action:"admin_review_status",job_id:job.job_id}});
+          if(checkError)throw checkError;
+          if(checkData?.error)throw new Error(checkData.error);
+          if(checkData?.status==="manual_review_required"){
+            result.textContent="Verifikasyon manyèl obligatwa. Pa relanse travay la ni lage bidjè a. "+(checkData.message||"");
+          }else if(checkData?.provider_status){
+            result.textContent="Estati fal.ai: "+checkData.provider_status+(checkData.provider_queue_position!=null?" · Pozisyon: "+checkData.provider_queue_position:"")+" · Verifye: "+(checkData.checked_at?new Date(checkData.checked_at).toLocaleString():"kounye a")+".";
+          }else{
+            result.textContent="Repons verifikasyon: "+JSON.stringify(checkData||{});
+          }
+        }catch(error){
+          result.textContent="Verifikasyon echwe: "+(error?.message||"Erè enkoni.");
+        }finally{check.disabled=false;}
+      });
+      card.append(title,details,budget,coins,dates,result,check);
+      list.append(card);
+    });
+  }catch(error){
+    status.textContent="Pa kapab chaje lis la: "+(error?.message||"Erè enkoni.");
+  }finally{if(button)button.disabled=false;}
+}
 
 /* ADMIN — LIS AK TRETMAN DEMANN RETRÈ */
 async function loadCreatorPayoutAdminQueue(){
