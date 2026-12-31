@@ -2363,6 +2363,9 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
     <p id="aiStudioPriceInfo" class="ai-studio-note" aria-live="polite">2 esè gratis pou chak sèvis. Si esè yo fini, pri a ap parèt anvan konfimasyon.</p>
     <p id="aiStudioStatus" class="muted" aria-live="polite">Estidyo IA a pare. Chwazi youn nan twa sèvis yo pou kòmanse.</p>
     <div id="aiStudioResult" class="hidden" aria-live="polite"></div>
+    <hr>
+    <button type="button" class="secondary" id="aiStudioHistoryButton">📚 Kreyasyon mwen yo</button>
+    <div id="aiStudioHistory" class="hidden" aria-live="polite"></div>
   </div>
   <button type="button" class="secondary" onclick="show('home')">← Retounen Akèy</button>
 </section>
@@ -6450,6 +6453,46 @@ function updateAIStudioControls(){
 document.getElementById("aiStudioService")?.addEventListener("change", updateAIStudioControls);
 document.getElementById("aiStudioDuration")?.addEventListener("change", updateAIStudioControls);
 updateAIStudioControls();
+
+async function loadMyAICreations(){
+  const area=document.getElementById("aiStudioHistory");
+  const button=document.getElementById("aiStudioHistoryButton");
+  if(!area||!currentUser||!db){if(area)area.textContent="Tanpri konekte sou kont ou.";return;}
+  if(button)button.disabled=true;
+  area.classList.remove("hidden");
+  area.textContent="⏳ N ap chèche kreyasyon ou yo...";
+  try{
+    const {data,error}=await db.functions.invoke("ai-studio",{body:{action:"list"}});
+    if(error)throw error;
+    const creations=Array.isArray(data?.creations)?data.creations:[];
+    area.replaceChildren();
+    if(!creations.length){area.textContent="Ou poko gen kreyasyon sove.";return;}
+    creations.forEach(item=>{
+      const card=document.createElement("article");card.className="post";
+      const heading=document.createElement("strong");
+      heading.textContent=(item.service_type==="text_to_image"?"🖼️ Imaj IA":item.service_type==="text_to_video"||item.service_type==="photo_to_video"?"🎬 Videyo IA":"📝 Tèks IA");
+      const prompt=document.createElement("p");prompt.className="muted";prompt.textContent=item.prompt||"";
+      card.append(heading,prompt);
+      if(item.output_text){
+        const result=document.createElement("p");result.className="post-content";result.textContent=item.output_text;card.appendChild(result);
+        const copy=document.createElement("button");copy.type="button";copy.textContent="📋 Kopye tèks";
+        copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(item.output_text);copy.textContent="✅ Kopye";}catch{copy.textContent="Kopi pa disponib";}});
+        card.appendChild(copy);
+      }else if(item.output_url&&item.media_type==="image"){
+        const media=document.createElement("img");media.src=item.output_url;media.alt="Kreyasyon imaj mwen";media.style.cssText="display:block;width:100%;max-height:420px;object-fit:contain;border-radius:13px;margin:10px 0";card.appendChild(media);
+      }else if(item.output_url&&item.media_type==="video"){
+        const media=document.createElement("video");media.src=item.output_url;media.controls=true;media.playsInline=true;media.style.cssText="display:block;width:100%;max-height:420px;border-radius:13px;margin:10px 0";card.appendChild(media);
+      }
+      if(item.output_url){
+        const download=document.createElement("a");download.href=item.output_url;download.target="_blank";download.rel="noopener";download.textContent="⬇️ Telechaje / sove";download.className="badge";download.style.display="inline-block";download.style.marginTop="8px";card.appendChild(download);
+      }
+      const date=document.createElement("small");date.textContent=item.created_at?new Date(item.created_at).toLocaleString():"";card.appendChild(date);
+      area.appendChild(card);
+    });
+  }catch(error){area.textContent="⚠️ Nou pa kapab chaje kreyasyon yo kounye a: "+(error?.message||"erè");}
+  finally{if(button)button.disabled=false;}
+}
+document.getElementById("aiStudioHistoryButton")?.addEventListener("click",loadMyAICreations);
 
 async function startAIStudioGeneration(){
   const button = document.getElementById("aiStudioGenerateButton");
