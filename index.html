@@ -1765,12 +1765,14 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
     <p id="voteResult" class="muted"></p>
   </div>
 
-  <div class="card">
+  <div class="card" id="dailyChallengeCard">
     <h3>🌟 Defi jounen an</h3>
-    <p>Rakonte yon bèl eksperyans ki chanje lavi ou.</p>
-    <button type="button" onclick="show('community')">
-      Pataje eksperyans mwen
+    <p id="dailyChallengeDescription">Ap chaje defi jounen an...</p>
+    <p id="dailyChallengeWindow" class="muted"></p>
+    <button type="button" id="dailyChallengeCompleteButton" onclick="requestDailyChallengeCompletion()" disabled>
+      Mwen fini defi a
     </button>
+    <p id="dailyChallengeStatus" class="muted" aria-live="polite"></p>
   </div>
 
   <button type="button" class="home-menu-button" onclick="openKonekteMenu()">
@@ -2297,6 +2299,19 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
     <div id="adminPanel" class="card hidden">
       <h2>🛡️ Panèl Administratè KONEKTE</h2>
       <p class="muted">Zòn sa a rezève pou administratè ki otorize yo.</p>
+      <hr>
+      <h3>🌟 Jesyon defi chak jou</h3>
+      <p class="muted">Kreye defi a ak yon peryòd 24 èdtan. Se sèvè KONEKTE a ki verifye dwa administratè yo.</p>
+      <label for="dailyChallengeAdminTitle">Tit defi a</label>
+      <input id="dailyChallengeAdminTitle" maxlength="140" placeholder="Tit defi a">
+      <label for="dailyChallengeAdminDescription">Enstriksyon defi a</label>
+      <textarea id="dailyChallengeAdminDescription" maxlength="2000" placeholder="Eksplike sa manm yo dwe fè..."></textarea>
+      <label for="dailyChallengeAdminStart">Kòmanse</label>
+      <input id="dailyChallengeAdminStart" type="datetime-local">
+      <label for="dailyChallengeAdminEnd">Fini</label>
+      <input id="dailyChallengeAdminEnd" type="datetime-local">
+      <button type="button" onclick="createDailyChallenge()">🌟 Pibliye defi a</button>
+      <p id="dailyChallengeAdminStatus" class="muted" aria-live="polite"></p>
       <button type="button" onclick="loadAdminReports()">🔄 Actualiser rapò yo</button>
       <div id="adminReportsList"><p class="muted">Rapò yo ap parèt isit la.</p></div>
       <hr>
@@ -2967,6 +2982,93 @@ async function updateRecoveredPassword(){
   el("resetBox").classList.add("hidden");
 }
 
+/* DEFI CHAK JOU — LEKTI AK VALIDASYON IMÈL */
+async function loadDailyChallenge(){
+  if(!currentUser||!db)return;
+  const description=el("dailyChallengeDescription");
+  const windowEl=el("dailyChallengeWindow");
+  const button=el("dailyChallengeCompleteButton");
+  const status=el("dailyChallengeStatus");
+  if(description)description.textContent="Ap chaje defi jounen an...";
+  if(button)button.disabled=true;
+  const {data,error}=await db.functions.invoke("daily-challenges",{body:{action:"current"}});
+  if(error||data?.error){
+    if(description)description.textContent="Nou pa kapab chaje defi a kounye a.";
+    if(status)status.textContent=data?.error||error?.message||"Erè koneksyon.";
+    return;
+  }
+  if(!data?.challenge){
+    if(description)description.textContent="Nouvo defi a poko pibliye. Retounen byento!";
+    if(windowEl)windowEl.textContent="";
+    if(status)status.textContent="";
+    return;
+  }
+  const challenge=data.challenge;
+  if(description)description.textContent=challenge.title+" — "+challenge.description;
+  if(windowEl)windowEl.textContent="Defi a fini: "+new Date(challenge.ends_at).toLocaleString();
+  const completion=data.completion;
+  if(completion?.status==="validated"){
+    if(button){button.disabled=true;button.textContent="✅ Defi valide";}
+    if(status)status.textContent="Ou deja resevwa 14 pyès pou defi sa a.";
+  }else if(completion?.status==="awaiting_email"){
+    if(button){button.disabled=true;button.textContent="📧 Verifye imèl ou";}
+    if(status)status.textContent="Nou voye yon imèl ba ou. Klike sou « Valide defi mwen » pou resevwa 14 pyès.";
+  }else{
+    if(button){button.disabled=false;button.textContent="Mwen fini defi a";}
+    if(status)status.textContent="Lè ou fini, peze bouton an pou resevwa lyen validasyon nan imèl ou.";
+  }
+}
+
+async function requestDailyChallengeCompletion(){
+  if(!currentUser)return alert("Konekte pou valide defi jounen an.");
+  const button=el("dailyChallengeCompleteButton");
+  const status=el("dailyChallengeStatus");
+  if(button)button.disabled=true;
+  if(status)status.textContent="Ap voye imèl validasyon an...";
+  const {data,error}=await db.functions.invoke("daily-challenges",{body:{action:"request_completion"}});
+  if(error||data?.error){
+    const code=data?.error||error?.message||"request_failed";
+    const messages={
+      verified_email_required:"Ou dwe verifye adrès imèl kont ou an anvan.",
+      no_active_challenge:"Pa gen defi aktif kounye a.",
+      email_service_not_configured:"Sèvis imèl la poko konfigire. N ap fini konfigirasyon sa a.",
+      email_send_failed:"Imèl la pa t ka voye. Eseye ankò pita.",
+      email_cooldown:"Nou fèk voye yon imèl. Tanpri tann kèk minit."
+    };
+    if(status)status.textContent=messages[code]||"Erè: "+code;
+    if(button)button.disabled=false;
+    return;
+  }
+  if(status)status.textContent=data?.already_validated?"Defi sa a deja valide.":"Imèl validasyon an voye. Verifye bwat resepsyon ou.";
+  if(button){button.disabled=true;button.textContent=data?.already_validated?"✅ Defi valide":"📧 Verifye imèl ou";}
+}
+
+async function createDailyChallenge(){
+  if(!currentUser||currentProfile?.role!=="admin")return;
+  const title=el("dailyChallengeAdminTitle").value.trim();
+  const description=el("dailyChallengeAdminDescription").value.trim();
+  const starts=new Date(el("dailyChallengeAdminStart").value);
+  const ends=new Date(el("dailyChallengeAdminEnd").value);
+  const status=el("dailyChallengeAdminStatus");
+  if(!title||!description||!Number.isFinite(starts.getTime())||!Number.isFinite(ends.getTime())||ends<=starts){
+    if(status)status.textContent="Ranpli tit, enstriksyon, dat kòmansman ak dat fen ki kòrèk.";
+    return;
+  }
+  if(status)status.textContent="Ap pibliye defi a...";
+  const {data,error}=await db.functions.invoke("daily-challenges",{body:{
+    action:"admin_create",title,description,
+    starts_at:starts.toISOString(),ends_at:ends.toISOString()
+  }});
+  if(error||data?.error){
+    if(status)status.textContent="Pa kapab pibliye defi a: "+(data?.error||error?.message||"erè");
+    return;
+  }
+  if(status)status.textContent="Defi a anrejistre. Estati: "+data.challenge.status+".";
+  el("dailyChallengeAdminTitle").value="";
+  el("dailyChallengeAdminDescription").value="";
+  await loadDailyChallenge();
+}
+
 /* CHAJMAN ITILIZATÈ */
 async function showUser(){
   if(!currentUser)return;
@@ -2977,6 +3079,7 @@ async function showUser(){
   el("profileEmail").textContent="Imel: "+currentUser.email;
 
   await loadProfile();
+  await loadDailyChallenge();
 await loadNotifications();
 await loadFollowStats();
 await loadKonekteMatchInvitesUI();
@@ -4125,7 +4228,7 @@ async function loadNotifications(){
   if(!currentUser)return;
 
   const {data,error}=await db.from("notifications")
-    .select("id,recipient_id,actor_id,message,created_at,is_read,post_id,type")
+    .select("id,recipient_id,actor_id,message,created_at,is_read,post_id,type,challenge_id")
     .eq("recipient_id",currentUser.id)
     .order("created_at",{ascending:false}).limit(30);
 
@@ -4182,6 +4285,7 @@ async function openNotification(n){
 
   el("notificationPanel").classList.add("hidden");
   if(n.type==="follow"&&n.actor_id)await viewMemberProfile(n.actor_id);
+  else if(n.type==="daily_challenge"){show("home");await loadDailyChallenge();el("dailyChallengeCard")?.scrollIntoView({behavior:"smooth",block:"center"});}
   else show("community");
 
   await loadNotifications();
@@ -4324,6 +4428,21 @@ async function initializeAuth(){
 
   if(new URLSearchParams(location.search).get("reset")==="1"){
     el("resetBox").classList.remove("hidden");
+  }
+
+  const challengeParams=new URLSearchParams(location.search);
+  if(challengeParams.get("challenge_validate")==="1"){
+    const challengeId=challengeParams.get("challenge_id")||"";
+    const token=challengeParams.get("token")||"";
+    const {data:validation,error:validationError}=await db.functions.invoke("daily-challenges",{
+      body:{action:"validate_email",challenge_id:challengeId,token}
+    });
+    if(validationError||validation?.error){
+      alert("Validasyon defi a pa reyisi: "+(validation?.error||validationError?.message||"lyen an pa valab"));
+    }else{
+      alert(validation?.already_validated?"Defi sa a te deja valide.":"Bravo! Ou resevwa 14 pyès. "+(validation?.weekly_bonus_awarded?"Ou resevwa 100 pyès bonis semèn nan tou.":""));
+    }
+    history.replaceState({},document.title,location.pathname);
   }
 
   const {data:{session},error}=await db.auth.getSession();
