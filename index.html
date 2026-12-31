@@ -1646,6 +1646,28 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
 
 #videosFeed{max-height:calc(100dvh - 155px);overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;padding:2px 4px 18px}
 .video-card{scroll-snap-align:start;scroll-snap-stop:always}
+
+/* SANT ÈD KONEKTE */
+#helpCenter .help-article details{
+  padding:12px 0;
+  border-top:1px solid var(--line);
+}
+#helpCenter .help-article details:first-of-type{border-top:0}
+#helpCenter .help-article summary{
+  color:var(--text);
+  font-weight:800;
+  cursor:pointer;
+  line-height:1.45;
+}
+#helpCenter .help-article details p{
+  color:var(--muted);
+  font-size:14px;
+  line-height:1.6;
+  margin:10px 0 2px;
+}
+#helpCenter .help-article h3{color:var(--green2)}
+#helpCenter #helpCenterSearch{margin-top:10px}
+
 </style>
 </head>
 <body>
@@ -1681,6 +1703,9 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
     <button type="button" onclick="show('community')">
       Dekouvri kominote a
     </button>
+    <button type="button" class="secondary" onclick="show('helpCenter')">
+      📘 Aprann kijan KONEKTE fonksyone
+    </button>
   </div>
 
   <div class="home-section-heading">
@@ -1714,6 +1739,12 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
       <small>Konekte ak moun</small>
     </button>
 
+  </div>
+
+  <div class="card">
+    <h3>📘 Nouvo sou KONEKTE?</h3>
+    <p>Aprann kijan LIVE, videyo, kominote, defi, bous ak lòt sèvis yo fonksyone.</p>
+    <button type="button" class="secondary" onclick="show('helpCenter')">Aprann kijan KONEKTE fonksyone</button>
   </div>
 
   <div class="home-gift-banner">
@@ -2384,6 +2415,126 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
   <button type="button" class="secondary" onclick="show('home')">← Retounen Akèy</button>
 </section>
 
+<section id="helpCenter">
+  <div class="card">
+    <p class="home-label">🌍 SANT ÈD OFISYÈL KONEKTE</p>
+    <h2>📘 Aprann kijan KONEKTE fonksyone</h2>
+    <p class="muted">Sant sa a ouvè pou tout moun, menm moun ki poko kreye kont. Chèche yon sijè oswa ouvri kategori ki enterese w.</p>
+    <input id="helpCenterSearch" type="search" placeholder="🔎 Chèche LIVE, pyès, defi, monetizasyon..." oninput="filterHelpArticles()">
+    <p id="helpCenterSearchStatus" class="muted" aria-live="polite">Tout enfòmasyon yo disponib anba a.</p>
+  </div>
+
+  <div class="card help-article" data-help-keywords="enskripsyon enskri imel email verifye kont sekirite">
+    <h3>👋 1. Kòmanse ak KONEKTE</h3>
+    <details><summary>Kijan pou kreye kont mwen?</summary>
+      <p>Ouvri seksyon Pwofil la, chwazi opsyon enskripsyon an, antre enfòmasyon yo mande yo epi swiv enstriksyon ki parèt sou ekran an.</p>
+    </details>
+    <details><summary>Poukisa mwen dwe verifye imel mwen?</summary>
+      <p>Verifikasyon imel ede konfime aksè ou ak kont lan epi pwoteje kont ou. Pa pataje modpas oswa kòd verifikasyon ou ak pèsonn.</p>
+    </details>
+    <details><summary>Èske mwen ka li Sant Èd la san kont?</summary>
+      <p>Wi. Sant Èd ak Enfòmasyon KONEKTE a disponib pou vizitè ak manm yo.</p>
+    </details>
+  </div>
+
+  <div class="card help-article" data-help-keywords="live animatè kamera mikwo envite ekran patisipan live match match">
+    <h3>🔴 2. LIVE ak LIVE MATCH</h3>
+    <details><summary>Kijan pou kòmanse yon LIVE?</summary>
+      <p>Antre nan LIVE, chwazi LIVE ak kamera oswa LIVE ak vwa, epi swiv mesaj aplikasyon an. Se animatè a ki gen kontwòl prensipal LIVE la.</p>
+    </details>
+    <details><summary>Kijan yon moun monte sou ekran LIVE la?</summary>
+      <p>Patisipan an ka mande monte sou ekran an oswa reponn yon envitasyon. Animatè a dwe apwouve patisipasyon an. Lè li sou ekran an, patisipan an ka kontwole pwòp kamera ak mikwo li; animatè a ka limite yo.</p>
+    </details>
+    <details><summary>Kijan LIVE MATCH fonksyone?</summary>
+      <p>LIVE MATCH pèmèt kreyatè yo envite lòt jwè, patisipe nan yon Match epi suiv nòt ak aktivite Match la. Envitasyon yo gen yon tan limit; verifye enfòmasyon ki parèt nan aplikasyon an.</p>
+    </details>
+  </div>
+
+  <div class="card help-article" data-help-keywords="videyo orijinal pibliye foto kominote like kòmante pataje">
+    <h3>🎬 3. Videyo ak Kominote</h3>
+    <details><summary>Kijan pou pibliye yon videyo?</summary>
+      <p>Antre nan Videyo, chwazi oswa prepare videyo pa ou, epi peze Pibliye. Verifye aperçu a anvan ou konfime piblikasyon an.</p>
+    </details>
+    <details><summary>Kisa mwen ka pataje nan Kominote a?</summary>
+      <p>Ou ka pataje tèks ak foto, kominike ak lòt manm, kòmante epi patisipe nan gwoup ki disponib yo. Respekte dwa ak vi prive lòt moun.</p>
+    </details>
+    <details><summary>Èske mwen dwe gen dwa sou videyo mwen pibliye?</summary>
+      <p>Wi. Pibliye kontni ou kreye oswa kontni ou gen pèmisyon pou itilize. Pa prezante travay yon lòt moun kòm pa ou.</p>
+    </details>
+  </div>
+
+  <div class="card help-article" data-help-keywords="defi chak jou chak semèn 24 èdtan rekonpans pwen pyès 100">
+    <h3>🏆 4. Defi ak Rekonpans</h3>
+    <details><summary>Kijan defi chak jou yo dwe fonksyone?</summary>
+      <p>Objektif KONEKTE a se mete yon nouvo defi otomatikman chak 24 èdtan. Tout manm yo dwe wè menm defi a pandan menm peryòd la; rafrechi paj la pa dwe chanje defi a.</p>
+    </details>
+    <details><summary>Kijan rekonpans chak semèn nan kalkile?</summary>
+      <p>Règ rekonpans ki prevwa a bay 100 pyès lè yon manm konplete 7 defi chak jou nan semèn nan. Si li pa konplete 7 jou yo, rekonpans lan dwe swiv kantite pyès li te touche nan patisipasyon semèn nan.</p>
+    </details>
+    <p class="muted">Nòt: Otomatik defi ak kalkil rekonpans yo dwe konfime kòm aktif nan aplikasyon an anvan yo konsidere yo kòm fonksyon ki disponib.</p>
+  </div>
+
+  <div class="card help-article" data-help-keywords="pyès bous kado achte balans coin wallet">
+    <h3>🪙 5. Pyès, Bous ak Kado</h3>
+    <details><summary>Pou kisa pyès KONEKTE yo sèvi?</summary>
+      <p>Pyès yo sèvi pou fonksyon ki mande pyès, tankou voye kado LIVE ak lòt sèvis aplikasyon an. Verifye pri ki parèt sou ekran an anvan ou konfime yon tranzaksyon.</p>
+    </details>
+    <details><summary>Èske pyès yo menm bagay ak lajan monetizasyon?</summary>
+      <p>Non. Pyès KONEKTE ak revni monetizasyon an se de balans diferan. Pyès pa dwe prezante kòm lajan kach.</p>
+    </details>
+  </div>
+
+  <div class="card help-article" data-help-keywords="monetizasyon revni lajan pwen aktivite videyo orijinal peman chak mwa">
+    <h3>💰 6. Monetizasyon ak Revni Kreyatè</h3>
+    <details><summary>Kijan pwogram monetizasyon KONEKTE a prevwa mache?</summary>
+      <p>Modèl ki ap prepare a prevwa bay pwen pou diferan aktivite kalifye nan aplikasyon an. Nan fen mwa a, pwen yo ap sèvi pou kalkile pati chak manm nan fon monetizasyon ki disponib la.</p>
+    </details>
+    <details><summary>Ki videyo ki kalifye?</summary>
+      <p>Se videyo orijinal manm nan kreye ki vize kalifye. Videyo yon lòt moun pran epi repibliye san otorizasyon pa dwe kalifye. Vizyonaj ak entèraksyon fo pa dwe konte.</p>
+    </details>
+    <details><summary>Èske monetizasyon an deja aktive?</summary>
+      <p>Non. Règ ak modèl la ap prepare. Pwen, pousantaj, fon mansyèl, kondisyon minimòm ak dat peman yo dwe fikse epi verifye anvan pwogram nan aktive. Pa gen okenn montan peman ki garanti kounye a.</p>
+    </details>
+  </div>
+
+  <div class="card help-article" data-help-keywords="idantite kat idantite paspò lisans kondwi verifikasyon dokiman">
+    <h3>🛡️ 7. Verifikasyon Idantite ak Sekirite</h3>
+    <details><summary>Ki dokiman ki prevwa pou verifikasyon monetizasyon?</summary>
+      <p>Kat idantite nasyonal, paspò oswa lisans kondwi. Itilizatè a ap bezwen pase verifikasyon idantite anvan aktivasyon monetizasyon an.</p>
+    </details>
+    <details><summary>Kijan KONEKTE dwe pwoteje dokiman mwen?</summary>
+      <p>Dokiman idantite yo dwe rete prive, chiffres, ak aksè limite pou pèsonèl otorize. Itilizatè a dwe konnen poukisa yo mande dokiman an, konbyen tan yo konsève li, epi kijan pou mande revizyon oswa efasman selon règleman ki aplikab yo.</p>
+    </details>
+    <p class="muted">Nòt sekirite: Pa voye pyès idantite, modpas, kòd verifikasyon oswa kle sekrè nan kòmantè piblik oswa mesaj ki pa ofisyèl. Verifikasyon idantite pou monetizasyon poko aktive.</p>
+  </div>
+
+  <div class="card help-article" data-help-keywords="estidyo ia ai imaj videyo tèks kreyasyon">
+    <h3>✨ 8. Estidyo IA</h3>
+    <details><summary>Kisa Estidyo IA pèmèt mwen fè?</summary>
+      <p>Estidyo IA gen sèvis pou ekri tèks, kreye imaj, kreye videyo apati tèks oswa transfòme foto an videyo. Sèvis, esè ak pri ki disponib yo parèt nan Estidyo a.</p>
+    </details>
+    <details><summary>Kote mwen jwenn kreyasyon mwen yo?</summary>
+      <p>Nan seksyon Estidyo IA a, bouton “Kreyasyon mwen yo” pèmèt ou jwenn rezilta ki te sove sou kont ou.</p>
+    </details>
+  </div>
+
+  <div class="card help-article" data-help-keywords="sipò asistans rapò pwoblèm kont bloke plent">
+    <h3>❓ 9. Kesyon, Rapò ak Asistans</h3>
+    <details><summary>Kisa pou m fè si yon fonksyon pa mache?</summary>
+      <p>Eseye rafrechi paj la epi verifye koneksyon entènèt ou. Si pwoblèm nan kontinye, itilize zouti rapò oswa sipò ki disponib nan aplikasyon an. Pa mete modpas oswa enfòmasyon peman nan rapò piblik.</p>
+    </details>
+    <details><summary>Kijan pou m rapòte yon kontni oswa yon itilizatè?</summary>
+      <p>Itilize fonksyon rapò ki disponib la, bay rezon ki klè, epi pa fè fo rapò kont lòt manm.</p>
+    </details>
+  </div>
+
+  <div class="card">
+    <h3>📌 Enfòmasyon ak mizajou</h3>
+    <p class="muted">Sant sa a se premye vèsyon gid piblik la. Enfòmasyon sou fonksyon, règ ak kondisyon yo dwe mete ajou lè aplikasyon an chanje. Fonksyon ki make kòm an preparasyon pa dwe konsidere kòm deja disponib.</p>
+    <button type="button" class="secondary" onclick="show('home')">← Retounen Akèy</button>
+  </div>
+</section>
+
 </main>
 <!-- MENI SANTRAL KONEKTE -->
 <div id="konekteCentralMenu" class="konekte-menu-overlay" style="display:none;">
@@ -2410,6 +2561,8 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
       <button type="button" onclick="show('profile')">👤 Pwofil</button>
 
       <button type="button" onclick="show('aiStudio')">🎨 Estidyo IA</button>
+
+      <button type="button" onclick="show('helpCenter')">📘 Aprann kijan KONEKTE fonksyone</button>
 
     </div>
 
@@ -2688,6 +2841,24 @@ function show(section){
     loadPublicLives();
   }
 }
+/* SANT ÈD KONEKTE — RECHÈCH ATIK YO */
+function filterHelpArticles(){
+  const input=el("helpCenterSearch");
+  const status=el("helpCenterSearchStatus");
+  const query=(input?.value||"").trim().toLocaleLowerCase();
+  const articles=Array.from(document.querySelectorAll("#helpCenter .help-article"));
+  let visible=0;
+  articles.forEach(article=>{
+    const haystack=(article.innerText+" "+(article.dataset.helpKeywords||"")).toLocaleLowerCase();
+    const match=!query||haystack.includes(query);
+    article.style.display=match?"":"none";
+    if(match)visible++;
+  });
+  if(status)status.textContent=query
+    ? visible+" kategori jwenn pou rechèch sa a."
+    : "Tout enfòmasyon yo disponib anba a.";
+}
+
 /* KESYON JOUNEN AN */
 function vote(answer){
   setMessage("voteResult","Mèsi paske ou patisipe! Repons ou: "+answer);
