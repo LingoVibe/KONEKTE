@@ -4790,23 +4790,43 @@ async function runPayoutCryptoHealth(){
   }
   if(button)button.disabled=true;
   if(status)status.textContent="Ap teste chifreman sekirize a...";
+  let keyDiagnostics=null;
   try{
     const {data,error}=await db.functions.invoke("creator-payout",{body:{action:"crypto_health"}});
+    if(data?.key_diagnostics&&typeof data.key_diagnostics==="object")keyDiagnostics=data.key_diagnostics;
     if(error){
       let serverCode="";
       try{
         const response=error?.context;
         const payload=response?.clone?await response.clone().json():null;
         const candidate=payload?.error;
+        if(payload?.key_diagnostics&&typeof payload.key_diagnostics==="object")keyDiagnostics=payload.key_diagnostics;
         if(typeof candidate==="string"&&/^[a-z0-9_]{1,80}$/i.test(candidate))serverCode=candidate;
       }catch{}
-      throw new Error(serverCode||"crypto_health_request_failed");
+      const failure=new Error(serverCode||"crypto_health_request_failed");
+      throw failure;
     }
     if(!data?.success||data?.crypto!=="ok")throw new Error(data?.error||"crypto_health_check_failed");
     if(status)status.textContent="Siksè: kle chifreman an valab, epi tès AES-256-GCM pase.";
   }catch(error){
     const code=typeof error?.message==="string"&&/^[a-z0-9_]{1,80}$/i.test(error.message)?error.message:"crypto_health_check_failed";
-    if(status)status.textContent="Tès la echwe: "+code;
+    let diagnosticText="";
+    if(keyDiagnostics){
+      const d=keyDiagnostics;
+      const safe={
+        configured:d.configured,
+        characterCount:d.characterCount,
+        whitespaceCount:d.whitespaceCount,
+        alphabetValid:d.alphabetValid,
+        paddingCount:d.paddingCount,
+        lengthModulo4:d.lengthModulo4,
+        decodeAccepted:d.decodeAccepted,
+        decodedBytes:d.decodedBytes,
+        expectedDecodedBytes:d.expectedDecodedBytes
+      };
+      diagnosticText=" | Dyagnostik kle (san kle a): "+JSON.stringify(safe);
+    }
+    if(status)status.textContent="Tès la echwe: "+code+diagnosticText;
   }finally{
     if(button)button.disabled=false;
   }
