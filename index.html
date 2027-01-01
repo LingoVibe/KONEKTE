@@ -1755,14 +1755,16 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
     </button>
   </div>
 
-  <div class="card">
+  <div class="card" id="dailyQuestionCard">
     <h3>🗳️ Kesyon jounen an</h3>
-    <p>Èske rezo sosyal yo fè mond lan pi pwòch?</p>
+    <p id="dailyQuestionText">Konekte pou dekouvri kesyon jounen an...</p>
+    <p id="dailyQuestionWindow" class="muted"></p>
     <div class="row">
-      <button type="button" onclick="vote('Wi')">Wi</button>
-      <button type="button" class="secondary" onclick="vote('Non')">Non</button>
+      <button type="button" id="dailyQuestionYes" onclick="vote('Wi')" disabled>Wi</button>
+      <button type="button" id="dailyQuestionNo" class="secondary" onclick="vote('Non')" disabled>Non</button>
     </div>
-    <p id="voteResult" class="muted"></p>
+    <p id="voteResult" class="muted" aria-live="polite"></p>
+    <p class="muted">Reponn yon sèl fwa pou touche 7 pyès. Nouvo kesyon chak 24 èdtan.</p>
   </div>
 
   <div class="card" id="dailyChallengeCard">
@@ -2619,6 +2621,7 @@ if (window.supabase && window.supabase.createClient) {
 }
 let currentUser=null;
 let currentProfile=null;
+let dailyQuestionRefreshTimer=null;
 let authMode="register";
 let currentChatUser=null;
 let chatRefreshTimer=null;
@@ -2872,9 +2875,77 @@ function filterHelpArticles(){
     : "Tout enfòmasyon yo disponib anba a.";
 }
 
-/* KESYON JOUNEN AN */
-function vote(answer){
-  setMessage("voteResult","Mèsi paske ou patisipe! Repons ou: "+answer);
+/* KESYON JOUNEN AN — YON REPONS, 7 PYÈS */
+async function loadDailyQuestion(){
+  if(!db)return;
+  const textEl=el("dailyQuestionText");
+  const windowEl=el("dailyQuestionWindow");
+  const yesButton=el("dailyQuestionYes");
+  const noButton=el("dailyQuestionNo");
+  const resultEl=el("voteResult");
+
+  if(!currentUser){
+    if(textEl)textEl.textContent="Konekte pou dekouvri kesyon jounen an.";
+    if(yesButton)yesButton.disabled=true;
+    if(noButton)noButton.disabled=true;
+    return;
+  }
+
+  const {data,error}=await db.rpc("get_or_publish_daily_question");
+  if(error||data?.error){
+    if(textEl)textEl.textContent="Kesyon jounen an pa disponib pou kounye a.";
+    if(resultEl)resultEl.textContent=data?.error||error?.message||"Erè koneksyon.";
+    if(yesButton)yesButton.disabled=true;
+    if(noButton)noButton.disabled=true;
+    return;
+  }
+
+  if(textEl)textEl.textContent=data.question_text;
+  if(windowEl)windowEl.textContent="Kesyon sa a ap rete disponib jouk: "+new Date(data.ends_at).toLocaleString();
+  const answered=!!data.already_answered;
+  if(yesButton)yesButton.disabled=answered;
+  if(noButton)noButton.disabled=answered;
+  if(resultEl)resultEl.textContent=answered
+    ?"Ou deja reponn kesyon sa a. Ou pa ka touche rekonpans lan de fwa."
+    :"Chwazi Wi oswa Non. Yon sèl repons valab ba ou 7 pyès.";
+}
+
+async function vote(answer){
+  if(!currentUser)return alert("Konekte pou reponn Kesyon Jounen an.");
+  const yesButton=el("dailyQuestionYes");
+  const noButton=el("dailyQuestionNo");
+  const resultEl=el("voteResult");
+  if(yesButton)yesButton.disabled=true;
+  if(noButton)noButton.disabled=true;
+  if(resultEl)resultEl.textContent="Ap anrejistre repons ou...";
+
+  const {data:question,error:questionError}=await db.rpc("get_or_publish_daily_question");
+  if(questionError||question?.error){
+    if(resultEl)resultEl.textContent="Nou pa kapab chaje kesyon an. Eseye ankò.";
+    if(yesButton)yesButton.disabled=false;
+    if(noButton)noButton.disabled=false;
+    return;
+  }
+
+  const {data,error}=await db.rpc("submit_daily_question_answer",{
+    p_question_id:question.id,
+    p_answer:answer
+  });
+
+  if(error||data?.error){
+    if(resultEl)resultEl.textContent="Repons lan pa anrejistre: "+(data?.error||error?.message||"erè");
+    await loadDailyQuestion();
+    return;
+  }
+
+  if(data.already_answered){
+    if(resultEl)resultEl.textContent="Ou te deja reponn kesyon sa a. Pa gen lòt rekonpans pou menm kesyon an.";
+  }else{
+    if(resultEl)resultEl.textContent="Bravo! Repons ou (« "+answer+" ») anrejistre. Ou resevwa 7 pyès! 🎉";
+    await loadCoinWallet();
+  }
+  if(yesButton)yesButton.disabled=true;
+  if(noButton)noButton.disabled=true;
 }
 /* KONEKTE CENTRAL MENU */
 
@@ -3110,6 +3181,9 @@ async function showUser(){
 
   await loadProfile();
   await loadDailyChallenge();
+  await loadDailyQuestion();
+  if(dailyQuestionRefreshTimer)clearInterval(dailyQuestionRefreshTimer);
+  dailyQuestionRefreshTimer=setInterval(()=>{if(currentUser)loadDailyQuestion();},60000);
 await loadNotifications();
 await loadFollowStats();
 await loadKonekteMatchInvitesUI();
