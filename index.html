@@ -2238,6 +2238,28 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
         </div>
       </div>
       
+
+      <div class="card" id="kycVerificationCard" style="margin:12px 0;padding:14px;border:1px solid rgba(85,217,245,.45);background:linear-gradient(135deg,rgba(118,87,246,.16),rgba(32,41,75,.92));">
+        <h3>🛡️ Verifye idantite mwen</h3>
+        <p class="muted">Verifikasyon idantite obligatwa anvan aktivasyon monetizasyon kach ak retrè. Nou aksepte kat idantite nasyonal, paspò oswa lisans kondwi. Dokiman an chifre anvan li antre nan depo prive a.</p>
+        <p id="kycStatus" class="muted" aria-live="polite">Estati verifikasyon: ap chaje...</p>
+        <button type="button" class="secondary" onclick="checkKycEncryption()" style="margin:6px 0;">🔐 Verifye kle sekirite a</button>
+        <p id="kycCryptoStatus" class="muted" aria-live="polite"></p>
+        <label for="kycDocumentType">Kalite dokiman</label>
+        <select id="kycDocumentType">
+          <option value="national_id">Kat idantite nasyonal</option>
+          <option value="passport">Paspò</option>
+          <option value="drivers_license">Lisans kondwi</option>
+        </select>
+        <label for="kycDocumentFile">Chwazi foto oswa PDF dokiman an</label>
+        <input id="kycDocumentFile" type="file" accept="image/jpeg,image/png,image/webp,application/pdf">
+        <label style="display:flex;gap:9px;align-items:flex-start;margin:12px 0;">
+          <input id="kycConsent" type="checkbox" style="width:auto;margin-top:3px;">
+          <span>Mwen dakò pou KONEKTE trete dokiman sa a pou verifye idantite mwen. Mwen konprann aksè limite ak chifreman aplike.</span>
+        </label>
+        <button type="button" onclick="submitKycDocument()">Voye dokiman pou verifikasyon</button>
+        <p id="kycSubmitStatus" class="muted" aria-live="polite"></p>
+      </div>
       <details id="creatorPayoutDetails" style="margin:12px 0;">
         <summary style="list-style:none;display:flex;align-items:center;gap:10px;padding:14px 16px;border:1px solid rgba(118,87,246,.55);border-radius:14px;background:linear-gradient(135deg,rgba(118,87,246,.2),rgba(32,41,75,.95));color:#F5F6FF;font-weight:700;cursor:pointer;">
           <span aria-hidden="true" style="width:38px;height:38px;display:grid;place-items:center;flex:0 0 38px;border-radius:12px;background:linear-gradient(145deg,rgba(118,87,246,.32),rgba(85,217,245,.16));border:1px solid rgba(85,217,245,.45);"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H19a1 1 0 0 1 1 1v2H6.5A2.5 2.5 0 0 0 4 10.5v7A2.5 2.5 0 0 0 6.5 20H19a1 1 0 0 0 1-1v-2" stroke="#55D9F5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 9.5A2.5 2.5 0 0 1 6.5 7H20v10H6.5A2.5 2.5 0 0 1 4 14.5v-5Z" stroke="#B9A7FF" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 12h5v3h-5a1.5 1.5 0 0 1 0-3Z" fill="#7657F6" stroke="#55D9F5" stroke-width="1.3"/><circle cx="17" cy="13.5" r=".65" fill="#F5F6FF"/></svg></span>
@@ -3174,6 +3196,69 @@ async function addDailyChallengeToBank(){
   await loadDailyChallengeBank();
 }
 
+/* VERIFIKASYON IDANTITE KYC */
+async function loadKycStatus(){
+  if(!currentUser||!db)return;
+  const target=el("kycStatus");
+  if(target)target.textContent="Estati verifikasyon: ap chaje...";
+  try{
+    const {data,error}=await db.functions.invoke("kyc-verification",{body:{action:"my_status"}});
+    if(error)throw error;
+    if(!data?.success)throw new Error(data?.error||"Estati a pa disponib.");
+    const items=data.verifications||[];
+    const latest=items[0];
+    if(target)target.textContent=latest
+      ? "Estati verifikasyon: "+({pending:"An atant",under_review:"An egzamen",approved:"Apwouve",rejected:"Refize",appeal_pending:"Apèl an atant",expired:"Ekspire"}[latest.status]||latest.status)
+      : "Ou poko soumèt dokiman idantite.";
+    const submitButton=document.querySelector('#kycVerificationCard button[onclick="submitKycDocument()"]');
+    if(submitButton)submitButton.disabled=!!latest&&["pending","under_review","approved","appeal_pending"].includes(latest.status);
+    if(latest?.status==="rejected"&&target)target.textContent+=". Ou ka kontakte sipò pou fè apèl.";
+  }catch(error){
+    if(target)target.textContent="Pa kapab chaje estati KYC a: "+(error.message||"Erè koneksyon.");
+  }
+}
+async function checkKycEncryption(){
+  const target=el("kycCryptoStatus");
+  if(target)target.textContent="Tès kle sekirite a ap fèt...";
+  try{
+    const {data,error}=await db.functions.invoke("kyc-verification",{body:{action:"crypto_health"}});
+    if(error)throw error;
+    if(!data?.success)throw new Error(data?.error||"Tès la pa reyisi.");
+    if(target)target.textContent="Siksè: kle a valab, epi tès AES-256-GCM pase.";
+  }catch(error){
+    if(target)target.textContent="Tès sekirite a pa reyisi: "+(error.message||"Erè koneksyon.");
+  }
+}
+async function submitKycDocument(){
+  if(!currentUser||!db){setMessage("kycSubmitStatus","Konekte anvan ou voye dokiman.");return;}
+  const file=el("kycDocumentFile")?.files?.[0];
+  const consent=el("kycConsent")?.checked;
+  if(!file){setMessage("kycSubmitStatus","Chwazi yon dokiman anvan ou kontinye.");return;}
+  if(!consent){setMessage("kycSubmitStatus","Ou dwe bay konsantman ou anvan soumèt.");return;}
+  if(file.size>15*1024*1024){setMessage("kycSubmitStatus","Dokiman an dwe pi piti pase 15 MB.");return;}
+  const button=document.querySelector('#kycVerificationCard button[onclick="submitKycDocument()"]');
+  if(button)button.disabled=true;
+  setMessage("kycSubmitStatus","Dokiman an ap chifre epi voye nan depo prive a...");
+  try{
+    const form=new FormData();
+    form.append("action","submit");
+    form.append("document_type",el("kycDocumentType").value);
+    form.append("consent_version","kyc-consent-v1");
+    form.append("consent","true");
+    form.append("document",file,file.name);
+    const {data,error}=await db.functions.invoke("kyc-verification",{body:form});
+    if(error)throw error;
+    if(!data?.success)throw new Error(data?.error||"Dokiman an pa t kapab soumèt.");
+    setMessage("kycSubmitStatus","Dokiman an antre an sekirite. Estati: an atant.");
+    el("kycDocumentFile").value="";
+    el("kycConsent").checked=false;
+    await loadKycStatus();
+  }catch(error){
+    setMessage("kycSubmitStatus","Erè: "+(error.message||"Dokiman an pa t kapab soumèt."));
+    if(button)button.disabled=false;
+  }
+}
+
 /* CHAJMAN ITILIZATÈ */
 async function showUser(){
   if(!currentUser)return;
@@ -3184,6 +3269,7 @@ async function showUser(){
   el("profileEmail").textContent="Imel: "+currentUser.email;
 
   await loadProfile();
+  await loadKycStatus();
   await loadDailyChallenge();
   await loadDailyQuestion();
   if(dailyQuestionRefreshTimer)clearInterval(dailyQuestionRefreshTimer);
