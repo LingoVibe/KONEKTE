@@ -2318,6 +2318,8 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
       <h3>💸 Jesyon demann retrè kreyatè</h3>
       <p class="muted">Se sèlman administratè ki nan lis sekirite sèvè a ki ka wè detay peman oswa trete demann yo.</p>
       <button type="button" class="secondary" onclick="loadCreatorPayoutAdminQueue()">🔄 Chaje demann retrè yo</button>
+      <button type="button" class="secondary" id="payoutCryptoHealthButton" onclick="runPayoutCryptoHealth()">🛡️ Teste sekirite kle retrè a</button>
+      <p id="payoutCryptoHealthStatus" class="muted" aria-live="polite">Tès sa a pa kreye demann retrè ni pa trete peman.</p>
       <div id="adminCreatorPayoutQueue"><p class="muted">Demann retrè yo ap parèt isit la.</p></div>
 
       <hr>
@@ -4776,6 +4778,37 @@ async function loadCreatorPayoutAdminQueue(){
     }catch{}
     const safeMessage=serverCode||error?.message||"Erè.";
     target.textContent="Pa kapab chaje demann retrè yo: "+safeMessage;
+  }
+}
+/* ADMIN — TÈS SAN CHANJMAN SOU PEMAN YO */
+async function runPayoutCryptoHealth(){
+  const status=el("payoutCryptoHealthStatus");
+  const button=el("payoutCryptoHealthButton");
+  if(!currentUser||currentProfile?.role!=="admin"||!db){
+    if(status)status.textContent="Aksè administratè obligatwa.";
+    return;
+  }
+  if(button)button.disabled=true;
+  if(status)status.textContent="Ap teste chifreman sekirize a...";
+  try{
+    const {data,error}=await db.functions.invoke("creator-payout",{body:{action:"crypto_health"}});
+    if(error){
+      let serverCode="";
+      try{
+        const response=error?.context;
+        const payload=response?.clone?await response.clone().json():null;
+        const candidate=payload?.error;
+        if(typeof candidate==="string"&&/^[a-z0-9_]{1,80}$/i.test(candidate))serverCode=candidate;
+      }catch{}
+      throw new Error(serverCode||"crypto_health_request_failed");
+    }
+    if(!data?.success||data?.crypto!=="ok")throw new Error(data?.error||"crypto_health_check_failed");
+    if(status)status.textContent="Siksè: kle chifreman an valab, epi tès AES-256-GCM pase.";
+  }catch(error){
+    const code=typeof error?.message==="string"&&/^[a-z0-9_]{1,80}$/i.test(error.message)?error.message:"crypto_health_check_failed";
+    if(status)status.textContent="Tès la echwe: "+code;
+  }finally{
+    if(button)button.disabled=false;
   }
 }
 async function processCreatorPayout(requestId,decision){
