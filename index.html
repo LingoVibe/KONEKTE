@@ -2353,7 +2353,13 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
     <p class="ai-studio-kicker">✨ KREYATIVITE SAN LIMIT</p>
     <h2>🎨 Estidyo IA KONEKTE</h2>
     <p>Kreye imaj, videyo ak tèks pou mesaj, deskripsyon, pòs ak lòt kontni.</p>
-    <strong>🎁 2 esè gratis pou imaj/videyo · 3 pou ekriti tèks</strong>
+    <strong>🎁 200 pyès espesyal pou Estidyo IA</strong>
+    <p>Pyès IA yo apa bous Bonus la. Yo pa transfere ni retire an lajan.</p>
+  </div>
+  <div id="aiStudioWalletBalance" style="margin:12px 0 18px;padding:13px 15px;border:1px solid rgba(85,217,245,.35);border-radius:14px;background:rgba(85,217,245,.08);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+    <span>✨ Balans Estidyo IA</span>
+    <strong id="aiStudioBalanceValue" style="color:#55D9F5;">Ap chaje...</strong>
+    <small id="aiStudioWalletNote" style="width:100%;color:#B9C3E8;">200 pyès yon sèl fwa pou chak kont. Pa ka transfere oswa retire.</small>
   </div>
 
   <div class="home-section-heading">
@@ -2367,7 +2373,7 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
       <strong>Tèks → Imaj</strong>
       <small>Ekri sa ou imajine, IA ap kreye yon imaj.</small>
       <span class="ai-price">3 pyès / imaj</span>
-      <small>2 esè gratis</small>
+      <small>Balans espesyal IA ou</small>
     </div>
     <div class="ai-studio-card">
       <span class="ai-icon">📝</span>
@@ -2381,14 +2387,14 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
       <strong>Tèks → Videyo</strong>
       <small>Transfòme deskripsyon ou an yon videyo.</small>
       <span class="ai-price">30 pyès / 5 segonn</span>
-      <small>50 pyès / 30 segonn · 2 esè gratis</small>
+      <small>50 pyès / 30 segonn · Sèvi ak balans IA ou</small>
     </div>
     <div class="ai-studio-card">
       <span class="ai-icon">📸</span>
       <strong>Foto → Videyo</strong>
       <small>Bay foto ou mouvman pou kreye yon ti videyo.</small>
       <span class="ai-price">30 pyès / 5 segonn</span>
-      <small>50 pyès / 30 segonn · 2 esè gratis</small>
+      <small>50 pyès / 30 segonn · Sèvi ak balans IA ou</small>
     </div>
     <div class="ai-studio-card">
       <span class="ai-icon">✨</span>
@@ -2418,9 +2424,9 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
       <option value="5">5 segonn — 30 pyès</option>
       <option value="30">30 segonn — 50 pyès</option>
     </select>
-    <p class="ai-studio-note">Ou ap wè kantite esè gratis oswa pri an pyès la, epi w ap konfime anvan sistèm nan lanse yon jenerasyon. Yon jenerasyon ki echwe pa dwe retire esè ni pyès.</p>
+    <p class="ai-studio-note">Imaj ak videyo itilize pyès espesyal Estidyo IA yo. Ekriti tèks IA a kenbe 3 esè gratis pandan pri sèvis sa a poko fikse. Yon jenerasyon ki echwe dwe remèt pyès li te rezève yo.</p>
     <button type="button" id="aiStudioGenerateButton">✨ Kòmanse kreyasyon an</button>
-    <p id="aiStudioPriceInfo" class="ai-studio-note" aria-live="polite">Chwazi yon sèvis pou wè kantite esè gratis ak pri li.</p>
+    <p id="aiStudioPriceInfo" class="ai-studio-note" aria-live="polite">Chwazi yon sèvis pou wè pri li ak balans pyès IA ou.</p>
     <p id="aiStudioStatus" class="muted" aria-live="polite">Estidyo IA a pare. Chwazi youn nan twa sèvis yo pou kòmanse.</p>
     <div id="aiStudioResult" class="hidden" aria-live="polite"></div>
     <hr>
@@ -3220,6 +3226,7 @@ async function loadCoinWallet(){
   const balance=Number(data?.coin_balance||0).toLocaleString();
   if(balanceEl)balanceEl.textContent=balance+" pyès";
   if(liveBalanceEl)liveBalanceEl.textContent=balance+" pyès";
+  if(typeof loadAIStudioWallet==="function") await loadAIStudioWallet();
 }
 
 
@@ -6911,6 +6918,32 @@ async function respondKonekteMatchInviteUI(inviteId, accept) {
 
 /* ESTIDYO IA KONEKTE — koneksyon sekirize fal.ai */
 let aiStudioPolling = false;
+let aiStudioBalance = 0;
+
+async function loadAIStudioWallet(){
+  const valueEl=document.getElementById("aiStudioBalanceValue");
+  const noteEl=document.getElementById("aiStudioWalletNote");
+  if(!currentUser||!db){
+    if(valueEl)valueEl.textContent="Konekte pou wè balans lan";
+    return;
+  }
+  const {data,error}=await db.from("ai_studio_wallets")
+    .select("ai_credits,welcome_credit_granted")
+    .eq("user_id",currentUser.id)
+    .maybeSingle();
+  if(error){
+    if(valueEl)valueEl.textContent="Pa disponib";
+    if(noteEl)noteEl.textContent="Nou pa kapab chaje balans IA a kounye a.";
+    console.error("AI STUDIO WALLET:",error);
+    return;
+  }
+  aiStudioBalance=Number(data?.ai_credits||0);
+  if(valueEl)valueEl.textContent=aiStudioBalance.toLocaleString()+" pyès IA";
+  if(noteEl)noteEl.textContent=data?.welcome_credit_granted
+    ? "Kredi byenvini sa a se yon avantaj yon sèl fwa. Li pa transfere ni retire."
+    : "Balans espesyal pou kreyasyon IA.";
+  updateAIStudioControls();
+}
 
 function updateAIStudioControls(){
   const service = document.getElementById("aiStudioService")?.value || "text_to_image";
@@ -6933,10 +6966,10 @@ function updateAIStudioControls(){
     ? "Egzanp: Ekri yon bèl mesaj motivasyon an kreyòl pou kominote KONEKTE..."
     : "Egzanp: Kreye yon bèl peyizaj twopikal ak lanmè ble, solèy kouche...";
   if(price){
-    if(isText) price.textContent = "3 esè gratis pou chak itilizatè. Apre 3 esè yo, pri a poko fikse; sistèm nan pap retire pyès.";
-    else if(service === "text_to_image") price.textContent = "2 esè gratis. Apre sa: 3 pyès pou chak imaj.";
-    else if(Number(duration?.value || 5) === 30) price.textContent = "2 esè gratis. Apre sa: 50 pyès pou 30 segonn. IA ap kreye 2 pati 15 segonn epi mete yo ansanm.";
-    else price.textContent = "2 esè gratis. Apre sa: 30 pyès pou 5 segonn.";
+    if(isText) price.textContent = "3 esè gratis pou ekriti tèks IA. Sèvis sa a poko gen pri an pyès.";
+    else if(service === "text_to_image") price.textContent = "Balans IA: " + aiStudioBalance.toLocaleString() + " pyès. Pri: 3 pyès pou chak imaj.";
+    else if(Number(duration?.value || 5) === 30) price.textContent = "Balans IA: " + aiStudioBalance.toLocaleString() + " pyès. Pri: 50 pyès pou 30 segonn.";
+    else price.textContent = "Balans IA: " + aiStudioBalance.toLocaleString() + " pyès. Pri: 30 pyès pou 5 segonn.";
   }
 }
 document.getElementById("aiStudioService")?.addEventListener("change", updateAIStudioControls);
@@ -7005,12 +7038,12 @@ async function startAIStudioGeneration(){
   const cost = service === "text_to_image" ? 3 : duration === 30 ? 50 : 30;
   const serviceName = service === "text_generation" ? "Ekri tèks IA" : service === "text_to_image" ? "Tèks → Imaj" : service === "text_to_video" ? "Tèks → Videyo" : "Foto → Videyo";
   const details = service === "text_generation"
-    ? "Sèvis: Ekri tèks IA\n3 esè gratis pou chak itilizatè. Apre 3 esè yo, pri a poko fikse; pa gen pyès k ap retire.\nYon echèk pa dwe konsome esè.\n\nÈske ou vle kontinye?"
+    ? "Sèvis: Ekri tèks IA\n3 esè gratis pou chak itilizatè. Pri an pyès poko fikse.\nYon echèk pa dwe konsome esè.\n\nÈske ou vle kontinye?"
     : "Sèvis: " + serviceName + "\n" +
       (duration ? "Dire: " + duration + " segonn\n" : "") +
-      "Esè gratis ap itilize si ou toujou genyen. Sinon, sistèm nan ap retire " + cost + " pyès KONEKTE.\n" +
+      "Sa ap itilize " + cost + " pyès nan balans espesyal Estidyo IA ou a. Balans ou: " + aiStudioBalance + " pyès IA. Bous Bonus ou pap touche.\n" +
       (duration === 30 ? "Videyo a ap fèt an 2 pati 15 segonn epi fal.ai ap mete yo ansanm.\n" : "") +
-      "Yon echèk pa dwe konsome esè ni pyès.\n\nÈske ou vle kontinye?";
+      "Si jenerasyon an echwe, pyès IA yo dwe retounen otomatikman.\n\nÈske ou vle kontinye?";
   if(!confirm(details)) return;
 
   aiStudioPolling = true;
@@ -7038,6 +7071,7 @@ async function startAIStudioGeneration(){
       }
     });
     if(startError) throw startError;
+    if(started?.job_id && typeof loadAIStudioWallet==="function") await loadAIStudioWallet();
     if(!started?.job_id) throw new Error(started?.message || started?.error || "Demann IA a pa t kapab kòmanse.");
     if(started?.review_required){
       if(status) status.textContent = "⚠️ Demann sa a bezwen verifikasyon. Nou pap voye l ankò ni retire lòt pyès/esè. Ou ka retounen nan Kreyasyon mwen yo pita.";
@@ -7104,6 +7138,7 @@ async function startAIStudioGeneration(){
     console.error("KONEKTE AI STUDIO:",error);
     if(status) status.textContent = "⚠️ " + (error?.message || "Yon erè rive pandan jenerasyon an.");
     if(photoPath) await db.storage.from("ai-studio").remove([photoPath]).catch(()=>{});
+    if(typeof loadAIStudioWallet==="function") await loadAIStudioWallet().catch(()=>{});
   }finally{
     aiStudioPolling = false;
     if(button) button.disabled = false;
