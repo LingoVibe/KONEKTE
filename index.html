@@ -3011,6 +3011,9 @@ async function loadDailyChallenge(){
   }else if(completion?.status==="awaiting_email"){
     if(button){button.disabled=true;button.textContent="📧 Verifye imèl ou";}
     if(status)status.textContent="Nou voye yon imèl ba ou. Klike sou « Valide defi mwen » pou resevwa 14 pyès.";
+  }else if(completion){
+    if(button){button.disabled=true;button.textContent="⏳ Demann deja fèt";}
+    if(status)status.textContent="Ou deja fè demann pou defi sa a. Bouton an ap retounen disponib lè nouvo defi a parèt.";
   }else{
     if(button){button.disabled=false;button.textContent="Mwen fini defi a";}
     if(status)status.textContent="Lè ou fini, peze bouton an pou resevwa lyen validasyon nan imèl ou.";
@@ -3033,8 +3036,8 @@ async function requestDailyChallengeCompletion(){
       email_send_failed:"Imèl la pa t ka voye. Eseye ankò pita.",
       email_cooldown:"Nou fèk voye yon imèl. Tanpri tann kèk minit."
     };
-    if(status)status.textContent=messages[code]||"Erè: "+code;
-    if(button)button.disabled=false;
+    if(status)status.textContent=(messages[code]||"Erè: "+code)+" Bouton an ap rete dezaktive jouk nouvo defi a.";
+    if(button){button.disabled=true;button.textContent="⏳ Demann deja fèt";}
     return;
   }
   if(status)status.textContent=data?.already_validated?"Defi sa a deja valide.":"Imèl validasyon an voye. Verifye bwat resepsyon ou.";
