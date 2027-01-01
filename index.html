@@ -3051,7 +3051,7 @@ async function updateRecoveredPassword(){
   el("resetBox").classList.add("hidden");
 }
 
-/* DEFI CHAK JOU — LEKTI AK VALIDASYON IMÈL */
+/* DEFI CHAK JOU — VALIDASYON DIRÈK ANDEDAN APLIKASYON AN */
 async function loadDailyChallenge(){
   if(!currentUser||!db)return;
   const description=el("dailyChallengeDescription");
@@ -3079,15 +3079,9 @@ async function loadDailyChallenge(){
   if(completion?.status==="validated"){
     if(button){button.disabled=true;button.textContent="✅ Defi valide";}
     if(status)status.textContent="Ou deja resevwa 14 pyès pou defi sa a.";
-  }else if(completion?.status==="awaiting_email"){
-    if(button){button.disabled=true;button.textContent="📧 Verifye imèl ou";}
-    if(status)status.textContent="Nou voye yon imèl ba ou. Klike sou « Valide defi mwen » pou resevwa 14 pyès.";
-  }else if(completion){
-    if(button){button.disabled=true;button.textContent="⏳ Demann deja fèt";}
-    if(status)status.textContent="Ou deja fè demann pou defi sa a. Bouton an ap retounen disponib lè nouvo defi a parèt.";
   }else{
-    if(button){button.disabled=false;button.textContent="Mwen fini defi a";}
-    if(status)status.textContent="Lè ou fini, peze bouton an pou resevwa lyen validasyon nan imèl ou.";
+    if(button){button.disabled=false;button.textContent="✅ Valide defi mwen";}
+    if(status)status.textContent="Lè ou fin fè defi a, peze bouton sa a pou konfime. N ap ajoute 14 pyès yon sèl fwa.";
   }
 }
 
@@ -3096,23 +3090,25 @@ async function requestDailyChallengeCompletion(){
   const button=el("dailyChallengeCompleteButton");
   const status=el("dailyChallengeStatus");
   if(button)button.disabled=true;
-  if(status)status.textContent="Ap voye imèl validasyon an...";
-  const {data,error}=await db.functions.invoke("daily-challenges",{body:{action:"request_completion"}});
-  if(error||data?.error){
-    const code=data?.error||error?.message||"request_failed";
+  if(status)status.textContent="Ap valide defi ou a...";
+  const {data,error}=await db.rpc("validate_daily_challenge_in_app");
+  if(error||data?.error||!data?.success){
+    const code=data?.error||error?.message||"validation_failed";
     const messages={
-      verified_email_required:"Ou dwe verifye adrès imèl kont ou an anvan.",
-      no_active_challenge:"Pa gen defi aktif kounye a.",
-      email_service_not_configured:"Sèvis imèl la poko konfigire. N ap fini konfigirasyon sa a.",
-      email_send_failed:"Imèl la pa t ka voye. Eseye ankò pita.",
-      email_cooldown:"Nou fèk voye yon imèl. Tanpri tann kèk minit."
+      authentication_required:"Konekte ankò pou valide defi a.",
+      no_active_challenge:"Pa gen defi aktif kounye a."
     };
-    if(status)status.textContent=(messages[code]||"Erè: "+code)+" Bouton an ap rete dezaktive jouk nouvo defi a.";
-    if(button){button.disabled=true;button.textContent="⏳ Demann deja fèt";}
+    if(status)status.textContent=messages[code]||"Validasyon an pa reyisi: "+code;
+    if(button){button.disabled=false;button.textContent="🔄 Eseye valide ankò";}
     return;
   }
-  if(status)status.textContent=data?.already_validated?"Defi sa a deja valide.":"Imèl validasyon an voye. Verifye bwat resepsyon ou.";
-  if(button){button.disabled=true;button.textContent=data?.already_validated?"✅ Defi valide":"📧 Verifye imèl ou";}
+  if(status){
+    status.textContent=data.already_validated
+      ?"Ou te deja resevwa rekonpans pou defi sa a."
+      :"Bravo! 14 pyès antre nan bous ou."+(data.weekly_bonus_awarded?" Ou resevwa 100 pyès bonis semèn nan tou.":" Ou valide "+data.validated_days+"/7 defi semèn sa a.");
+  }
+  if(button){button.disabled=true;button.textContent="✅ Defi valide";}
+  if(typeof loadCoinWallet==="function")await loadCoinWallet();
 }
 
 async function loadDailyChallengeBank(){
