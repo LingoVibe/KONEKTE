@@ -4766,7 +4766,17 @@ async function loadCreatorPayoutAdminQueue(){
       if(item.status==="approved"){add("Make kòm peye","mark_paid");add("Rejte / remèt kredi","reject");}
       card.append(heading,details,destination,actions);target.append(card);
     });
-  }catch(error){target.textContent="Pa kapab chaje demann retrè yo: "+(error.message||"Erè.");}
+  }catch(error){
+    let serverCode="";
+    try{
+      const response=error?.context;
+      const payload=response?.clone?await response.clone().json():null;
+      const candidate=payload?.error;
+      if(typeof candidate==="string"&&/^[a-z0-9_]{1,80}$/i.test(candidate))serverCode=candidate;
+    }catch{}
+    const safeMessage=serverCode||error?.message||"Erè.";
+    target.textContent="Pa kapab chaje demann retrè yo: "+safeMessage;
+  }
 }
 async function processCreatorPayout(requestId,decision){
   if(!currentUser||!db)return;
