@@ -2260,6 +2260,16 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-top
         <button type="button" onclick="submitKycDocument()">Voye dokiman pou verifikasyon</button>
         <p id="kycSubmitStatus" class="muted" aria-live="polite"></p>
       </div>
+      <div class="card hidden" id="kycAdminReviewCard" style="margin:12px 0;padding:14px;border:1px solid rgba(255,210,122,.45);background:linear-gradient(135deg,rgba(118,87,246,.16),rgba(32,41,75,.92));">
+        <h3>🛡️ Administrasyon — Demann KYC</h3>
+        <p class="muted">Zòn sa a disponib sèlman pou administratè ki otorize. Pou kounye a, li montre lis demann yo sèlman; li pa apwouve ni refize okenn dokiman.</p>
+        <div class="row">
+          <strong id="kycAdminQueueCount">Ap chaje...</strong>
+          <button type="button" class="secondary" onclick="loadKycAdminQueue()">Actualiser lis la</button>
+        </div>
+        <div id="kycAdminQueueList" aria-live="polite" class="muted">Ap chaje demann yo...</div>
+        <p id="kycAdminQueueStatus" class="muted" aria-live="polite"></p>
+      </div>
       <details id="creatorPayoutDetails" style="margin:12px 0;">
         <summary style="list-style:none;display:flex;align-items:center;gap:10px;padding:14px 16px;border:1px solid rgba(118,87,246,.55);border-radius:14px;background:linear-gradient(135deg,rgba(118,87,246,.2),rgba(32,41,75,.95));color:#F5F6FF;font-weight:700;cursor:pointer;">
           <span aria-hidden="true" style="width:38px;height:38px;display:grid;place-items:center;flex:0 0 38px;border-radius:12px;background:linear-gradient(145deg,rgba(118,87,246,.32),rgba(85,217,245,.16));border:1px solid rgba(85,217,245,.45);"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H19a1 1 0 0 1 1 1v2H6.5A2.5 2.5 0 0 0 4 10.5v7A2.5 2.5 0 0 0 6.5 20H19a1 1 0 0 0 1-1v-2" stroke="#55D9F5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 9.5A2.5 2.5 0 0 1 6.5 7H20v10H6.5A2.5 2.5 0 0 1 4 14.5v-5Z" stroke="#B9A7FF" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 12h5v3h-5a1.5 1.5 0 0 1 0-3Z" fill="#7657F6" stroke="#55D9F5" stroke-width="1.3"/><circle cx="17" cy="13.5" r=".65" fill="#F5F6FF"/></svg></span>
@@ -3217,6 +3227,51 @@ async function loadKycStatus(){
     if(target)target.textContent="Pa kapab chaje estati KYC a: "+(error.message||"Erè koneksyon.");
   }
 }
+async function loadKycAdminQueue(){
+  const card=el("kycAdminReviewCard");
+  const list=el("kycAdminQueueList");
+  const count=el("kycAdminQueueCount");
+  const status=el("kycAdminQueueStatus");
+  if(!currentUser||!db||!card)return;
+  try{
+    const {data,error}=await db.functions.invoke("kyc-verification",{body:{action:"admin_list"}});
+    if(error)throw error;
+    if(!data?.success)throw new Error(data?.error||"admin_access_required");
+    card.classList.remove("hidden");
+    const items=Array.isArray(data.verifications)?data.verifications:[];
+    if(count)count.textContent=items.length+" demann pou revize";
+    if(list){
+      list.replaceChildren();
+      if(!items.length){
+        list.textContent="Pa gen demann KYC k ap tann revizyon.";
+      }else{
+        items.forEach(item=>{
+          const row=document.createElement("div");
+          row.className="admin-report";
+          const title=document.createElement("strong");
+          title.textContent=({national_id:"Kat idantite nasyonal",passport:"Paspò",drivers_license:"Lisans kondwi"}[item.document_type]||"Dokiman");
+          const details=document.createElement("p");
+          details.className="muted";
+          details.textContent="Estati: "+({pending:"An atant",under_review:"An egzamen",appeal_pending:"Apèl an atant"}[item.status]||item.status)+" · Itilizatè: "+String(item.user_id||"").slice(0,8)+"…";
+          const submitted=document.createElement("p");
+          submitted.className="muted";
+          submitted.textContent="Soumèt: "+(item.submitted_at?new Date(item.submitted_at).toLocaleString():"Dat pa disponib")+" · Fòma: "+String(item.mime_type||"enkoni")+" · Gwosè: "+Math.round(Number(item.file_size_bytes||0)/1024)+" KB";
+          row.append(title,details,submitted);
+          if(item.appeal_message){
+            const appeal=document.createElement("p");
+            appeal.textContent="Mesaj apèl: "+String(item.appeal_message).slice(0,500);
+            row.append(appeal);
+          }
+          list.append(row);
+        });
+      }
+    }
+    if(status)status.textContent="Lis la chaje. Okenn dokiman pa te louvri oswa modifye.";
+  }catch(error){
+    card.classList.add("hidden");
+    if(status)status.textContent=error.message==="admin_access_required"?"Aksè administratè pa otorize pou kont sa a.":"Lis KYC administratè a pa disponib kounye a.";
+  }
+}
 async function checkKycEncryption(){
   const target=el("kycCryptoStatus");
   if(target)target.textContent="Tès kle sekirite a ap fèt...";
@@ -3270,6 +3325,7 @@ async function showUser(){
 
   await loadProfile();
   await loadKycStatus();
+  await loadKycAdminQueue();
   await loadDailyChallenge();
   await loadDailyQuestion();
   if(dailyQuestionRefreshTimer)clearInterval(dailyQuestionRefreshTimer);
