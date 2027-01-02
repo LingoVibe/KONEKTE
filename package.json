@@ -1,0 +1,19 @@
+{
+  "name": "konekte-vwa-mond-lan",
+  "version": "1.0.0",
+  "private": true,
+  "description": "KONEKTE – Vwa Mond lan",
+  "scripts": {
+    "build": "node scripts/prepare-web.mjs",
+    "cap:add:android": "npx cap add android",
+    "cap:sync": "npx cap sync android",
+    "android:debug": "cd android && chmod +x gradlew && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.0",
+    "@capacitor/core": "9.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.0"
+  }
+}
